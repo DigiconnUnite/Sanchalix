@@ -43,25 +43,32 @@ export default async function WelcomePage() {
         maxContentWidth={1040}
         headerVariant="high-contrast"
         header={
-          <Box padding={{ vertical: 'xxl' }}>
-            <SpaceBetween size="l">
-              <Box variant="awsui-key-label" color="inherit">
-                {t('tagline')}
-              </Box>
-              <Box variant="h1" fontSize="display-l" fontWeight="bold">
-                {t('hero.title')}
-              </Box>
-              <Box variant="p" fontSize="heading-m" color="inherit">
-                {t('hero.body')}
-              </Box>
-              <SpaceBetween direction="horizontal" size="xs">
-                <Button variant="primary" href={enter.href} iconSvg={svg('signIn')}>
-                  {enter.text}
-                </Button>
-                <Button href="#features">{t('hero.seeFeatures')}</Button>
+          <div className="vw-hero">
+            <Box padding={{ top: 'xxxl' }} textAlign="center">
+              <SpaceBetween size="l" alignItems="center">
+                <SpaceBetween size="xs" alignItems="center">
+                  <Box variant="awsui-key-label" color="text-status-warning">
+                    {t('tagline')}
+                  </Box>
+                  <Box variant="h1" fontSize="display-l" fontWeight="bold">
+                    {t('hero.title')}
+                  </Box>
+                </SpaceBetween>
+                <div className="vw-hero-lede">
+                  <Box variant="p" fontSize="heading-s" fontWeight="normal" color="text-body-secondary">
+                    {t('hero.body')}
+                  </Box>
+                </div>
+                <SpaceBetween direction="horizontal" size="xs">
+                  <Button variant="primary" href={enter.href} iconSvg={svg('signIn')}>
+                    {enter.text}
+                  </Button>
+                  <Button href="#features">{t('hero.seeFeatures')}</Button>
+                </SpaceBetween>
               </SpaceBetween>
-            </SpaceBetween>
-          </Box>
+            </Box>
+            <img className="vw-hero-art" src="/hero/sanchalix-hero-banner-dark-animated.svg" alt="" />
+          </div>
         }
       >
         <Box padding={{ vertical: 'xl' }}>

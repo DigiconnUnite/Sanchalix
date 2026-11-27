@@ -226,6 +226,49 @@ body {
   }
 }
 
+/* The hero is exactly the screen under the sticky header (56px plus its 1px divider), less the gap ContentLayout
+   keeps above its header. The header band's own bottom padding is cancelled by the art's negative margin, so it is
+   not subtracted here. The art is never cropped: it sits
+   on the bottom at full width, and on a short, wide screen it shrinks instead. */
+.vw-hero {
+  display: flex;
+  flex-direction: column;
+  block-size: calc(100svh - 57px - var(--awsui-content-layout-main-gap-66120l, 16px));
+}
+
+/* The art bleeds past the 1040px column to both edges of the hero band, so its sky never shows as a box. */
+.vw-hero-art {
+  display: block;
+  flex: 1 1 0;
+  min-block-size: 0;
+  inline-size: 100vw;
+  max-inline-size: none;
+  object-fit: contain;
+  object-position: center bottom;
+  margin-block: var(--space-xl-6jh0ay, 24px) calc(-1 * var(--space-content-header-padding-bottom-yv2yex, 16px));
+  margin-inline-start: calc(50% - 50vw);
+}
+
+/* On a phone the full-width art is short, so a full-screen hero would be mostly empty band. */
+@media (max-width: 688px) {
+  .vw-hero {
+    block-size: auto;
+  }
+
+  .vw-hero-art {
+    flex: none;
+  }
+}
+
+/* About 70 characters a line, the comfortable reading width. */
+.vw-hero-lede {
+  max-inline-size: 42rem;
+}
+
+body:has(.vw-hero-art) {
+  overflow-x: clip;
+}
+
 /* The home page footer carries awsui-context-top-navigation, so it takes the header's palette and the page
    closes with the same band that opens it. Its content lines up with the 1040px page column above. */
 .vw-public-footer {
@@ -844,18 +887,22 @@ body {
   outline-offset: 4px;
 }
 
+/* The guide's menu is docked to the left edge under the 57px sticky header, like the app's navigation panel. */
 .vw-guide {
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
-  gap: var(--space-xxxl-pjngik, 40px);
+  grid-template-columns: 340px minmax(0, 1fr);
   align-items: start;
 }
 
 .vw-guide-nav {
   position: sticky;
-  inset-block-start: calc(var(--space-xxxl-pjngik, 40px) + var(--space-m-dsumyt, 16px));
-  max-block-size: calc(100vh - var(--space-xxxl-pjngik, 40px) - var(--space-xl-gtl6hi, 32px));
+  inset-block-start: 57px;
+  block-size: calc(100svh - 57px);
+  box-sizing: border-box;
   overflow-y: auto;
+  padding: var(--space-m-dsumyt, 16px) var(--space-s-kll7oj, 12px);
+  background: var(--color-background-container-content-mjfil9);
+  border-inline-end: var(--border-divider-section-width-dlkb8v, 1px) solid var(--color-border-divider-default-diwd4w);
 }
 
 .vw-guide-nav-narrow {
@@ -863,7 +910,11 @@ body {
 }
 
 .vw-guide-content {
-  max-inline-size: 760px;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: calc(760px + 2 * var(--space-xxxl-pjngik, 40px));
+  margin-inline: auto;
+  padding: var(--space-xl-6jh0ay, 24px) var(--space-xxxl-pjngik, 40px);
 }
 
 /* A guide diagram. It carries its own warm backdrop in both modes, like the blog covers, because the shapes are
@@ -884,13 +935,17 @@ body {
 @media (max-width: 900px) {
   .vw-guide {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-l-dpyxli, 20px);
   }
 
   .vw-guide-nav {
     position: static;
-    max-block-size: none;
+    block-size: auto;
     overflow-y: visible;
+    border-inline-end: 0;
+  }
+
+  .vw-guide-content {
+    padding: var(--space-l-dpyxli, 20px);
   }
 
   .vw-guide-nav-wide {

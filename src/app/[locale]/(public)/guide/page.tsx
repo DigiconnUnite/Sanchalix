@@ -1,6 +1,5 @@
 import Box from '@cloudscape-design/components/box';
 import Container from '@cloudscape-design/components/container';
-import ContentLayout from '@cloudscape-design/components/content-layout';
 import Header from '@cloudscape-design/components/header';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import { getTranslations } from 'next-intl/server';
@@ -33,73 +32,62 @@ export default async function GuidePage() {
 
   return (
     <PublicPage>
-      <ContentLayout
-        defaultPadding
-        disableOverlap
-        maxContentWidth={1240}
-        headerVariant="high-contrast"
-        header={
-          <Box padding={{ vertical: 'xl' }}>
-            <SpaceBetween size="s">
-              <Box variant="h1" fontSize="display-l" fontWeight="bold">
-                {t('title')}
-              </Box>
-              <Box variant="p" fontSize="heading-m" color="inherit">
-                {t('description')}
-              </Box>
-            </SpaceBetween>
-          </Box>
-        }
-      >
-        <Box padding={{ vertical: 'xl' }}>
-          <div className="vw-guide">
-            <aside className="vw-guide-nav">
-              <GuideNav label={t('onThisPage')} groups={groups} />
-            </aside>
-            <div className="vw-guide-content">
-              <SpaceBetween size="xxl">
-                {groups.map(({ key, title, items }) => (
-                  <SpaceBetween key={key} size="l">
-                    <Box variant="h2" fontSize="heading-xl">
-                      {title}
-                    </Box>
-                    {items.map(({ id, text }) => {
-                      const points = t.raw(`sections.${id}.points`) as string[];
-                      return (
-                        <section key={id} id={id} aria-labelledby={`${id}-heading`}>
-                          <Container header={<Header variant="h2" description={t(`sections.${id}.body`)}><span id={`${id}-heading`}>{text}</span></Header>}>
-                            <SpaceBetween size="m">
-                              {t.has(`sections.${id}.image`) && (
-                                <div
-                                  role="img"
-                                  aria-label={t(`sections.${id}.image`)}
-                                  className="vw-guide-figure"
-                                  style={{ '--vw-guide-image': `url(/guide/${id}.svg)` } as CSSProperties}
-                                />
-                              )}
-                              <ul className="vw-guide-list">
-                                {points.map((point) => (
-                                  <li key={point}>{point}</li>
-                                ))}
-                              </ul>
-                              {t.has(`sections.${id}.who`) && (
-                                <div>
-                                  <Box variant="awsui-key-label">{t('usedBy')}</Box>
-                                  <Box color="text-body-secondary">{t(`sections.${id}.who`)}</Box>
-                                </div>
-                              )}
-                            </SpaceBetween>
-                          </Container>
-                        </section>
-                      );
-                    })}
-                  </SpaceBetween>
-                ))}
+      <div className="vw-guide">
+        <aside className="vw-guide-nav awsui-context-top-navigation">
+          <GuideNav label={t('onThisPage')} groups={groups} />
+        </aside>
+        <div className="vw-guide-content">
+          <SpaceBetween size="xxl">
+            {groups.map(({ key, title, items }) => (
+              <SpaceBetween key={key} size="l">
+                <Box variant="h2" fontSize="heading-xl">
+                  {title}
+                </Box>
+                {items.map(({ id, text }) => {
+                  const points = t.raw(`sections.${id}.points`) as string[];
+                  return (
+                    <section key={id} id={id} aria-labelledby={`${id}-heading`}>
+                      <Container
+                        header={
+                          <Header variant="h2" description={t(`sections.${id}.body`)}>
+                            <span id={`${id}-heading`}>{text}</span>
+                          </Header>
+                        }
+                      >
+                        <SpaceBetween size="m">
+                          {t.has(`sections.${id}.image`) && (
+                            <div
+                              role="img"
+                              aria-label={t(`sections.${id}.image`)}
+                              className="vw-guide-figure"
+                              style={
+                                {
+                                  '--vw-guide-image': `url(/guide/${id}.svg)`,
+                                } as CSSProperties
+                              }
+                            />
+                          )}
+                          <ul className="vw-guide-list">
+                            {points.map((point) => (
+                              <li key={point}>{point}</li>
+                            ))}
+                          </ul>
+                          {t.has(`sections.${id}.who`) && (
+                            <div>
+                              <Box variant="awsui-key-label">{t('usedBy')}</Box>
+                              <Box color="text-body-secondary">{t(`sections.${id}.who`)}</Box>
+                            </div>
+                          )}
+                        </SpaceBetween>
+                      </Container>
+                    </section>
+                  );
+                })}
               </SpaceBetween>
-            </div>
-          </div>
-        </Box>
-      </ContentLayout>
+            ))}
+          </SpaceBetween>
+        </div>
+      </div>
     </PublicPage>
   );
 }
