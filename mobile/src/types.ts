@@ -78,3 +78,28 @@ export type AttendanceSheet = {
   edited: boolean;
   students: { id: string; name: string; rollNo: number; status: AttendanceStatus }[];
 };
+
+export type Contact = { userId: string; name: string; detail: string };
+export type ThreadRow = { id: string; subject: string; with: string; student: string; lastMessage: string; lastMessageAt: string; unread: number };
+export type ThreadDetail = {
+  id: string;
+  subject: string;
+  with: { name: string; detail: string };
+  student: string;
+  messages: { id: string; mine: boolean; sender: string; body: string; sentAt: string; auto: boolean }[];
+};
+
+export type PtmRow = { id: string; title: string; date: string; time: string; sections: string; booked: number; slots: number; open: boolean };
+export type PtmDetail = {
+  id: string;
+  title: string;
+  date: string;
+  time: string;
+  sections: string;
+  mode: 'in_person' | 'online';
+  venue: string;
+  open: boolean;
+  teachers: { id: string; name: string; slots: { id: string; start: string; end: string; booked: boolean; student: string | null; mine: boolean }[] }[];
+  children: { id: string; name: string }[];
+  student: { id: string; name: string } | null;
+};

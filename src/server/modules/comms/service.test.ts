@@ -6,6 +6,7 @@ import { connectDb } from '@/server/db/connect';
 import { Announcement } from '@/server/models/announcement';
 import { Notification } from '@/server/models/notification';
 import { OutboundMessage } from '@/server/models/outboundMessage';
+import { School } from '@/server/models/school';
 import { User } from '@/server/models/user';
 import { AnnouncementInput } from './schemas';
 import {
@@ -194,4 +195,37 @@ it('lets only the author attach files, and only people who can see the announcem
   expect(Array.from((await readAnnouncementAttachment(as('teacher'), id, first)).bytes)).toEqual(Array.from(pdf));
   await expect(readAnnouncementAttachment(as('accountant'), id, first)).rejects.toMatchObject({ code: 'NOT_FOUND' });
   await expect(readAnnouncementAttachment(as('outsider'), id, first)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+});
+
+it('sends an emergency at once by text even in quiet hours, marks it urgent, and lets only the principal send one', async () => {
+  await School.collection.insertOne({
+    _id: schoolA,
+    name: 'School A',
+    code: `A${String(Date.now()).slice(-6)}`,
+    timezone: 'Asia/Kolkata',
+    settings: { quietHours: { start: '00:00', end: '23:59' } },
+  });
+  const ordinary = await publishAnnouncement(as('principal'), {
+    title: 'Fee camp',
+    body: 'Saturday.',
+    audience: { type: 'role', roles: ['teacher'] },
+    channels: ['sms'],
+  });
+  const emergency = await publishAnnouncement(as('principal'), {
+    title: 'School closes at noon',
+    body: 'Heavy rain warning. Please collect your child by 12:00.',
+    audience: { type: 'role', roles: ['teacher'] },
+    emergency: true,
+    publishOn: '2099-01-01',
+  });
+  expect(emergency.scheduled).toBe(false);
+  const text = (id: unknown) =>
+    OutboundMessage.findOne({ schoolId: schoolA, channel: 'sms', dedupeKey: new RegExp(`^announcement:${String(id)}:`) }).lean();
+  expect((await text(ordinary.id))?.status).toBe('held');
+  expect(await text(emergency.id)).toMatchObject({ status: 'sent', template: 'emergency' });
+  const notice = await Notification.findOne({ schoolId: schoolA, title: 'School closes at noon' }).lean();
+  expect(notice?.urgent).toBe(true);
+  await expect(
+    publishAnnouncement(as('accountant'), { title: 'x', body: 'y', audience: { type: 'school' }, emergency: true }),
+  ).rejects.toMatchObject({ code: 'FORBIDDEN' });
 });

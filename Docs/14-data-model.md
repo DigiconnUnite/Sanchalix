@@ -442,8 +442,9 @@ PDF files on a school's website: `schoolId`, `title` (≤80), `storageKey` (`{sc
 Page-view counts for a school's website, with nothing that identifies a visitor: `schoolId`, `day` (`YYYY-MM-DD` in the school's time zone), `kind: 'home' | 'apply' | 'page' | 'news'`, `count`, `expiresAt` (400 days). Indexes: `{ schoolId: 1, day: 1, kind: 1 } unique`, a TTL on `expiresAt`.
 
 ### threads and messages
-`threads`: `schoolId`, `participantIds: ObjectId<User>[]` (2–10), `studentId?` (context), `subject`, `lastMessageAt`, `unreadBy: { userId, count }[]`.
-`messages`: `schoolId`, `threadId`, `senderId`, `body` (≤2,000), `attachments`, `sentAt`, `heldUntil?` (quiet hours).
+`threads`: `schoolId`, `participantIds: ObjectId<User>[]` (2–10; as built always 2), `studentId` (required as built: every conversation is about a child), `subject`, `lastMessageAt`, `lastMessage` (≤140, for the inbox), `unreadBy: { userId, count }[]`, `autoReplyOn` (the day an office-hours auto-reply was last sent).
+`messages`: `schoolId`, `threadId`, `senderId`, `body` (≤2,000), `attachments`, `sentAt`, `heldUntil?` (quiet hours), `auto` (an office-hours auto-reply), `idempotencyKey` (unique per school when set). As built there are no attachments and no `heldUntil`: the message is stored at once and only the push waits for quiet hours.
+`staff.officeHours`: `{ days: 0–6[], start: 'HH:mm', end: 'HH:mm' }` or null.
 Indexes: `{ schoolId: 1, participantIds: 1, lastMessageAt: -1 }`, `{ threadId: 1, sentAt: 1 }`.
 
 ### notifications
@@ -460,9 +461,10 @@ Indexes: `{ token: 1 } unique`, `{ userId: 1 }`, `{ activeSchoolId: 1 }`. `notif
 Indexes: `{ endpoint: 1 } unique`, `{ userId: 1 }`.
 
 ### ptmEvents and ptmSlots
-`ptmEvents`: `schoolId`, `title`, `date`, `sectionIds`, `slotMinutes` (5–30), `mode: 'in_person' | 'online'`, `status`.
-`ptmSlots`: `schoolId`, `ptmEventId`, `teacherId`, `start`, `end`, `bookedByGuardianId?`, `studentId?`, `meetingUrl?`, `notes`.
-Indexes: `{ schoolId: 1, ptmEventId: 1, teacherId: 1, start: 1 } unique`, and a partial unique `{ ptmEventId: 1, studentId: 1, teacherId: 1 }` (one booking per child per teacher).
+`ptmEvents`: `schoolId`, `title`, `date`, `sectionIds`, `slotMinutes` (5–30), `start`, `end` ('HH:mm', one window for every teacher), `mode: 'in_person' | 'online'`, `venue` (a room, or the meeting link when online; one for the event, not per slot), `status: 'open' | 'closed'`.
+`ptmSlots`: `schoolId`, `ptmEventId`, `teacherId` (Staff), `start`, `end` (instants in the school's time zone), `studentId?`, `bookedBy?` (the parent's User, in place of `bookedByGuardianId`), `reminded`.
+Indexes: `{ schoolId: 1, ptmEventId: 1, teacherId: 1, start: 1 } unique`, a partial unique `{ schoolId: 1, ptmEventId: 1, studentId: 1, teacherId: 1 }` where `studentId` is set (one booking per child per teacher), and `{ schoolId: 1, start: 1, reminded: 1 }` for the reminder.
+`announcements.emergency: boolean` (sent at once by text and push, even in quiet hours) and `notifications.urgent: boolean` (pushed at once with high priority).
 
 ## Operations
 

@@ -37,6 +37,8 @@ type ModuleKey =
   | 'attendanceReport'
   | 'reports'
   | 'announcements'
+  | 'messages'
+  | 'ptm'
   | 'calendarEvents'
   | 'promotion'
   | 'users'
@@ -99,6 +101,8 @@ const MODULES: (Omit<NavItem, 'text' | 'group' | 'banner'> & { key: ModuleKey; g
     icon: 'announcements',
     permission: 'comms.announcement.read',
   },
+  { key: 'messages', group: 'communication', href: '/messages', icon: 'messages', permission: 'comms.message.create' },
+  { key: 'ptm', group: 'communication', href: '/ptm', icon: 'ptm', permission: 'comms.ptm.read' },
   { key: 'calendarEvents', group: 'communication', href: '/calendar/events', icon: 'calendar', permission: 'calendar.event.read' },
   { key: 'reports', group: 'admin', href: '/reports', icon: 'reports', permission: 'sis.admission.read' },
   { key: 'promotion', group: 'admin', href: '/promotion', icon: 'promote', permission: 'sis.enrollment.update' },
@@ -130,6 +134,8 @@ const ILLUSTRATED = new Set<ModuleKey>([
   'payments',
   'dues',
   'announcements',
+  'messages',
+  'ptm',
   'calendarEvents',
   'promotion',
   'users',
@@ -150,6 +156,8 @@ const SHARED_BANNER: Partial<Record<ModuleKey, string>> = {
   feeReports: 'payments',
   reports: 'dashboard',
   outbox: 'announcements',
+  messages: 'announcements',
+  ptm: 'calendarEvents',
   settings: 'users',
   website: 'dashboard',
 };

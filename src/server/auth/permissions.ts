@@ -52,6 +52,11 @@ export type Permission =
   | 'fees.payment.create'
   | 'comms.announcement.read'
   | 'comms.announcement.create'
+  | 'comms.emergency.send'
+  | 'comms.message.create'
+  | 'comms.ptm.read'
+  | 'comms.ptm.manage'
+  | 'comms.ptm.book'
   | 'hr.staff.read'
   | 'hr.staff.create'
   | 'hr.staff.update'
@@ -91,6 +96,9 @@ export type Permission =
   | 'audit.log.read';
 
 const EVERYONE: readonly Permission[] = ['comms.announcement.read', 'calendar.event.read'];
+// Messages between families and the school (Docs/02). Students and librarians don't message yet.
+const MESSAGES: readonly Permission[] = ['comms.message.create'];
+const PTM_MANAGE: readonly Permission[] = ['comms.ptm.read', 'comms.ptm.manage'];
 const OWN_LEAVE: readonly Permission[] = ['hr.leave.read', 'hr.leave.create'];
 // Staff mark themselves present by scanning the code at the entrance.
 const OWN_CHECKIN: readonly Permission[] = ['hr.checkin.create'];
@@ -99,6 +107,8 @@ const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
   super_admin: ['platform.school.read', 'platform.school.create', 'platform.school.update', 'platform.audit.read', 'platform.blog.read', 'platform.blog.manage'],
   school_admin: [
     ...EVERYONE,
+    ...MESSAGES,
+    ...PTM_MANAGE,
     'exams.reportCard.read',
     'exams.reportCard.create',
     'exams.exam.read',
@@ -122,6 +132,7 @@ const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     'calendar.event.update',
     'sis.enrollment.update',
     'comms.announcement.create',
+    'comms.emergency.send',
     'sis.student.read',
     'sis.student.create',
     'sis.student.update',
@@ -147,6 +158,8 @@ const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
   ],
   principal: [
     ...EVERYONE,
+    ...MESSAGES,
+    ...PTM_MANAGE,
     'website.manage',
     'exams.reportCard.read',
     'exams.reportCard.update',
@@ -164,6 +177,7 @@ const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     'hr.leave.read',
     'hr.leave.approve',
     'comms.announcement.create',
+    'comms.emergency.send',
     'sis.student.read',
     'sis.certificate.create',
     'sis.certificate.approve',
@@ -186,6 +200,8 @@ const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
   ],
   teacher: [
     ...EVERYONE,
+    ...MESSAGES,
+    'comms.ptm.read',
     'exams.reportCard.read',
     'exams.reportCard.update',
     'exams.exam.read',
@@ -201,9 +217,10 @@ const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     'homework.submission.update',
   ],
   student: [...EVERYONE, 'portal.self.read', 'homework.submission.create'],
-  parent: [...EVERYONE, 'portal.self.read'],
+  parent: [...EVERYONE, ...MESSAGES, 'portal.self.read', 'comms.ptm.read', 'comms.ptm.book'],
   accountant: [
     ...EVERYONE,
+    ...MESSAGES,
     ...OWN_LEAVE,
     ...OWN_CHECKIN,
     'fees.structure.read',

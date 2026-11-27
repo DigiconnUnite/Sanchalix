@@ -233,7 +233,7 @@ export function AnnouncementView({ announcement }: { announcement: AnnouncementD
   );
 }
 
-export function AnnouncementForm({ sections }: { sections: { id: string; name: string }[] }) {
+export function AnnouncementForm({ sections, canEmergency }: { sections: { id: string; name: string }[]; canEmergency: boolean }) {
   const t = useTranslations('comms');
   const tRole = useTranslations('shell.roles');
   const router = useRouter();
@@ -244,6 +244,7 @@ export function AnnouncementForm({ sections }: { sections: { id: string; name: s
   const [sectionIds, setSectionIds] = useState<string[]>([]);
   const [requiresAck, setRequiresAck] = useState(false);
   const [isPublic, setIsPublic] = useState(false);
+  const [emergency, setEmergency] = useState(false);
   const [copyBy, setCopyBy] = useState<('email' | 'sms')[]>([]);
   const [files, setFiles] = useState<File[]>([]);
   const tooBig = files.some((file) => file.size > MAX_FILE);
@@ -299,7 +300,8 @@ export function AnnouncementForm({ sections }: { sections: { id: string; name: s
       requiresAck,
       isPublic: isPublic && audience.type === 'school',
       channels: copyBy,
-      publishOn,
+      publishOn: emergency ? '' : publishOn,
+      emergency,
       expiresOn,
     });
     if (result.ok) {
@@ -416,6 +418,16 @@ export function AnnouncementForm({ sections }: { sections: { id: string; name: s
                     />
                   </FormField>
                 )}
+                {canEmergency && (
+                  <Checkbox
+                    checked={emergency}
+                    description={t('announcements.form.emergencyHint')}
+                    onChange={({ detail }) => setEmergency(detail.checked)}
+                  >
+                    {t('announcements.form.emergency')}
+                  </Checkbox>
+                )}
+                {emergency && <Alert type="warning">{t('announcements.form.emergencyWarning', { count: shownReach ?? 0 })}</Alert>}
                 <Checkbox
                   checked={requiresAck}
                   description={t('announcements.form.ackHint')}
@@ -439,7 +451,8 @@ export function AnnouncementForm({ sections }: { sections: { id: string; name: s
                     errorText={error?.fieldErrors?.publishOn}
                   >
                     <DatePicker
-                      value={publishOn}
+                      disabled={emergency}
+                      value={emergency ? '' : publishOn}
                       placeholder="YYYY/MM/DD"
                       isDateEnabled={(date) => date >= new Date(new Date().setHours(0, 0, 0, 0))}
                       onChange={({ detail }) => setPublishOn(detail.value)}

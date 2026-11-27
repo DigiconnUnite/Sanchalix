@@ -71,6 +71,7 @@ type Published = {
   body: string;
   authorId: Types.ObjectId;
   channels?: string[] | null;
+  emergency?: boolean | null;
 };
 
 // ponytail: written in the request because there is no queue. Fine for a school-sized audience; batch it when one
@@ -88,6 +89,7 @@ async function notify(schoolId: Types.ObjectId, announcement: Published, recipie
         link: `/communication/announcements/${announcement._id.toString()}`,
         deliveries: [{ channel: 'in_app' as const, status: 'sent' as const, at: new Date() }],
         dedupeKey: `announcement:${announcement._id.toString()}:${userId.toString()}`,
+        urgent: Boolean(announcement.emergency),
       })),
     );
   }
@@ -106,14 +108,18 @@ async function sendOutside(schoolId: Types.ObjectId, announcement: Published, us
     users.flatMap((user) =>
       channels.flatMap((channel) => {
         const to = channel === 'email' ? user.email : user.phone;
-        const off = user.notificationPrefs.some((pref) => pref.channel === channel && pref.category === 'announcements' && !pref.enabled);
+        const off =
+          !announcement.emergency &&
+          user.notificationPrefs.some((pref) => pref.channel === channel && pref.category === 'announcements' && !pref.enabled);
         if (!to || off) return [];
         return [
           {
             schoolId,
             channel,
             to,
-            template: 'announcement',
+            template: announcement.emergency ? 'emergency' : 'announcement',
+            // An emergency text is not held for quiet hours, and nobody's channel switch turns it off.
+            urgent: Boolean(announcement.emergency),
             dedupeKey: `announcement:${id}:${user._id.toString()}:${channel}`,
             ...(channel === 'email'
               ? { subject: announcement.title, body: `${announcement.body}\n\n${link}` }
@@ -150,17 +156,19 @@ export async function publishDueAnnouncements(schoolId: Types.ObjectId) {
 
 export async function publishAnnouncement(
   ctx: RequestContext,
-  input: Omit<AnnouncementInput, 'requiresAck' | 'channels' | 'isPublic'> & {
+  input: Omit<AnnouncementInput, 'requiresAck' | 'channels' | 'isPublic' | 'emergency'> & {
     requiresAck?: boolean;
     isPublic?: boolean;
     channels?: AnnouncementInput['channels'];
+    emergency?: boolean;
   },
 ) {
   const { schoolId } = ctx;
+  if (input.emergency && !can(ctx.role, 'comms.emergency.send')) throw new AppError('FORBIDDEN', 'errors.forbidden');
   const school = await School.findById(schoolId).select('timezone').lean();
   const timezone = school?.timezone ?? 'Asia/Kolkata';
   const today = todayIn(timezone);
-  const scheduled = Boolean(input.publishOn && input.publishOn > today);
+  const scheduled = !input.emergency && Boolean(input.publishOn && input.publishOn > today);
   if (input.expiresOn && input.expiresOn < (input.publishOn && scheduled ? input.publishOn : today)) {
     throw new AppError('VALIDATION', 'comms.errors.expiresBeforePublish');
   }
@@ -178,7 +186,9 @@ export async function publishAnnouncement(
         : input.audience.type === 'section'
           ? { type: 'section', ids: input.audience.sectionIds, roles: [] }
           : { type: 'school', roles: [] },
-    channels: ['in_app', ...(input.channels ?? [])],
+    // An emergency always goes by text too, so people without the app or signal still hear.
+    channels: ['in_app', ...new Set([...(input.channels ?? []), ...(input.emergency ? (['sms'] as const) : [])])],
+    emergency: Boolean(input.emergency),
     status: scheduled ? 'scheduled' : 'published',
     publishAt: scheduled && input.publishOn ? startOfDayIn(timezone, input.publishOn) : new Date(),
     // Shown through the end of that day, so the stored moment is the start of the next one.

@@ -10,22 +10,37 @@ import { AttendanceSectionsScreen, AttendanceSheetScreen } from './screens/Atten
 import { CheckScreen } from './screens/CheckScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { HomeworkScreen } from './screens/HomeworkScreen';
+import { MessagesScreen, NewMessageScreen, ThreadScreen } from './screens/MessagesScreen';
+import { PtmScreen } from './screens/PtmScreen';
 import { NotificationsScreen } from './screens/NotificationsScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
 import { SignInScreen } from './screens/SignInScreen';
 import { startPush } from './push';
 import { strings } from './strings';
 
-export type Tabs = { Home: undefined; Attendance: undefined; Notifications: undefined; Profile: undefined };
+export type Tabs = { Home: undefined; Attendance: undefined; Messages: undefined; Notifications: undefined; Profile: undefined };
 export type Stack = {
   SignIn: undefined;
   Tabs: undefined;
   Homework: { id: string; student?: string };
   Check: { homeworkId: string; studentId: string };
   AttendanceSheet: { sectionId: string; name: string };
+  Thread: { id: string };
+  NewMessage: undefined;
+  Ptm: { id: string; student?: string };
 };
 
 const Tab = createBottomTabNavigator<Tabs>();
+
+/** Opens the screen a notification links to. Returns false for links the app has no screen for. */
+export function openLink(navigation: Pick<NativeStackNavigationProp<Stack>, 'navigate'>, link: string) {
+  const [, kind, id] = link.match(/^\/(homework|messages|ptm)\/([0-9a-f]{24})/) ?? [];
+  if (!id) return false;
+  if (kind === 'homework') navigation.navigate('Homework', { id });
+  else if (kind === 'messages') navigation.navigate('Thread', { id });
+  else navigation.navigate('Ptm', { id });
+  return true;
+}
 const Root = createNativeStackNavigator<Stack>();
 
 const tabIcon =
@@ -39,9 +54,7 @@ function TabsScreen() {
   useEffect(() => {
     let stop = () => undefined as void;
     void startPush((link) => {
-      const homework = link.match(/^\/homework\/([0-9a-f]{24})/)?.[1];
-      if (homework) navigation.navigate('Homework', { id: homework });
-      else navigation.navigate('Tabs', { screen: 'Notifications' } as never);
+      if (!openLink(navigation, link)) navigation.navigate('Tabs', { screen: 'Notifications' } as never);
     }).then((unsubscribe) => {
       stop = unsubscribe;
     });
@@ -66,6 +79,9 @@ function TabsScreen() {
           options={{ title: strings.attendance.tab, tabBarIcon: tabIcon('attendance') }}
         />
       )}
+      {me?.role !== 'student' && (
+        <Tab.Screen name="Messages" component={MessagesScreen} options={{ title: strings.messages.tab, tabBarIcon: tabIcon('messages') }} />
+      )}
       <Tab.Screen name="Notifications" component={NotificationsScreen} options={{ title: strings.tabs.notifications, tabBarIcon: tabIcon('notifications') }} />
       <Tab.Screen name="Profile" component={ProfileScreen} options={{ title: strings.tabs.profile, tabBarIcon: tabIcon('profile') }} />
     </Tab.Navigator>
@@ -81,6 +97,9 @@ export function Navigation() {
           <Root.Screen name="Tabs" component={TabsScreen} options={{ headerShown: false }} />
           <Root.Screen name="Homework" component={HomeworkScreen} options={{ title: strings.home.homework }} />
           <Root.Screen name="Check" component={CheckScreen} options={{ title: strings.homework.submissions }} />
+          <Root.Screen name="Thread" component={ThreadScreen} options={{ title: strings.messages.tab }} />
+          <Root.Screen name="NewMessage" component={NewMessageScreen} options={{ title: strings.messages.new }} />
+          <Root.Screen name="Ptm" component={PtmScreen} options={{ title: strings.ptm.title }} />
           <Root.Screen
             name="AttendanceSheet"
             component={AttendanceSheetScreen}

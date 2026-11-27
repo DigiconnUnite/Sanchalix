@@ -78,6 +78,9 @@ Defaults per category. ✓ = on by default, ○ = available but off by default, 
 - Sent with FCM's HTTP v1 API using a short-lived OAuth token from the service account in `FCM_SERVICE_ACCOUNT` (signed with Node's `crypto`, no SDK). A token FCM reports as gone (404/410) is deleted. Without the setting nothing is pushed.
 - Not built: the 3-a-day digest cap for parents, per-person push preferences, and the failed-push SMS fallback for urgent categories.
 
+### Emergency broadcast (built 2026-11-27)
+An announcement marked emergency by the principal or school admin is published at once, always sent by text as well, and both its texts and its pushes skip quiet hours; people's channel switches don't apply. Its notifications carry `urgent: true`.
+
 ### Web push (superseded by ADR-031)
 - VAPID keys; subscriptions in `pushSubscriptions` per device. The payload is minimal: `{ title, body, link, tag }`, with no sensitive detail. "Kabir was marked absent today" is allowed, but marks and amounts are not included; the notification links into the app.
 - iOS: the PWA must be installed (iOS 16.4+). The parent home shows install guidance on iOS.

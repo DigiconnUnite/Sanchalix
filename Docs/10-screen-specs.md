@@ -248,11 +248,14 @@ A `Modal` with a `Wizard` opens on the school admin's dashboard until `onboardin
 - **Thread:** messages with the sender, time and read state; the composer is a `Textarea` + `attach` + `send`; a quiet-hours notice under the composer: "Ms. Nair will be notified at 7:00 AM."
 - **Empty:** `messages` 48px, "No messages yet" + "Message your child's teacher" (parent).
 
+- **As built (2026-11-27):** `/messages` is a `DataTable` of conversations (subject with the last message, with, about, last message time, "2 new") with "New message" and, for teachers, "Office hours" (a `Modal` with days and `TimeInput`s). "New message" is a `Modal`: about which child (a searchable `Select`), to (filled in when there is only one), subject, message. `/messages/{id}` shows the messages oldest first, "Automatic reply" on auto-replies, and a reply form; it refreshes every 20 s. The app has a Messages tab, a conversation screen with a composer, and a new-message screen with radio lists.
+
 ### S29 · Notifications drawer and page
 - The drawer lists the latest 20 grouped by Today/Earlier, with unread styling (`Box fontWeight="bold"`) and "Mark all as read". Each item: the category icon, the title, a relative time and a link. `/notifications` has the full `Table` with a category filter.
 
 ### S30 · PTM booking (parent)
 - Pick a child → the list of that child's teachers → for each, a `Cards` grid of free slots (time as the button label); booking → "Booked: Ms. Nair, 12 Oct 10:20–10:30, Room 204." Taken slots update live (a 409 conflict shows "That slot was just taken. Pick another.").
+- **As built (2026-11-27):** `/ptm` lists meetings; the office sets one up in a `Modal` (title, sections, date, minutes per meeting, from, until, at school or online, room or link). `/ptm/{id}`: a family sees a `Container` per teacher with a button per free time, or "Booked: 10:20–10:30" with "Cancel booking"; staff see a slot table per teacher with who booked; the office can "Close bookings". Slots don't update live: a taken slot shows the 409 message and the page refreshes. In the app, open meetings appear as a card on the family home and open the same booking screen.
 
 ---
 

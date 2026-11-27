@@ -5,7 +5,7 @@ import { FlatList, RefreshControl } from 'react-native';
 import { Button, Divider, List, useTheme } from 'react-native-paper';
 import { api } from '../api';
 import { Icon } from '../Icon';
-import type { Stack, Tabs } from '../navigation';
+import { openLink, type Stack, type Tabs } from '../navigation';
 import { strings } from '../strings';
 import type { Notice } from '../types';
 import { Empty, Failed, Loading, styles, useLoad, when } from '../ui';
@@ -20,9 +20,7 @@ export function NotificationsScreen({ navigation }: Props) {
 
   const open = async (notice: Notice) => {
     if (!notice.read) await api('/api/v1/mobile/notifications/read', { body: [notice.id] }).catch(() => undefined);
-    const homework = notice.link?.match(/^\/homework\/([0-9a-f]{24})/)?.[1];
-    if (homework) navigation.navigate('Homework', { id: homework });
-    else void reload();
+    if (!notice.link || !openLink(navigation, notice.link)) void reload();
   };
 
   return (

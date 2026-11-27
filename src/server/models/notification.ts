@@ -37,6 +37,8 @@ const schema = new Schema(
       },
     ],
     dedupeKey: String,
+    // An emergency broadcast: pushed at once with high priority, quiet hours or not.
+    urgent: { type: Boolean, default: false },
   },
   { timestamps: true },
 );

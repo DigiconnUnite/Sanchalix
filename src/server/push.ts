@@ -81,6 +81,7 @@ type Pending = {
   schoolId: Types.ObjectId;
   userId: Types.ObjectId;
   category: string;
+  urgent?: boolean | null | undefined;
   title: string;
   body?: string | null | undefined;
   link?: string | null | undefined;
@@ -111,7 +112,7 @@ export async function pushNotifications(pending: Pending[], now = new Date()) {
 
   for (const notice of candidates) {
     const phones = tokens.filter((token) => token.userId.equals(notice.userId));
-    const urgent = URGENT.has(notice.category);
+    const urgent = Boolean(notice.urgent) || URGENT.has(notice.category);
     if (phones.length === 0 || (!urgent && quiet.get(String(notice.schoolId)))) continue;
     const claimed = await Notification.updateOne(
       { schoolId: notice.schoolId, _id: notice._id, 'deliveries.channel': { $ne: 'push' } },
@@ -149,7 +150,7 @@ export async function sweepPushes(schoolId: Types.ObjectId, now = new Date()) {
     createdAt: { $gt: new Date(now.getTime() - SWEEP_HOURS * 3_600_000) },
     'deliveries.channel': { $ne: 'push' },
   })
-    .select('schoolId userId category title body link')
+    .select('schoolId userId category urgent title body link')
     .limit(500)
     .lean();
   return pushNotifications(pending, now);

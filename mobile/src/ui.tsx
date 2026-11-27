@@ -119,4 +119,9 @@ export const styles = StyleSheet.create({
   trailing: { marginRight: 12 },
   end: { alignSelf: 'flex-end', margin: 8 },
   unread: { fontWeight: 'bold' },
+  fab: { position: 'absolute', right: 16, bottom: 16 },
+  bubble: { padding: 12, borderRadius: 12, gap: 4, maxWidth: '90%' },
+  mine: { alignSelf: 'flex-end' },
+  theirs: { alignSelf: 'flex-start' },
+  composer: { padding: 12, gap: 8, borderTopWidth: StyleSheet.hairlineWidth },
 });

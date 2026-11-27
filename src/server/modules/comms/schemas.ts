@@ -32,6 +32,8 @@ export const AnnouncementInput = z.object({
   publishOn: OptionalDate,
   /** The last day it is shown. Empty means it stays. */
   expiresOn: OptionalDate,
+  /** Goes out now, by text and push even in quiet hours. Only the principal and school admin may send one. */
+  emergency: z.boolean().default(false),
 });
 export type AnnouncementInput = z.infer<typeof AnnouncementInput>;
 

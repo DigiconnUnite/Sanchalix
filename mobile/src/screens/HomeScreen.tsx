@@ -8,7 +8,7 @@ import { api } from '../api';
 import { Icon } from '../Icon';
 import type { Stack, Tabs } from '../navigation';
 import { strings } from '../strings';
-import type { FamilyHome, TeacherHome } from '../types';
+import type { FamilyHome, PtmRow, TeacherHome } from '../types';
 import { day, Empty, Failed, Loading, money, openFile, StatusChip, styles, useLoad } from '../ui';
 
 const t = strings.home;
@@ -30,7 +30,12 @@ export function HomeScreen({ navigation }: Props) {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void reload()} />}
     >
       {data.kind === 'family' ? (
-        <Family home={data} onChild={setStudent} onHomework={openHomework} />
+        <Family
+          home={data}
+          onChild={setStudent}
+          onHomework={openHomework}
+          onPtm={(id) => navigation.navigate('Ptm', { id, student: data.selected.id })}
+        />
       ) : (
         <Teacher home={data} onHomework={openHomework} />
       )}
@@ -38,8 +43,20 @@ export function HomeScreen({ navigation }: Props) {
   );
 }
 
-function Family({ home, onChild, onHomework }: { home: FamilyHome; onChild: (id: string) => void; onHomework: (id: string) => void }) {
+function Family({
+  home,
+  onChild,
+  onHomework,
+  onPtm,
+}: {
+  home: FamilyHome;
+  onChild: (id: string) => void;
+  onHomework: (id: string) => void;
+  onPtm: (id: string) => void;
+}) {
   const theme = useTheme();
+  // Optional: a failure here hides the card rather than the whole home screen.
+  const ptms = useLoad(() => api<PtmRow[]>('/api/v1/mobile/ptm').catch(() => []), home.selected.id);
   const due = home.fees.invoices.filter((invoice) => invoice.balanceMinor > 0 && invoice.status !== 'void');
   return (
     <>
@@ -79,6 +96,21 @@ function Family({ home, onChild, onHomework }: { home: FamilyHome; onChild: (id:
         >
           {t.reportCard}
         </Banner>
+      )}
+
+      {(ptms.data ?? []).length > 0 && (
+        <Card mode="outlined">
+          <Card.Title title={strings.ptm.title} left={({ size }) => <Icon name="ptm" size={size} color={theme.colors.onSurface} />} />
+          {(ptms.data ?? []).map((ptm) => (
+            <List.Item
+              key={ptm.id}
+              title={ptm.title}
+              description={`${day(ptm.date)} · ${ptm.time}`}
+              onPress={() => onPtm(ptm.id)}
+              accessibilityRole="button"
+            />
+          ))}
+        </Card>
       )}
 
       <Card mode="outlined">

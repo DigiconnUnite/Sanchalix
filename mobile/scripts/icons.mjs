@@ -8,7 +8,7 @@ const APP_KEYS = [
   'dashboard', 'homework', 'attendance', 'exams', 'reportCard', 'fees', 'receipt', 'notifications', 'announcements',
   'calendar', 'event', 'timetable', 'students', 'evaluate', 'camera', 'attach', 'upload', 'download', 'profile',
   'signOut', 'switchRole', 'refresh', 'send', 'delete', 'add', 'more', 'success', 'error', 'warning', 'info', 'offline',
-  'phone', 'password', 'view', 'school',
+  'phone', 'password', 'view', 'school', 'messages', 'ptm',
 ];
 
 const here = path.dirname(fileURLToPath(import.meta.url));
