@@ -103,7 +103,7 @@ Indexes: `{ name: 1 }`.
 | integrations | `{ razorpay?: { keyId, keySecret🔒, webhookSecret🔒 }, stripe?: {...🔒}, emailDomain?, allowedGoogleDomains: string[] }` | optional; the platform defaults apply when unset |
 | status | `'onboarding' \| 'active' \| 'suspended'` | |
 
-`SchoolSettings`: `attendanceMode: 'daily' | 'period' | 'both'`, `absenceAlertTime: 'HH:mm'` (default `09:30`; the time parents are texted about an absence), `leaveQuotas: { CL, SL, EL }` (days a year, defaults 12, 10 and 15), `attendanceEditWindow: 'same_day'`, `leaveCountsAsAbsent: boolean`, `transportWindows: { start: 'HH:mm', end: 'HH:mm' }[]` (when route notices may bypass quiet hours), `lateFeeRule: { graceDays, amountMinor, perDay }`, `quietHours: { start: 'HH:mm', end: 'HH:mm' }`, `shiftDueDates: boolean` (default false; a due date on a holiday or closed day moves to the next working day when invoices are issued), `weekStart: 0-6`, `workingDays: number[]`, `receiptPrefix`, `messagingStudentsEnabled: boolean`, `aiInsightsEnabled: boolean` (default false), `llmSummariesEnabled: boolean` (default false), `defaultGradingSchemeId`, `onboardingCompletedAt: Date` (set when the school admin finishes first-run setup; unset means the setup wizard still shows on the dashboard).
+`SchoolSettings`: `attendanceMode: 'daily' | 'period' | 'both'`, `absenceAlertTime: 'HH:mm'` (default `09:30`; the time parents are texted about an absence), `leaveQuotas: { CL, SL, EL }` (days a year, defaults 12, 10 and 15), `attendanceEditWindow: 'same_day'`, `leaveCountsAsAbsent: boolean`, `transportWindows: { start: 'HH:mm', end: 'HH:mm' }[]` (when route notices may bypass quiet hours), `lateFeeRule: { graceDays, amountMinor, perDay }`, `quietHours: { start: 'HH:mm', end: 'HH:mm' }`, `shiftDueDates: boolean` (default false; a due date on a holiday or closed day moves to the next working day when invoices are issued), `weekStart: 0-6`, `workingDays: number[]`, `receiptPrefix`, `messagingStudentsEnabled: boolean`, `aiInsightsEnabled: boolean` (default false), `showRank: boolean` (default false; report cards show rank in section and percentile), `llmSummariesEnabled: boolean` (default false), `defaultGradingSchemeId`, `onboardingCompletedAt: Date` (set when the school admin finishes first-run setup; unset means the setup wizard still shows on the dashboard).
 
 Indexes: `{ code: 1 } unique`, `{ organizationId: 1 }`, `{ slugHistory: 1 }`, `{ slug: 1 } unique` and `{ customDomain: 1 } unique` (both partial: only where the field is set).
 
@@ -321,12 +321,13 @@ Indexes: `{ schoolId: 1, staffId: 1, date: 1 } unique`.
 
 ### gradingSchemes
 `schoolId`, `name` ("CBSE 9-point"), `bands: { min, max, grade, gradePoint, descriptor }[]` (contiguous 0–100, non-overlapping), `passPercent`.
+Indexes: `{ schoolId: 1, name: 1 } unique`. The scheme in use is `School.settings.defaultGradingSchemeId`; `classes.gradingSchemeId` (a per-class override) is not read yet.
 
 ### exams
-`schoolId`, `academicYearId`, `termId`, `name`, `type: 'unit_test' | 'term' | 'annual' | 'practical' | 'other'`, `weightage` (in the term result), `classIds`, `status: 'draft' | 'scheduled' | 'in_progress' | 'results_published'`.
+`schoolId`, `academicYearId`, `termId`, `name`, `type: 'unit_test' | 'term' | 'annual' | 'practical' | 'other'`, `weightage` (in the term result), `classIds`, `status: 'draft' | 'scheduled' | 'in_progress' | 'results_published'`, `timetablePublishedAt` (when the papers were last shown to families; null until then).
 
 ### examSchedules
-`schoolId`, `examId`, `classId`, `subjectId`, `date`, `start`, `end`, `maxMarks`, `passMarks`, `components: { name: 'theory' | 'practical' | 'internal', maxMarks }[]`, `status: 'scheduled' | 'marks_open' | 'submitted' | 'locked'`, `lockedBy`, `lockedAt`.
+`schoolId`, `examId`, `classId`, `subjectId`, `date`, `start`, `end`, `maxMarks`, `passMarks`, `components: { name: 'theory' | 'practical' | 'internal', maxMarks }[]`, `status: 'scheduled' | 'marks_open' | 'submitted' | 'locked'`, `submittedSectionIds` (sections whose marks were sent for review; the paper is `submitted` once every section with students is in, and unlocking clears it), `lockedBy`, `lockedAt`.
 Indexes: `{ schoolId: 1, examId: 1, classId: 1, subjectId: 1 } unique`.
 
 ### marks
@@ -335,7 +336,7 @@ Validation: each component is between 0 and its max, and `isAbsent` implies no m
 Indexes: `{ schoolId: 1, examScheduleId: 1, studentId: 1 } unique`, `{ schoolId: 1, studentId: 1 }`.
 
 ### reportCards
-`schoolId`, `studentId`, `academicYearId`, `termId?`, `sectionId` (the section the card was generated for), `examIds`, `snapshot` (the frozen subjects, marks, grades, attendance % and remarks at publish time), `classTeacherRemark`, `principalRemark`, `pdfKey`, `status: 'draft' | 'published' | 'withdrawn'`, `publishedAt`.
+`schoolId`, `studentId`, `academicYearId`, `termId?`, `sectionId` (the section the card was generated for), `examIds`, `snapshot` (the frozen subjects, marks, grades, attendance %, remarks and, when the school shows rank, `rank: { position, of, percentile }`), `classTeacherRemark`, `principalRemark`, `pdfKey`, `status: 'draft' | 'published' | 'withdrawn'`, `publishedAt`.
 Indexes: `{ schoolId: 1, studentId: 1, academicYearId: 1, termId: 1 } unique`, `{ schoolId: 1, sectionId: 1 }`.
 
 ## Homework
@@ -345,7 +346,7 @@ Indexes: `{ schoolId: 1, studentId: 1, academicYearId: 1, termId: 1 } unique`, `
 Indexes: `{ schoolId: 1, sectionIds: 1, dueOn: -1 }`, `{ schoolId: 1, teacherId: 1, dueOn: -1 }`.
 
 ### submissions
-`schoolId`, `homeworkId`, `studentId`, `text`, `attachments: FileRef[]` (up to 5, each ≤10 MB), `submittedAt`, `isLate`, `status: 'submitted' | 'returned' | 'evaluated'`, `evaluation: { marks?, feedback, evaluatedBy, evaluatedAt }`.
+`schoolId`, `homeworkId`, `studentId`, `sectionId` (the student's section when they handed it in), `text` (≤4,000), `attachments: FileRef[]` (up to 5, each ≤5 MB, the storage limit), `submittedAt`, `isLate`, `status: 'submitted' | 'returned' | 'evaluated'`, `evaluation: { marks?, feedback, evaluatedBy, evaluatedAt }`.
 Indexes: `{ schoolId: 1, homeworkId: 1, studentId: 1 } unique`.
 
 ## Fees and finance
@@ -450,7 +451,11 @@ Indexes: `{ schoolId: 1, participantIds: 1, lastMessageAt: -1 }`, `{ threadId: 1
 `NotificationCategory = 'attendance' | 'fees' | 'exams' | 'homework' | 'announcements' | 'messages' | 'transport' | 'library' | 'approvals' | 'system'`
 Indexes: `{ schoolId: 1, userId: 1, readAt: 1, createdAt: -1 }`, `{ dedupeKey: 1 } unique sparse`, a TTL on `createdAt` of 180 days.
 
-### pushSubscriptions
+### deviceTokens (Android push, ADR-031)
+`token` (the FCM registration token, unique), `userId`, `activeSchoolId` (the school signed in to when it registered; the sweep reads a school's phones by it), `platform: 'android'`, `lastSeenAt`. Platform-level like `sessions`: a person's phone across their schools. Deleted on sign-out and when FCM reports the token gone.
+Indexes: `{ token: 1 } unique`, `{ userId: 1 }`, `{ activeSchoolId: 1 }`. `notifications.deliveries` gains a `push` entry (`queued`, then `sent` or `failed`) once a notification is claimed for push.
+
+### pushSubscriptions (web push, superseded by deviceTokens)
 `userId`, `endpoint` (unique), `keys: { p256dh, auth }`, `userAgent`, `createdAt`, `lastSuccessAt`, `failures`. Removed after 3 consecutive `410 Gone` responses.
 Indexes: `{ endpoint: 1 } unique`, `{ userId: 1 }`.
 

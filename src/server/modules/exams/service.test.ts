@@ -15,21 +15,26 @@ import {
   generateReportCards,
   getReportCard,
   listReportCards,
+  listSectionCards,
   publishReportCards,
+  rankAll,
   saveRemarks,
 } from './reportCards';
+import { type ReportCardLabels, renderReportCardsPdf } from './reportCardPdf';
 import {
   addSchedule,
   createExam,
   getExam,
   getMarksSheet,
   getStudentResults,
-  gradeFor,
   LockInput,
   publishResults,
+  publishTimetable,
   saveMarks,
   ScheduleInput,
   setLock,
+  submitMarks,
+  upcomingPapers,
 } from './service';
 
 const schoolId = new Types.ObjectId();
@@ -88,11 +93,6 @@ afterAll(() => mongoose.disconnect());
 const entries = (marks: (number | null)[], absent: number[] = []) =>
   students.map((id, index) => ({ studentId: String(id), marks: marks[index] ?? null, isAbsent: absent.includes(index) }));
 
-it('grades on the 9-point scale', () => {
-  expect([95, 81, 50, 33, 32, 0].map((marks) => gradeFor(marks, 100))).toEqual(['A1', 'A2', 'C2', 'D', 'E', 'E']);
-  expect(gradeFor(18.5, 20)).toBe('A1');
-});
-
 it('sets one paper per class and subject, inside the exam’s classes and school', async () => {
   const exam = await createExam(admin, { name: 'Unit test 1', type: 'unit_test', classIds: [classId] });
   examId = String(exam.id);
@@ -109,6 +109,21 @@ it('sets one paper per class and subject, inside the exam’s classes and school
   expect(detail?.schedules).toMatchObject([{ className: 'Class 8', subject: 'Mathematics', maxMarks: 20, locked: false }]);
   paperId = detail?.schedules[0]?.id ?? '';
   expect(await getExam(otherSchool, examId)).toBeNull();
+});
+
+it('publishes the timetable to the exam’s classes, and shows families papers still to come', async () => {
+  const eight = new Types.ObjectId(classId);
+  expect(await upcomingPapers(admin, eight, '2026-11-01')).toEqual([]);
+  await expect(publishTimetable(otherSchool, examId)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  const published = await publishTimetable(principal, examId);
+  expect(published).toMatchObject({ name: 'Unit test 1', papers: 1 });
+  expect(published.sectionIds.sort()).toEqual([sectionA, sectionB].sort());
+  expect((await Exam.findOne({ schoolId, _id: examId }).lean())?.status).toBe('scheduled');
+  expect(await upcomingPapers(admin, eight, '2026-11-01')).toEqual([
+    { exam: 'Unit test 1', subject: 'Mathematics', date: '2026-11-20', maxMarks: 20 },
+  ]);
+  expect(await upcomingPapers(admin, eight, '2026-11-21')).toEqual([]);
+  expect(await upcomingPapers(otherSchool, eight, '2026-11-01')).toEqual([]);
 });
 
 it('lets only the teacher of that subject and section enter valid marks', async () => {
@@ -137,6 +152,24 @@ it('lets only the teacher of that subject and section enter valid marks', async 
     { marks: null, grade: null, isAbsent: true },
   ]);
   expect(await Mark.countDocuments({ schoolId })).toBe(3);
+});
+
+it('sends a complete section for review, after which only the principal can change it', async () => {
+  const save = (ctx: RequestContext, list: ReturnType<typeof entries>) =>
+    saveMarks(ctx, { examScheduleId: paperId, sectionId: sectionA, entries: list });
+  const submit = (ctx: RequestContext) => submitMarks(ctx, { examScheduleId: paperId, sectionId: sectionA });
+  await save(mathsTeacher, entries([18.5, null, null], [2]));
+  await expect(submit(mathsTeacher)).rejects.toMatchObject({ code: 'BUSINESS_RULE', details: { count: 1, rolls: '2' } });
+  await expect(submit(otherTeacher)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  await save(mathsTeacher, entries([18.5, 6, null], [2]));
+  expect(await submit(mathsTeacher)).toMatchObject({ section: '8-A', subject: 'Mathematics', complete: true });
+  await expect(submit(mathsTeacher)).rejects.toMatchObject({ code: 'BUSINESS_RULE' });
+
+  expect(await getMarksSheet(mathsTeacher, paperId)).toMatchObject({ submitted: true, canEdit: false, canSubmit: false });
+  await expect(save(mathsTeacher, entries([1, 1, null], [2]))).rejects.toMatchObject({ code: 'BUSINESS_RULE' });
+  expect(await save(principal, entries([18.5, 6, null], [2]))).toMatchObject({ saved: 3 });
+  expect((await getExam(admin, examId))?.schedules).toMatchObject([{ submittedSections: 1, sectionCount: 1 }]);
+  expect((await ExamSchedule.findOne({ schoolId, _id: paperId }).lean())?.status).toBe('submitted');
 });
 
 it('freezes marks once locked, and shows families only published results', async () => {
@@ -224,6 +257,14 @@ it('builds draft cards from published results, lets the class teacher remark, an
   expect(await getReportCard(parentOf(second), id)).toBeNull();
   await expect(saveRemarks(principal, { id, principalRemark: 'Changed' })).rejects.toMatchObject({ code: 'BUSINESS_RULE' });
   expect(await generateReportCards(admin, sectionA)).toMatchObject({ generated: 0, alreadyPublished: 3 });
+
+  const printed = await listSectionCards(mathsTeacher, sectionA);
+  expect(printed.cards.map((card) => card.studentName)).toEqual(['Asha Rao', 'Bela Rao', 'Chitra Rao']);
+  await expect(listSectionCards(otherTeacher, sectionA)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  const label = new Proxy({}, { get: (_target, key) => (typeof key === 'string' && key.endsWith('Value') || key === 'classRoll' ? () => String(key) : String(key)) });
+  const pdf = await renderReportCardsPdf(printed.cards, label as ReportCardLabels);
+  expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
+  expect(pdf.toString('latin1')).toContain('/Count 3');
 });
 
 it('lists and accepts marks for an optional subject only from the students who take it', async () => {
@@ -252,4 +293,14 @@ it('lists and accepts marks for an optional subject only from the students who t
     saveMarks(mathsTeacher, { examScheduleId: paper, sectionId: sectionA, entries: [{ studentId: String(studentId), marks: 12, isAbsent: false }] });
   await expect(save(students[0])).rejects.toMatchObject({ code: 'VALIDATION' });
   expect(await save(students[1])).toMatchObject({ saved: 1 });
+});
+
+it('ranks equal percentages together and skips the next position', () => {
+  const ranks = rankAll(new Map([['a', 92.5], ['b', 80], ['c', 80], ['d', 41]]));
+  expect([...ranks.values()]).toEqual([
+    { position: 1, of: 4, percentile: 75 },
+    { position: 2, of: 4, percentile: 25 },
+    { position: 2, of: 4, percentile: 25 },
+    { position: 4, of: 4, percentile: 0 },
+  ]);
 });

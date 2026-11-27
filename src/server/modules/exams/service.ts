@@ -13,27 +13,11 @@ import { Student } from '@/server/models/student';
 import { Subject } from '@/server/models/subject';
 import { TimetableSlot } from '@/server/models/timetableSlot';
 import { getCurrentYearId } from '@/server/modules/academics/queries';
+import { activeBands, gradeFor } from './grading';
 
 const E = 'exams.errors';
 const Id = (key: string) => z.string().regex(/^[0-9a-f]{24}$/, `${E}.${key}`);
 const isDuplicateKey = (error: unknown) => error instanceof Error && 'code' in error && error.code === 11000;
-
-// ponytail: one grading scale for every school (CBSE's 9-point bands, pass at 33%). Read it from gradingSchemes
-// once the grading-scheme editor exists.
-const BANDS = [
-  [91, 'A1'],
-  [81, 'A2'],
-  [71, 'B1'],
-  [61, 'B2'],
-  [51, 'C1'],
-  [41, 'C2'],
-  [33, 'D'],
-  [0, 'E'],
-] as const;
-export const gradeFor = (marks: number, maxMarks: number) => {
-  const percent = Math.round((marks / maxMarks) * 100);
-  return BANDS.find(([min]) => percent >= min)?.[1] ?? 'E';
-};
 
 export const ExamInput = z.object({
   name: z.string().trim().min(1, `${E}.name`).max(80, `${E}.name`),
@@ -68,6 +52,9 @@ export const SaveMarks = z.object({
 });
 export type SaveMarks = z.infer<typeof SaveMarks>;
 
+export const SubmitInput = z.object({ examScheduleId: Id('notFound'), sectionId: Id('section') });
+export type SubmitInput = z.infer<typeof SubmitInput>;
+
 export const LockInput = z
   .object({ examScheduleId: Id('notFound'), locked: z.boolean(), reason: z.string().trim().max(200).default('') })
   .refine(({ locked, reason }) => locked || reason.length > 0, { path: ['reason'], message: `${E}.reason` });
@@ -86,6 +73,7 @@ export type ExamRow = {
   published: boolean;
 };
 export type ExamDetail = ExamRow & {
+  timetablePublishedAt: string | null;
   classOptions: Option[];
   subjectOptions: Option[];
   schedules: {
@@ -97,6 +85,8 @@ export type ExamDetail = ExamRow & {
     passMarks: number;
     locked: boolean;
     entered: number;
+    submittedSections: number;
+    sectionCount: number;
   }[];
 };
 export type MarksSheet = {
@@ -104,7 +94,10 @@ export type MarksSheet = {
   paper: { id: string; className: string; subject: string; date: string; maxMarks: number; passMarks: number; locked: boolean };
   sections: Option[];
   section: Option | null;
+  /** The section's marks were sent for review, so its teacher can no longer change them. */
+  submitted: boolean;
   canEdit: boolean;
+  canSubmit: boolean;
   students: { id: string; name: string; rollNo: number; marks: number | null; isAbsent: boolean; grade: string | null }[];
 };
 
@@ -182,14 +175,21 @@ export async function getExam(ctx: RequestContext, id: string): Promise<ExamDeta
   const exam = Types.ObjectId.isValid(id) ? await Exam.findOne({ schoolId, _id: id }).lean() : null;
   if (!exam) return null;
   const schedules = await ExamSchedule.find({ schoolId, examId: exam._id }).sort({ date: 1 }).lean();
-  const [classOptions, subjects, entered] = await Promise.all([
+  const [classOptions, subjects, entered, sectionCounts] = await Promise.all([
     namesOf(ctx, exam.classIds),
     Subject.find({ schoolId }).sort({ name: 1 }).select('name').lean(),
     Mark.aggregate<{ _id: unknown; entered: number }>([
       { $match: { schoolId, deletedAt: null, examScheduleId: { $in: schedules.map((schedule) => schedule._id) } } },
       { $group: { _id: '$examScheduleId', entered: { $sum: 1 } } },
     ]),
+    // Only sections with students sit a paper, so only they need to submit.
+    Enrollment.aggregate<{ _id: unknown; count: number }>([
+      { $match: { schoolId, deletedAt: null, status: 'active', classId: { $in: exam.classIds } } },
+      { $group: { _id: { classId: '$classId', sectionId: '$sectionId' } } },
+      { $group: { _id: '$_id.classId', count: { $sum: 1 } } },
+    ]),
   ]);
+  const sectionsOf = new Map(sectionCounts.map((row) => [String(row._id), row.count]));
   const className = new Map(classOptions.map(({ id: classId, name }) => [classId, name]));
   const subjectName = new Map(subjects.map((subject) => [String(subject._id), subject.name]));
   const enteredOf = new Map(entered.map((row) => [String(row._id), row.entered]));
@@ -201,6 +201,7 @@ export async function getExam(ctx: RequestContext, id: string): Promise<ExamDeta
     term: (await termNames(ctx)).get(String(exam.termId)) ?? null,
     papers: schedules.length,
     published: exam.status === 'results_published',
+    timetablePublishedAt: exam.timetablePublishedAt ? exam.timetablePublishedAt.toISOString() : null,
     classOptions,
     subjectOptions: subjects.map((subject) => ({ id: String(subject._id), name: subject.name })),
     schedules: schedules.map((schedule) => ({
@@ -212,6 +213,8 @@ export async function getExam(ctx: RequestContext, id: string): Promise<ExamDeta
       passMarks: schedule.passMarks,
       locked: schedule.status === 'locked',
       entered: enteredOf.get(String(schedule._id)) ?? 0,
+      submittedSections: schedule.submittedSectionIds.length,
+      sectionCount: sectionsOf.get(String(schedule.classId)) ?? 0,
     })),
   };
 }
@@ -291,6 +294,8 @@ export async function getMarksSheet(ctx: RequestContext, scheduleId: string, sec
   const markOf = new Map(marks.map((mark) => [String(mark.studentId), mark]));
   const locked = schedule.status === 'locked';
   const published = exam.status === 'results_published';
+  const submitted = Boolean(section && schedule.submittedSectionIds.some((id) => id.equals(section._id)));
+  const open = can(ctx.role, 'exams.mark.update') && Boolean(section) && !locked && !published;
   const option = (target: { _id: unknown; displayName: string }) => ({ id: String(target._id), name: target.displayName });
   return {
     exam: { id: String(exam._id), name: exam.name, published },
@@ -305,7 +310,10 @@ export async function getMarksSheet(ctx: RequestContext, scheduleId: string, sec
     },
     sections: sections.map(option),
     section: section && option(section),
-    canEdit: can(ctx.role, 'exams.mark.update') && Boolean(section) && !locked && !published,
+    submitted,
+    // The principal moderates submitted marks; the teacher who sent them can't change them any more.
+    canEdit: open && (!submitted || can(ctx.role, 'exams.mark.approve')),
+    canSubmit: open && !submitted,
     students: takers.map((enrollment) => {
       const id = String(enrollment.studentId);
       const mark = markOf.get(id);
@@ -329,6 +337,9 @@ export async function saveMarks(ctx: RequestContext, { examScheduleId, sectionId
   if (schedule.status === 'locked' || exam.status === 'results_published') {
     throw new AppError('BUSINESS_RULE', `${E}.locked`);
   }
+  if (schedule.submittedSectionIds.some((id) => id.equals(section._id)) && !can(ctx.role, 'exams.mark.approve')) {
+    throw new AppError('BUSINESS_RULE', `${E}.submitted`);
+  }
   const optional = (await Subject.findOne({ schoolId, _id: schedule.subjectId }).select('isOptional').lean())?.isOptional;
   const enrolled = await Enrollment.distinct('studentId', {
     schoolId,
@@ -348,6 +359,7 @@ export async function saveMarks(ctx: RequestContext, { examScheduleId, sectionId
   );
   if (invalid) throw new AppError('VALIDATION', `${E}.marks`, { max: schedule.maxMarks });
 
+  const bands = await activeBands(ctx);
   const filled = entries.filter((entry) => entry.isAbsent || entry.marks !== null);
   const cleared = entries.filter((entry) => !entry.isAbsent && entry.marks === null);
   // bulkWrite skips the tenant plugin's query hooks, so every filter names the school itself.
@@ -360,7 +372,7 @@ export async function saveMarks(ctx: RequestContext, { examScheduleId, sectionId
             sectionId: section._id,
             total: marks,
             isAbsent,
-            grade: marks === null ? null : gradeFor(marks, schedule.maxMarks),
+            grade: marks === null ? null : gradeFor(marks, schedule.maxMarks, bands),
             enteredBy: ctx.userId,
             updatedBy: ctx.userId,
           },
@@ -376,6 +388,56 @@ export async function saveMarks(ctx: RequestContext, { examScheduleId, sectionId
   return { id: schedule._id, section: section.displayName, saved: filled.length, cleared: cleared.length };
 }
 
+/** Sends a section's marks for review. Every student needs marks or an absent flag first. */
+export async function submitMarks(ctx: RequestContext, { examScheduleId, sectionId }: SubmitInput) {
+  const { schoolId } = ctx;
+  const { schedule, exam, sections } = await paperAccess(ctx, examScheduleId);
+  const section = sections.find((candidate) => String(candidate._id) === sectionId);
+  if (!section) throw new AppError('NOT_FOUND', `${E}.section`);
+  if (schedule.status === 'locked' || exam.status === 'results_published') throw new AppError('BUSINESS_RULE', `${E}.locked`);
+  const optional = (await Subject.findOne({ schoolId, _id: schedule.subjectId }).select('isOptional').lean())?.isOptional;
+  const takers = await Enrollment.find({
+    schoolId,
+    sectionId: section._id,
+    status: 'active',
+    ...(optional && { optionalSubjectIds: schedule.subjectId }),
+  })
+    .sort({ rollNo: 1 })
+    .select('studentId rollNo')
+    .lean();
+  const done = new Set(
+    (await Mark.distinct('studentId', { schoolId, examScheduleId: schedule._id, sectionId: section._id })).map(String),
+  );
+  const missing = takers.filter((taker) => !done.has(String(taker.studentId))).map((taker) => taker.rollNo);
+  if (takers.length === 0) throw new AppError('BUSINESS_RULE', `${E}.roster`);
+  if (missing.length > 0) {
+    throw new AppError('BUSINESS_RULE', `${E}.incomplete`, { count: missing.length, rolls: missing.slice(0, 15).join(', ') });
+  }
+  const updated = await ExamSchedule.findOneAndUpdate(
+    { schoolId, _id: schedule._id, status: { $ne: 'locked' }, submittedSectionIds: { $ne: section._id } },
+    { $addToSet: { submittedSectionIds: section._id }, updatedBy: ctx.userId },
+    { new: true },
+  )
+    .select('classId submittedSectionIds')
+    .lean();
+  if (!updated) throw new AppError('BUSINESS_RULE', `${E}.alreadySubmitted`);
+  const sitting = await Enrollment.distinct('sectionId', { schoolId, classId: updated.classId, status: 'active' });
+  const complete = sitting.every((id) => updated.submittedSectionIds.some((done) => done.equals(id)));
+  if (complete) await ExamSchedule.updateOne({ schoolId, _id: schedule._id, status: 'marks_open' }, { status: 'submitted' });
+  const [paperClass, subject] = await Promise.all([
+    Class.findOne({ schoolId, _id: schedule.classId }).select('name').lean(),
+    Subject.findOne({ schoolId, _id: schedule.subjectId }).setOptions({ withDeleted: true }).select('name').lean(),
+  ]);
+  return {
+    id: schedule._id,
+    examId: String(exam._id),
+    section: section.displayName,
+    className: paperClass?.name ?? '',
+    subject: subject?.name ?? '',
+    complete,
+  };
+}
+
 export async function setLock(ctx: RequestContext, { examScheduleId, locked }: LockInput) {
   const paper = await ExamSchedule.findOne({ schoolId: ctx.schoolId, _id: examScheduleId }).select('examId').lean();
   if (!paper) throw new AppError('NOT_FOUND', `${E}.notFound`);
@@ -387,12 +449,58 @@ export async function setLock(ctx: RequestContext, { examScheduleId, locked }: L
     { schoolId: ctx.schoolId, _id: examScheduleId, status: locked ? { $ne: 'locked' } : 'locked' },
     locked
       ? { status: 'locked', lockedBy: ctx.userId, lockedAt: new Date(), updatedBy: ctx.userId }
-      : { status: 'marks_open', lockedBy: null, lockedAt: null, updatedBy: ctx.userId },
+      : { status: 'marks_open', submittedSectionIds: [], lockedBy: null, lockedAt: null, updatedBy: ctx.userId },
   )
     .select('examId')
     .lean();
   if (!schedule) throw new AppError('BUSINESS_RULE', `${E}.lockState`);
   return { id: schedule._id };
+}
+
+/** Shows the papers to families. Pressing it again after a change tells them again. */
+export async function publishTimetable(ctx: RequestContext, examId: string) {
+  const { schoolId } = ctx;
+  const exam = await Exam.findOne({ schoolId, _id: examId }).select('name status classIds').lean();
+  if (!exam) throw new AppError('NOT_FOUND', `${E}.notFound`);
+  if (exam.status === 'results_published') throw new AppError('BUSINESS_RULE', `${E}.published`);
+  const papers = await ExamSchedule.countDocuments({ schoolId, examId: exam._id });
+  if (papers === 0) throw new AppError('BUSINESS_RULE', `${E}.noPapers`);
+  const publishedAt = new Date();
+  await Exam.updateOne(
+    { schoolId, _id: exam._id },
+    { timetablePublishedAt: publishedAt, ...(exam.status === 'draft' && { status: 'scheduled' }), updatedBy: ctx.userId },
+  );
+  const sectionIds = await Section.distinct('_id', { schoolId, classId: { $in: exam.classIds } });
+  return { id: exam._id, name: exam.name, papers, sectionIds: sectionIds.map(String), publishedAt };
+}
+
+export type UpcomingPaper = { exam: string; subject: string; date: string; maxMarks: number };
+
+/** A class's papers from today on, in exams whose timetable is published. */
+export async function upcomingPapers(ctx: RequestContext, classId: Types.ObjectId | undefined, today: string): Promise<UpcomingPaper[]> {
+  const { schoolId } = ctx;
+  if (!classId) return [];
+  const exams = await Exam.find({ schoolId, classIds: classId, timetablePublishedAt: { $ne: null }, status: { $ne: 'results_published' } })
+    .select('name')
+    .lean();
+  if (exams.length === 0) return [];
+  const papers = await ExamSchedule.find({ schoolId, classId, examId: { $in: exams.map((exam) => exam._id) }, date: { $gte: today } })
+    .sort({ date: 1 })
+    .limit(30)
+    .select('examId subjectId date maxMarks')
+    .lean();
+  const subjects = await Subject.find({ schoolId, _id: { $in: papers.map((paper) => paper.subjectId) } })
+    .setOptions({ withDeleted: true })
+    .select('name')
+    .lean();
+  const examName = new Map(exams.map((exam) => [String(exam._id), exam.name]));
+  const subjectName = new Map(subjects.map((subject) => [String(subject._id), subject.name]));
+  return papers.map((paper) => ({
+    exam: examName.get(String(paper.examId)) ?? '',
+    subject: subjectName.get(String(paper.subjectId)) ?? '',
+    date: paper.date,
+    maxMarks: paper.maxMarks,
+  }));
 }
 
 /** Results go out only when every paper is locked, so nothing a family sees can still change. */
@@ -408,10 +516,11 @@ export async function publishResults(ctx: RequestContext, examId: string) {
     { schoolId, _id: examId, status: { $ne: 'results_published' } },
     { status: 'results_published', updatedBy: ctx.userId },
   )
-    .select('name')
+    .select('name classIds')
     .lean();
   if (!exam) throw new AppError('BUSINESS_RULE', `${E}.published`);
-  return { id: exam._id, name: exam.name, papers };
+  const sectionIds = await Section.distinct('_id', { schoolId, classId: { $in: exam.classIds } });
+  return { id: exam._id, name: exam.name, papers, sectionIds: sectionIds.map(String) };
 }
 
 export type StudentResult = {

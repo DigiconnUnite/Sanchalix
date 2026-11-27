@@ -13,9 +13,10 @@ import Input from '@cloudscape-design/components/input';
 import Modal from '@cloudscape-design/components/modal';
 import Select from '@cloudscape-design/components/select';
 import SpaceBetween from '@cloudscape-design/components/space-between';
-import StatusIndicator from '@cloudscape-design/components/status-indicator';
+import StatusIndicator, { type StatusIndicatorProps } from '@cloudscape-design/components/status-indicator';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { AppLink } from '@/components/AppLink';
 import { DataTable } from '@/components/DataTable';
 import { EmptyState } from '@/components/EmptyState';
 import { Results } from '@/features/exams/Results';
@@ -31,6 +32,14 @@ const NONE = '—';
 const date = new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 const day = (value: string) => date.format(new Date(`${value}T00:00:00Z`));
 
+const HOMEWORK_STATUS: Record<Home['homework'][number]['status'], StatusIndicatorProps.Type> = {
+  pending: 'pending',
+  missing: 'error',
+  submitted: 'success',
+  late: 'warning',
+  evaluated: 'success',
+};
+
 export function PortalHome({
   home,
   title,
@@ -43,6 +52,7 @@ export function PortalHome({
   const t = useTranslations('portal');
   const tInvoice = useTranslations('fees.invoices');
   const tEvent = useTranslations('calendar.events.type');
+  const tStatus = useTranslations('homework.detail.statuses');
   const router = useRouter();
   const pathname = usePathname();
   const { selected, attendance, fees } = home;
@@ -125,6 +135,23 @@ export function PortalHome({
           )}
         </Container>
 
+        {home.exams.length > 0 && (
+          <DataTable
+            id="portal-exams"
+            title={t('exams.title')}
+            items={home.exams}
+            columns={[
+              { id: 'date', header: t('exams.columns.date'), cell: (paper) => day(paper.date), sortBy: (paper) => paper.date },
+              { id: 'subject', header: t('exams.columns.subject'), isRowHeader: true, cell: (paper) => paper.subject, sortBy: (paper) => paper.subject },
+              { id: 'exam', header: t('exams.columns.exam'), cell: (paper) => paper.exam, sortBy: (paper) => paper.exam },
+              { id: 'maxMarks', header: t('exams.columns.maxMarks'), cell: (paper) => paper.maxMarks },
+            ]}
+            search={(paper) => `${paper.subject} ${paper.exam}`}
+            searchPlaceholder={t('exams.searchPlaceholder')}
+            empty={{ icon: 'exams', heading: '', body: '' }}
+          />
+        )}
+
         <DataTable
           id="portal-homework"
           title={t('homework.title')}
@@ -136,7 +163,9 @@ export function PortalHome({
               isRowHeader: true,
               cell: (item) => (
                 <>
-                  <Box fontWeight="bold">{item.title}</Box>
+                  <Box fontWeight="bold">
+                    <AppLink href={`/homework/${item.id}?student=${selected.id}`}>{item.title}</AppLink>
+                  </Box>
                   {item.instructions && <Box color="text-body-secondary">{item.instructions}</Box>}
                   <AttachmentLinks homeworkId={item.id} files={item.attachments} />
                 </>
@@ -145,6 +174,13 @@ export function PortalHome({
             },
             { id: 'subject', header: t('homework.columns.subject'), cell: (item) => item.subject, sortBy: (item) => item.subject },
             { id: 'dueOn', header: t('homework.columns.dueOn'), cell: (item) => day(item.dueOn), sortBy: (item) => item.dueOn },
+            {
+              id: 'status',
+              header: t('homework.columns.status'),
+              cell: (item) => (
+                <StatusIndicator type={HOMEWORK_STATUS[item.status]}>{tStatus(item.status)}</StatusIndicator>
+              ),
+            },
           ]}
           search={(item) => `${item.title} ${item.subject} ${item.instructions ?? ''}`}
           searchPlaceholder={t('homework.searchPlaceholder')}

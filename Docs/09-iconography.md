@@ -297,6 +297,9 @@ export function svg(key: IconKey, filled = false) {
 
 `.vw-icon` in `src/styles/global.css` is `display: block; inline-size: 100%; block-size: 100%;`. That is the only icon CSS in the app.
 
+### The Android app (ADR-031)
+The app uses the same glyph for each concept as the website. `mobile/scripts/icons.mjs` reads `src/components/icons.tsx` and the Reicon glyph data and writes `mobile/src/icons.ts` (Outline and Filled markup per key) for the keys in its `APP_KEYS` list; `mobile/src/Icon.tsx` draws them with `react-native-svg` in the surrounding colour, and React Native Paper takes the same keys (`icon="homework"`). Adding an icon to the app means adding its key to `APP_KEYS` and running `npm run icons` in `mobile/`; a key that isn't in the web map fails the script. Filled is used for the selected tab, an unread notification and a checked status.
+
 ## 3. Usage patterns
 
 ### Button (with text)

@@ -33,6 +33,8 @@ const settings = new Schema(
     receiptPrefix: { type: String, default: 'RCPT' },
     messagingStudentsEnabled: { type: Boolean, default: false },
     aiInsightsEnabled: { type: Boolean, default: false },
+    // Opt-in: many schools don't rank children, so report cards show rank and percentile only when this is on.
+    showRank: { type: Boolean, default: false },
     llmSummariesEnabled: { type: Boolean, default: false },
     defaultGradingSchemeId: Schema.Types.ObjectId,
     onboardingCompletedAt: Date,

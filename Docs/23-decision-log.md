@@ -19,7 +19,7 @@ Architecture and design decisions for Sanchalix, in a lightweight ADR format. A 
 | 011 | Role-driven navigation with shared URLs | Accepted | 2026-09-30 |
 | 012 | next-intl for localisation, English and Hindi at launch | Accepted | 2026-09-30 |
 | 013 | Embedded attendance entries per section-day | Accepted | 2026-09-30 |
-| 014 | A PWA instead of native mobile apps | Accepted | 2026-09-30 |
+| 014 | A PWA instead of native mobile apps | Superseded by ADR-031 | 2026-09-30 |
 | 015 | Immutable receipts with gap-free numbering | Accepted | 2026-09-30 |
 | 016 | All personal data hosted in India on AWS | Accepted | 2026-09-30 |
 | 017 | Password sign-in writes sessions directly, without Auth.js | Proposed | 2026-10-03 |
@@ -28,6 +28,7 @@ Architecture and design decisions for Sanchalix, in a lightweight ADR format. A 
 | 020 | Shell overrides: hide the duplicate navigation toggle, compact breadcrumb row | Accepted | 2026-10-03 |
 | 025 | Files on S3 through the AWS SDK | Accepted | 2026-10-21 |
 | 026 | The platform console lives in the same app | Accepted | 2026-10-21 |
+| 031 | A React Native Android app instead of the PWA | Accepted | 2026-11-27 |
 
 ---
 
@@ -299,7 +300,7 @@ Architecture and design decisions for Sanchalix, in a lightweight ADR format. A 
 **Consequences.**
 - ✅ `write-excel-file` was chosen over `exceljs`, which is far larger and pulls in a `uuid` version with an open advisory. `npm audit` reports nothing for the three.
 - `pdfkit`'s built-in fonts cover Latin text only, with no rupee sign and no Devanagari, so the receipt embeds Mukta (Regular and Bold, SIL Open Font License, in `assets/fonts` with its licence). It is read from disk when a PDF is drawn; `outputFileTracingIncludes` in `next.config.ts` makes the files travel with the receipt route when deployed.
-- PDFs and workbooks are built inside the request, like the CSV exports. Bulk PDFs (report cards for a section) still wait for a queue ([ADR-023](#adr-023-scheduled-jobs-through-one-route-not-a-worker)).
+- PDFs and workbooks are built inside the request, like the CSV exports. Report cards for a whole section are one file drawn on request too (amended 2026-11-27): each card is one page drawn from its frozen snapshot, and a section of 60 takes well under a second, so no queue or stored copy is needed.
 
 ## ADR-023: Scheduled jobs through one route, not a worker
 
@@ -415,3 +416,25 @@ Architecture and design decisions for Sanchalix, in a lightweight ADR format. A 
 
 
 **Amendment: the website is built from Cloudscape.** The exception that let public templates use plain HTML is withdrawn. A school's site now uses the platform's own components and theme (TopNavigation, ContentLayout, Container, ColumnLayout, Alert, Form and the rest) and the same header, footer, dark mode toggle and orange accent as the marketing pages, so it looks like part of Sanchalix. A school no longer picks a colour; its identity is its name, logo, words and photographs. About 150 lines of hand-written site CSS were removed; what remains in `global.css` is a picture-fills-its-frame rule and a line-break rule. A school colour could return later through Cloudscape's runtime theming.
+
+## ADR-031: A React Native Android app instead of the PWA
+
+**Status.** Accepted on 2026-11-27, at the project owner's request. Supersedes ADR-014.
+
+**Context.** Parents, students and teachers are mostly on Android. The owner wants a native app from the Play Store rather than an installable web app, for reliable push notifications, background offline sync for attendance, and camera capture for homework.
+
+**Decision.**
+- One Android app built with the **React Native CLI** (TypeScript, no Expo), in `mobile/` of this repository. iOS is not in scope.
+- The app is for **parent, student and teacher**. Office roles (school admin, principal, accountant and the rest) stay on the web.
+- The UI uses **React Native Paper** (Material Design 3) with the Sanchalix orange accent and light and dark themes. Cloudscape is web-only, so `CLAUDE.md` rule 2 does not apply inside `mobile/`. Icons still use Reicon glyphs.
+- The app talks to the server through REST Route Handlers under `/api/v1/mobile/…` with a bearer token stored in the Android Keystore. Every handler resolves the session, calls the same permission check and Zod schema, and uses the same module services as the Server Actions. `schoolId` still comes from the session, never from the request.
+- Push goes through Firebase Cloud Messaging. Offline attendance is queued on the device with idempotency keys and replayed when back online.
+- The PWA work (Serwist, web push, the IndexedDB queue) is not built.
+
+**Consequences.**
+- ✅ Native push, camera and background sync on the platform most families use.
+- ⚠️ Two clients to keep in step: every mobile feature needs a REST route next to its Server Action, sharing one service.
+- ⚠️ Releases go through Play Store review, and old app versions stay installed, so the mobile API is versioned and changes are additive.
+- ❌ Rejected: **Expo** (the owner chose the CLI); **a PWA** (ADR-014, now superseded); **iOS in v1** (most families are on Android).
+
+**Amendment, 2026-11-27 (first build).** The bearer token is the same `sessions` record a cookie holds, read by `readSession` after the cookie, so existing routes (homework upload, file downloads, report-card PDFs) serve the app unchanged; mobile-only routes call the existing Server Actions where one exists. Libraries in `mobile/`: React Navigation (native stack and bottom tabs), React Native Paper, `react-native-svg` (Reicon glyphs generated from the web map, see [09-iconography.md](09-iconography.md)), `react-native-keychain` (the token in the Android Keystore), `react-native-image-picker` (camera and gallery, photos shrunk to 2000 px at 70% quality on the phone) and `react-native-blob-util` (downloads a file with the token and opens it in the phone's viewer, since a viewer can't send the header). Strings live in `mobile/src/strings.ts`, English only (ADR-018). **Amendment, 2026-11-27 (push and offline attendance).** Push goes through FCM from the server with the HTTP v1 API and a service-account JWT signed with Node's `crypto`, so the server needs no Firebase SDK; a hook on the `notifications` model pushes every notification as it is written, and the scheduled run sweeps up what quiet hours held back ([21-notifications-and-integrations.md](21-notifications-and-integrations.md#android-push-fcm-built-2026-11-27-adr-031)). The app uses React Native Firebase (messaging), applied in Gradle only when `android/app/google-services.json` exists, so the app builds and runs without push until the school's Firebase project is set up. Attendance taken offline is queued in AsyncStorage with its idempotency key and sent when the app returns online; the queue and cached sheets are cleared on sign-out. An npm override pins `@grpc/grpc-js` to a patched version for an advisory in the Firebase web SDK that React Native Firebase depends on (not used on Android).

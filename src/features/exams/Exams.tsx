@@ -22,7 +22,7 @@ import { type Column, DataTable } from '@/components/DataTable';
 import { svg } from '@/components/icons';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { MARKS_FILE_HEADER, type MarksFileProblem, type MarksFileRow, readMarksFile } from '@/lib/marksFile';
-import { lockMarks, publishExamResults, saveMarks, upsertExam, upsertExamSchedule } from '@/server/modules/exams/actions';
+import { lockMarks, publishExamResults, publishExamTimetable, saveMarks, submitMarks, upsertExam, upsertExamSchedule } from '@/server/modules/exams/actions';
 import type { HistoryEntry } from '@/server/modules/audit/history';
 import type { ExamDetail, ExamRow, MarksSheet as Sheet } from '@/server/modules/exams/service';
 
@@ -211,6 +211,7 @@ export function ExamView({
   const [unlocking, setUnlocking] = useState<Paper | null>(null);
   const [reason, setReason] = useState('');
   const [publishing, setPublishing] = useState(false);
+  const [announcing, setAnnouncing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Failure | null>(null);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
@@ -250,6 +251,13 @@ export function ExamView({
     finish(result, t('unlocked', { subject: unlocking.subject }));
     setUnlocking(null);
     setReason('');
+  }
+
+  async function announce() {
+    setBusy(true);
+    const result = await publishExamTimetable(exam.id);
+    finish(result, result.ok ? t('timetable.done', { name: result.data.name, count: result.data.notified }) : '');
+    setAnnouncing(false);
   }
 
   async function publish() {
@@ -294,9 +302,18 @@ export function ExamView({
     {
       id: 'status',
       header: t('columns.status'),
-      cell: (row) => (
-        <StatusIndicator type={row.locked ? 'success' : 'in-progress'}>{t(row.locked ? 'paper.locked' : 'paper.open')}</StatusIndicator>
-      ),
+      cell: (row) =>
+        row.locked ? (
+          <StatusIndicator type="success">{t('paper.locked')}</StatusIndicator>
+        ) : row.sectionCount > 0 && row.submittedSections >= row.sectionCount ? (
+          <StatusIndicator type="pending">{t('paper.submitted')}</StatusIndicator>
+        ) : (
+          <StatusIndicator type="in-progress">
+            {row.submittedSections > 0
+              ? t('paper.sectionsSubmitted', { done: row.submittedSections, total: row.sectionCount })
+              : t('paper.open')}
+          </StatusIndicator>
+        ),
     },
     ...(canLock && !exam.published
       ? [
@@ -339,6 +356,11 @@ export function ExamView({
         description={t('examDescription', { type: t(`type.${exam.type}`), classes: exam.classes })}
         actions={
           <SpaceBetween direction="horizontal" size="xs">
+            {canPublish && !exam.published && exam.schedules.length > 0 && (
+              <Button onClick={() => setAnnouncing(true)}>
+                {t(exam.timetablePublishedAt ? 'timetable.republish' : 'timetable.publish')}
+              </Button>
+            )}
             {canPublish && !exam.published && (
               <Button disabled={!allLocked} onClick={() => setPublishing(true)}>
                 {t('publish')}
@@ -365,6 +387,9 @@ export function ExamView({
               </Alert>
             )}
             {!feedback && exam.published && <Alert type="success">{t('publishedNote')}</Alert>}
+            {!feedback && !exam.published && exam.timetablePublishedAt && (
+              <Alert type="info">{t('timetable.publishedOn', { date: date.format(new Date(exam.timetablePublishedAt)) })}</Alert>
+            )}
             {!feedback && !exam.published && canPublish && exam.schedules.length > 0 && !allLocked && (
               <Alert type="info">{t('lockFirst')}</Alert>
             )}
@@ -411,6 +436,17 @@ export function ExamView({
         </FormField>
       </Dialog>
       <Dialog
+        visible={announcing}
+        header={t('timetable.title', { name: exam.name })}
+        confirm={t(exam.timetablePublishedAt ? 'timetable.republish' : 'timetable.publish')}
+        cancel={t('cancel')}
+        busy={busy}
+        onConfirm={() => void announce()}
+        onDismiss={() => setAnnouncing(false)}
+      >
+        {t(exam.timetablePublishedAt ? 'timetable.rebody' : 'timetable.body')}
+      </Dialog>
+      <Dialog
         visible={publishing}
         header={t('publishTitle', { name: exam.name })}
         confirm={t('publish')}
@@ -438,6 +474,7 @@ export function MarksSheet({ sheet, history }: { sheet: Sheet; history: HistoryE
   const [absent, setAbsent] = useState(() => new Set(sheet.students.filter((s) => s.isAbsent).map((s) => s.id)));
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [filling, setFilling] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const [read, setRead] = useState<{ rows: MarksFileRow[]; problems: MarksFileProblem[] } | null>(null);
@@ -476,6 +513,25 @@ export function MarksSheet({ sheet, history }: { sheet: Sheet; history: HistoryE
     return text !== '' && (Number.isNaN(value) || value < 0 || value > paper.maxMarks || !Number.isInteger(value * 2));
   };
   const anyInvalid = sheet.students.some(({ id }) => !absent.has(id) && invalid(id));
+  const unsaved = sheet.students.some(
+    (student) =>
+      absent.has(student.id) !== student.isAbsent ||
+      (!absent.has(student.id) && (marks.get(student.id) ?? '') !== (student.marks === null ? '' : String(student.marks))),
+  );
+
+  async function submit() {
+    if (!section) return;
+    setBusy(true);
+    const result = await submitMarks({ examScheduleId: paper.id, sectionId: section.id });
+    setBusy(false);
+    setSubmitting(false);
+    setFeedback(
+      result.ok
+        ? { type: 'success', text: t(result.data.complete ? 'marks.submit.doneAll' : 'marks.submit.done', { subject: result.data.subject, section: result.data.section }) }
+        : { type: 'error', text: result.error.message },
+    );
+    if (result.ok) router.refresh();
+  }
 
   async function save() {
     if (!section) return;
@@ -503,9 +559,11 @@ export function MarksSheet({ sheet, history }: { sheet: Sheet; history: HistoryE
       ? t('marks.locked')
       : !section
         ? t('marks.noSection')
-        : !sheet.canEdit
-          ? t('marks.readOnly')
-          : null;
+        : sheet.submitted && !sheet.canEdit
+          ? t('marks.submit.notice')
+          : !sheet.canEdit
+            ? t('marks.readOnly')
+            : null;
 
   const markColumns: Column<(typeof sheet.students)[number]>[] = [
     { id: 'rollNo', header: t('marks.rollNo'), cell: (student) => student.rollNo, width: 110, sortBy: (student) => student.rollNo },
@@ -580,8 +638,13 @@ export function MarksSheet({ sheet, history }: { sheet: Sheet; history: HistoryE
             </Button>
           )}
           {sheet.canEdit && sheet.students.length > 0 && (
-            <Button variant="primary" loading={busy} disabled={anyInvalid} onClick={() => void save()}>
+            <Button variant={sheet.canSubmit ? 'normal' : 'primary'} loading={busy} disabled={anyInvalid} onClick={() => void save()}>
               {t('marks.save')}
+            </Button>
+          )}
+          {sheet.canSubmit && sheet.students.length > 0 && (
+            <Button variant="primary" disabled={unsaved || anyInvalid} onClick={() => setSubmitting(true)}>
+              {t('marks.submit.button')}
             </Button>
           )}
         </SpaceBetween>
@@ -605,6 +668,7 @@ export function MarksSheet({ sheet, history }: { sheet: Sheet; history: HistoryE
             </Alert>
           )}
           {notice && !feedback && <Alert type="info">{notice}</Alert>}
+          {sheet.canSubmit && unsaved && !feedback && <Alert type="info">{t('marks.submit.unsaved')}</Alert>}
         </>
       }
       items={sheet.students}
@@ -613,6 +677,17 @@ export function MarksSheet({ sheet, history }: { sheet: Sheet; history: HistoryE
       searchPlaceholder={t('marks.searchPlaceholder')}
       empty={{ icon: 'marksEntry', heading: t('marks.empty.heading'), body: t('marks.empty.body') }}
     />
+    <Dialog
+      visible={submitting}
+      header={t('marks.submit.title', { subject: paper.subject, section: section?.name ?? '' })}
+      confirm={t('marks.submit.button')}
+      cancel={t('cancel')}
+      busy={busy}
+      onConfirm={() => void submit()}
+      onDismiss={() => setSubmitting(false)}
+    >
+      {t('marks.submit.body')}
+    </Dialog>
     <Modal
       visible={filling}
       header={t('marks.fill.title')}

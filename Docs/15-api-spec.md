@@ -22,7 +22,7 @@ Every action: `getContext()` → `requirePermission(perm, resource?)` → `schem
 
 ### REST contract (`/api/v1`)
 - JSON only; `Content-Type: application/json; charset=utf-8`.
-- Auth: session cookie (browser/PWA) or `Authorization: Bearer <device key>` (attendance devices only).
+- Auth: session cookie (browser), `Authorization: Bearer <session token>` (the Android app, [ADR-031](23-decision-log.md#adr-031-a-react-native-android-app-instead-of-the-pwa)), or `Authorization: Bearer <device key>` (attendance devices only, v2). A bearer session token is the same `sessions` record a cookie holds, so every route accepts either.
 - Success: `200 { data, nextCursor? }`, `201 { data }` for creates.
 - Error: `{ error: { code, message, fieldErrors?, requestId } }` with the HTTP status below.
 - Lists that feed a `DataTable` read three query parameters from the page URL: `cursor`, `pageSize` (10, 25, 50 or 100; 25 when missing or invalid) and `q` (up to 80 characters; every word must appear in at least one searched field, case-insensitive, matched on the server across all pages). Searched fields: students by name and admission number; invoices and payments by student name, admission number and document number; dues likewise; staff by name, employee number, designation and phone; admissions by application number and applicant name; homework by title and instructions; leave by staff name, reason and type; users by name and email; blog posts by title and slug; schools by name, code and city; the platform audit log by action and reason. Collections that are small and fully loaded (sections, subjects, holidays, fee heads, exams, registers and entry grids) are searched and paged in the browser instead.
@@ -215,7 +215,7 @@ Server rules: `entries` must cover exactly the active enrollments of the section
 
 **Built on 2026-10-05 (first slice):**
 - `upsertExam({ name, type, classIds })` and `upsertExamSchedule({ examId, classId, subjectId, date, maxMarks, passMarks })` need `exams.exam.update` (school admin, principal) and create only. A paper is unique per exam, class and subject (`CONFLICT`). A paper has one total; `components` (theory, practical, internal), start and end times and terms are not built.
-- `saveMarks({ examScheduleId, sectionId, entries: { studentId, marks | null, isAbsent }[] })` replaces the spec's per-cell `saveMark` and `submitMarks`: the whole section is saved at once. It needs `exams.mark.update` (teacher, principal). A teacher may save only for a section where the timetable has them teaching that subject. Marks are whole or half numbers from 0 to the paper's maximum; an absent student has none; a blank entry removes the mark. Grades use one fixed 9-point scale (A1 from 91%, pass at 33%); `gradingSchemes` is not built. The audit entry records counts, not marks.
+- `saveMarks({ examScheduleId, sectionId, entries: { studentId, marks | null, isAbsent }[] })` replaces the spec's per-cell `saveMark` and `submitMarks`: the whole section is saved at once. It needs `exams.mark.update` (teacher, principal). A teacher may save only for a section where the timetable has them teaching that subject. Marks are whole or half numbers from 0 to the paper's maximum; an absent student has none; a blank entry removes the mark. Grades come from the school's grading scheme in use (below), or CBSE's 9-point scale (A1 from 91%, pass at 33%) when the school has none. The audit entry records counts, not marks.
 - `lockMarks({ examScheduleId, locked, reason? })` needs `exams.mark.approve` (principal); unlocking needs a reason. A locked paper refuses `saveMarks`.
 - `publishExamResults(examId)` needs `exams.exam.publish` (principal) and every paper locked. After it, papers cannot be unlocked or added. Students and parents see only published results, on their home page; staff see marks as entered on the student profile's Results tab.
 - **Report cards:** one card per student per academic year (`termId` is always null until terms exist), covering every exam of that year whose results are published.
@@ -224,7 +224,13 @@ Server rules: `entries` must cover exactly the active enrollments of the section
   - `publishReportCards(sectionId)` needs `exams.reportCard.publish` (principal) and publishes the section's drafts.
   - `/report-cards/[id]` is the card itself, printable. Staff with `exams.reportCard.read` open cards of sections they work with (a teacher: their class-teacher section), drafts included; a student or parent opens only their own, once published.
   - `reportCards` has an extra `sectionId` field and a `{ schoolId, sectionId }` index.
-- Not built: stored PDFs (`pdfKey`) and bulk PDF, withdrawing a card, rank, moderation, the exam timetable notification, the grading-scheme editor.
+- **Grading schemes, built on 2026-11-27:** `upsertGradingScheme({ id?, name, passPercent, bands })` needs `exams.gradingScheme.update` (school admin). Bands are whole percentages that must run from 100 down to 0 with no gap or overlap, 2 to 12 of them, each with a different grade (`VALIDATION`); a name is unique per school (`CONFLICT`). A school's first scheme becomes the one in use. `makeDefaultGradingScheme(id)` switches the scheme in use. Either way, when the scheme in use changes, marks on papers that are not locked, in exams not yet published, are re-graded at once; locked and published marks keep their grades. `passPercent` is a suggestion only; each paper keeps its own pass marks. `/exams/grading` lists schemes for anyone with `exams.exam.read`. The principal's approval of a scheme and per-class schemes are not built.
+- **Submit for review, built on 2026-11-27:** `submitMarks({ examScheduleId, sectionId })` needs `exams.mark.update` and the same section access as `saveMarks`. `BUSINESS_RULE` while any student who sits the paper has neither marks nor an absent flag (the message lists up to 15 roll numbers), when the paper is locked or published, and when the section was already submitted. The section joins `examSchedules.submittedSectionIds`; once every section with active students is in, the paper becomes `submitted` and everyone with `exams.mark.approve` gets an in-app notice (once a day per paper). After submitting, a teacher's `saveMarks` for that section is `BUSINESS_RULE`; the principal can still change marks (moderation) until the paper is locked. Unlocking a paper reopens every section.
+- **Exam timetable, built on 2026-11-27:** `publishExamTimetable(examId)` needs `exams.exam.publish` (principal), at least one paper, and results not yet published. It sets `timetablePublishedAt`, moves a `draft` exam to `scheduled`, and sends an in-app notice to the students, parents and class teachers of every section of the exam's classes. Pressing it again after a change sends a new notice. The student and parent home lists the papers of their class from today on, from exams whose timetable is published and results are not.
+- **Rank, built on 2026-11-27:** off unless the school admin turns on "Show rank on report cards" (`showRankOnReportCards(boolean)`, `exams.gradingScheme.update`, on the grading schemes page). `generateReportCards` then adds `snapshot.rank: { position, of, percentile }` to each draft: competition ranking by overall percentage within the section (equal percentages share a position), counting students whose card is already published; percentile is the share of the section who scored lower. Turning it off or on changes only cards generated afterwards.
+- **PDFs, built on 2026-11-27:** `GET /api/v1/report-cards/{id}/pdf` returns one card (the same access as the card page: staff of the section, drafts included and marked "Draft"; the student and parents once published). `GET /api/v1/report-cards/sections/{sectionId}/pdf` needs `exams.reportCard.read` and the section access of the report-card list, and returns every draft and published card of the section, one A4 page each in roll-number order. Both are drawn from the frozen snapshot on each request, so `pdfKey` is not used.
+- **Notices on publishing, built on 2026-11-27:** `publishExamResults` tells the students, parents and class teachers of the exam's classes "{exam} results are out"; `publishReportCards` tells the section's "Report cards for {section} are out". In-app only.
+- Not built: withdrawing a card, the per-paper marks histogram for moderation, email/SMS/push copies of these notices.
 
 | Name | Type | Permission | Input | Output |
 |---|---|---|---|---|
@@ -240,6 +246,15 @@ Server rules: `entries` must cover exactly the active enrollments of the section
 | `GET /api/v1/report-cards/{id}/pdf` | Route | self, ward, assigned teacher, school_admin, principal | — | `302` presigned URL |
 
 ## 7. Homework
+
+**Submissions and evaluation, built on 2026-11-27:**
+- `createHomework` also takes `graded`, `maxMarks` (1–100, required when graded) and `allowLate` (default true). Every homework accepts submissions.
+- `POST /api/v1/homework/{id}/submission` (multipart: `text`, `files` up to 5, `keep` = ids of files already handed in to keep; needs `homework.submission.create`, the student role only) hands work in or replaces it until it is evaluated. A route, not an action, because photos exceed the 1 MB action limit. Files are PDF, JPEG, PNG or WebP of up to 5 MB each, checked by content; the web client redraws photos as JPEGs of at most 1.5 MB first. Text or at least one file is required (`VALIDATION`). After the due date the work is saved with `isLate`, or refused with `BUSINESS_RULE` "Submissions closed on {date}" when `allowLate` is off; evaluated work is `BUSINESS_RULE`. Returns `{ isLate, teacher }`. Files not kept are deleted from storage.
+- `evaluateSubmission({ submissionId, marks?, feedback })` needs `homework.submission.update` and only the teacher who set the homework (`NOT_FOUND` otherwise). A graded homework needs marks in half steps from 0 to `maxMarks`; an ungraded one refuses marks. The student gets an in-app notice "Your teacher checked {title}". The audit entry carries no marks or feedback.
+- `GET /api/v1/homework/submissions/{submissionId}/files/{fileId}` serves a submitted file to the student, their parents, the teacher who set it, and the office and principal.
+- `/homework/{id}` shows the homework to anyone who may open it: staff see the roster with each student's status (Not handed in yet before the due date, Missing after it, Handed in, Late, Checked); a student or parent sees their child's work, and a student can hand it in. The teacher's list shows "Handed in 28 of 40". The student and parent home lists homework due in the last 7 days and later, missing work first, with its status.
+- **Reminder:** the scheduled job (`/api/cron/tick`), once it runs after 17:00 school time, sends each student who hasn't handed in homework due the next day one in-app notice "Due tomorrow: {title}".
+- Not built: returning work for a redo (`status: 'returned'`), email/SMS/push copies of the notices, a teacher notice when work is handed in, homework drafts.
 
 **Attachments, built on 2026-10-06:** `POST /api/v1/homework/{id}/attachments` (multipart `file`; needs `homework.assignment.create`) adds a PDF or image of up to 5 MB to the teacher's own homework, at most 3 per homework, with the same content check and server-made key as student documents. `GET /api/v1/homework/{id}/attachments/{attachmentId}` downloads it for the teacher who set it, the office and principal, and a student or parent whose section the homework was set for. `homework.attachments` holds `{ key, fileName, mime, size }`. Removing a single attachment is not built.
 
@@ -433,6 +448,29 @@ Report keys: `attendance.daily`, `attendance.monthly`, `attendance.lowAttendance
 | `GET /api/v1/insights/students/{id}` | Route | same | — | `{ score, level, factors[], history[] }` |
 | `acknowledgeRisk` | Action | `insights.risk.read` | `{ riskScoreId, followUp?: { assigneeId, note, dueOn } }` | `{}` |
 | `draftRemarks` | Action | `exams.reportCard.update` + the school's `llmSummariesEnabled` | `{ studentId, examIds }` | `{ draft: string }` (the teacher edits it before saving; no PII leaves: only pseudonymised performance data is sent) |
+
+## Android app (ADR-031, built 2026-11-27)
+The app signs in once and then sends `Authorization: Bearer <token>` on every request. `readSession` reads the cookie first and the bearer header second, so all `/api/v1` routes and the role checks behind them work unchanged. Mobile routes answer in the Server Action shape, `{ ok: true, data }` or `{ ok: false, error: { code, message, fieldErrors?, requestId } }`, with the HTTP status of the error code (`VALIDATION` 422, `UNAUTHENTICATED` 401, `FORBIDDEN` 403, `NOT_FOUND` 404, `CONFLICT` and `BUSINESS_RULE` 409, `RATE_LIMITED` 429). Where a Server Action already exists, the route calls it, so permission, validation, audit and notices are shared.
+
+| Route | Who | Input | Output |
+|---|---|---|---|
+| `POST /api/v1/mobile/otp` | anyone (limit 8 per 15 min per IP) | `{ phone }` (E.164) | `{ sent: true }`, the same whether the number is known or not |
+| `POST /api/v1/mobile/session` | anyone (limit 30 per 10 min per IP) | `{ email, password }` or `{ phone, code }` | `{ token, role }`. The session uses the first `parent`, `student` or `teacher` role the account holds (`FORBIDDEN` "The app is for parents, students and teachers…" otherwise; `FORBIDDEN` when two-step verification is required, until the app supports it). Failed passwords count towards the account lock as on the web. Audited as `auth.signIn.mobile` or `auth.signIn.mobileOtp`. The token is returned once; only its hash is stored, and it lives as long as a web session of that role (families 30 days idle, 90 days at most; teachers 8 hours idle) |
+| `DELETE /api/v1/mobile/session` | signed in | — | `{ signedOut: true }`; the token stops working |
+| `GET /api/v1/mobile/me` | parent, student, teacher | — | `{ name, role, school: { name, logoUrl }, children: { id, name }[] }` |
+| `GET /api/v1/mobile/home?student=` | parent, student, teacher | — | family: `{ kind: 'family', ...PortalHome }` (the web home's data); teacher: `{ kind: 'teacher', periods, toCheck, homework }` |
+| `GET /api/v1/mobile/homework/{id}?student=` | as `/homework/{id}` | — | `HomeworkDetail` |
+| `POST /api/v1/homework/{id}/submission` | student | multipart, as on the web | `{ isLate, teacher }` |
+| `POST /api/v1/mobile/submissions/{id}/evaluation` | the teacher who set it | `{ marks?, feedback }` | `{ evaluated: true }` (calls `evaluateSubmission`) |
+| `GET /api/v1/mobile/notifications` | signed in | — | `{ items, unread }` (newest 50) |
+| `POST /api/v1/mobile/notifications/read` | signed in | `"all"` or `string[]` | as `markNotificationsRead` |
+
+| `POST` / `DELETE /api/v1/mobile/devices` | signed in | `{ token }` | `{ registered }` / `{ removed }`. A token re-registered by another person moves to them |
+| `GET /api/v1/mobile/attendance` | `attendance.record.create` | — | the sections the person takes attendance for (`listAttendanceSections(ctx, 'any')`) |
+| `GET /api/v1/mobile/attendance/{sectionId}?date=&period=` | `attendance.record.create` | — | `AttendanceSheet`, as on `/attendance/take` |
+| `POST /api/v1/mobile/attendance` | `attendance.record.create` | `SubmitAttendance` with its `idempotencyKey` | as `submitAttendance`; a sheet saved offline and sent again with the same key counts once |
+
+Files (homework attachments, submitted work, report-card PDFs, receipts) are fetched from their existing routes with the bearer header.
 
 ## School website (ADR-030, built 2026-11-18)
 

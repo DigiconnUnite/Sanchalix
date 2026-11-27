@@ -24,6 +24,7 @@ type ModuleKey =
   | 'attendance'
   | 'homework'
   | 'exams'
+  | 'gradingSchemes'
   | 'reportCards'
   | 'calendar'
   | 'feeCounter'
@@ -74,6 +75,7 @@ const MODULES: (Omit<NavItem, 'text' | 'group' | 'banner'> & { key: ModuleKey; g
     permission: 'attendance.record.read',
   },
   { key: 'exams', group: 'academics', href: '/exams', icon: 'exams', permission: 'exams.exam.read' },
+  { key: 'gradingSchemes', group: 'academics', href: '/exams/grading', icon: 'grading', permission: 'exams.exam.read' },
   {
     key: 'reportCards',
     group: 'academics',
@@ -118,6 +120,7 @@ const ILLUSTRATED = new Set<ModuleKey>([
   'timetable',
   'attendance',
   'exams',
+  'gradingSchemes',
   'reportCards',
   'homework',
   'calendar',
@@ -142,6 +145,7 @@ const ILLUSTRATED = new Set<ModuleKey>([
 // Pages with no artwork of their own borrow the picture of a related page.
 const SHARED_BANNER: Partial<Record<ModuleKey, string>> = {
   attendanceReport: 'attendance',
+  gradingSchemes: 'exams',
   feeDiscounts: 'feeStructures',
   feeReports: 'payments',
   reports: 'dashboard',

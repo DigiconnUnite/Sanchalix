@@ -18,6 +18,7 @@ import { Subject } from '@/server/models/subject';
 import { getCurrentYearId } from '@/server/modules/academics/queries';
 import { listTaughtSectionIds } from '@/server/modules/timetable/service';
 import type { HomeworkInput, HomeworkRow, ListHomework } from './schemas';
+import { submissionCounts } from './submissions';
 
 const today = async (ctx: RequestContext) =>
   todayIn((await School.findById(ctx.schoolId).select('timezone').lean())?.timezone ?? 'Asia/Kolkata');
@@ -80,7 +81,7 @@ export async function listHomework(ctx: RequestContext, query: ListHomework) {
       descending: true,
     },
   );
-  const [subjects, sections, teachers, now] = await Promise.all([
+  const [subjects, sections, teachers, now, counts] = await Promise.all([
     Subject.find({ schoolId, _id: { $in: rows.map((row) => row.subjectId) } })
       .setOptions({ withDeleted: true })
       .select('name')
@@ -93,6 +94,7 @@ export async function listHomework(ctx: RequestContext, query: ListHomework) {
       .select('name')
       .lean(),
     today(ctx),
+    submissionCounts(ctx, rows),
   ]);
   const nameOf = new Map<string, string>([
     ...subjects.map((doc) => [String(doc._id), doc.name] as const),
@@ -110,6 +112,8 @@ export async function listHomework(ctx: RequestContext, query: ListHomework) {
     dueOn: row.dueOn,
     isPastDue: row.dueOn < now,
     isMine: Boolean(ctx.staffId) && String(row.teacherId) === String(ctx.staffId),
+    submitted: counts.get(String(row._id))?.submitted ?? 0,
+    students: counts.get(String(row._id))?.students ?? 0,
     attachments: (row.attachments ?? []).map((file) => ({ id: String(file._id), fileName: file.fileName })),
   }));
   return { rows: homework, ...page };

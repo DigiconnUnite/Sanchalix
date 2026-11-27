@@ -149,6 +149,16 @@ export function ReportCardsTable({
         actions={
           section && (
             <SpaceBetween direction="horizontal" size="xs">
+              {list.rows.some((row) => row.cardId) && (
+                <Button
+                  iconSvg={svg('download')}
+                  href={`/api/v1/report-cards/sections/${section.id}/pdf`}
+                  target="_blank"
+                  ariaLabel={`${t('pdf.downloadSection')}, ${t('pdf.opens')}`}
+                >
+                  {t('pdf.downloadSection')}
+                </Button>
+              )}
               {canPublish && (
                 <Button disabled={drafts === 0} onClick={() => setPublishing(true)}>
                   {t('publish', { count: drafts })}
@@ -267,9 +277,19 @@ export function ReportCardView({ card }: { card: ReportCardDetail }) {
           description={card.schoolName}
           actions={
             <div className="vw-no-print">
-              <Button variant="primary" iconSvg={svg('print')} onClick={() => window.print()}>
-                {t('print')}
-              </Button>
+              <SpaceBetween direction="horizontal" size="xs">
+                <Button
+                  iconSvg={svg('download')}
+                  href={`/api/v1/report-cards/${card.id}/pdf`}
+                  target="_blank"
+                  ariaLabel={`${t('pdf.download')}, ${t('pdf.opens')}`}
+                >
+                  {t('pdf.download')}
+                </Button>
+                <Button variant="primary" iconSvg={svg('print')} onClick={() => window.print()}>
+                  {t('print')}
+                </Button>
+              </SpaceBetween>
             </div>
           }
         >
@@ -299,6 +319,9 @@ export function ReportCardView({ card }: { card: ReportCardDetail }) {
                 label: t('view.attendance'),
                 value: card.attendancePercent === null ? NONE : `${card.attendancePercent}%`,
               },
+              ...(card.rank
+                ? [{ label: t('view.rank'), value: t('view.rankValue', card.rank) }]
+                : []),
             ]}
           />
         </Container>

@@ -18,6 +18,7 @@ Sanchalix is a multi-school School Management System: Next.js (App Router, TypeS
 - **Never** add or mix in another UI library, CSS framework or headless kit (no MUI, Chakra, shadcn, Tailwind, Bootstrap, styled-components).
 - Don't restyle or override Cloudscape classes. Custom CSS is limited to `src/styles/global.css` and uses design tokens only.
 - A genuinely missing pattern needs an ADR in `Docs/23-decision-log.md` before building it.
+- Exception: the Android app in `mobile/` (React Native CLI) uses React Native Paper, since Cloudscape is web-only ([ADR-031](Docs/23-decision-log.md#adr-031-a-react-native-android-app-instead-of-the-pwa)).
 - Component choice per use case: `Docs/08-design-system.md`.
 
 ### 3. Icons: Reicon only, through the icon map

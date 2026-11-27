@@ -45,4 +45,15 @@ schema.index({ schoolId: 1, userId: 1, readAt: 1, createdAt: -1 });
 schema.index({ dedupeKey: 1 }, { unique: true, sparse: true });
 schema.index({ createdAt: 1 }, { expireAfterSeconds: 180 * DAY_SECONDS });
 
+// Every notification, from whichever module writes it, goes to the person's phone too. Imported late because the
+// push sender reads this model.
+const push = (docs: unknown[]) => {
+  if (!process.env.FCM_SERVICE_ACCOUNT) return;
+  void import('@/server/push').then(({ pushSoon }) => pushSoon(docs as Parameters<typeof pushSoon>[0]));
+};
+schema.post('insertMany', function (docs: unknown) {
+  push(docs as unknown[]);
+});
+schema.post('save', (doc: unknown) => push([doc]));
+
 export const Notification = defineTenantModel('Notification', schema, 'notifications');

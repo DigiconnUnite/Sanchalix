@@ -81,6 +81,7 @@ All secrets come from AWS Secrets Manager, injected as ECS secrets. Non-secrets 
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | yes | both | v2 |
 | `MSG91_AUTH_KEY` / `MSG91_SENDER_ID` / `MSG91_WEBHOOK_SECRET` | yes / no / yes | worker, web | DLT entity and template IDs are in the template files |
 | `SES_FROM_ADDRESS` | no | worker | `no-reply@mail.sanchalix.app` |
+| `FCM_SERVICE_ACCOUNT` | no | web | The Firebase service-account JSON (or that JSON in base64) for push to the Android app. Unset: nothing is pushed. A secret |
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | no / yes | web / worker | |
 | `ANTHROPIC_API_KEY` | yes | worker | v2, used only when a school enables LLM features |
 | `SENTRY_DSN` | no | both | |

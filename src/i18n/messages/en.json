@@ -31,6 +31,7 @@
       "staffAttendance": "Staff attendance",
       "exams": "Exams",
       "reportCards": "Report cards",
+      "gradingSchemes": "Grading schemes",
       "outbox": "Sent messages",
       "feeReports": "Fee reports",
       "feeDiscounts": "Discounts and late fees",
@@ -165,6 +166,10 @@
       "exams": {
         "title": "Examinations",
         "description": "Set up exams and papers, enter marks and publish results."
+      },
+      "gradingSchemes": {
+        "title": "Grading schemes",
+        "description": "Choose how marks turn into grades on mark sheets and report cards."
       },
       "reportCards": {
         "title": "Report card office",
@@ -2360,7 +2365,85 @@
       "searchPlaceholder": "Search by employee no. or name"
     }
   },
+  "mobile": {
+    "errors": {
+      "webOnly": "The app is for parents, students and teachers. Sign in on the website for your role.",
+      "twoStep": "Your account uses two-step verification, which the app doesn't support yet. Sign in on the website.",
+      "noStudent": "No student is linked to this account yet. Ask the school office."
+    }
+  },
   "homework": {
+    "detail": {
+      "summary": "{subject} · {sections} · set by {teacher}",
+      "about": "Homework",
+      "assignedOn": "Set on",
+      "dueOn": "Due",
+      "marking": "Marking",
+      "outOf": "Out of {max}",
+      "notGraded": "Not graded",
+      "lateWork": "Late work",
+      "lateAllowed": "Accepted, marked late",
+      "lateRefused": "Not accepted",
+      "submissions": "Submissions",
+      "counts": "{submitted} on time · {late} late · {evaluated} checked · {missing} missing · {pending} not yet, of {total}",
+      "rollNo": "Roll no.",
+      "student": "Student",
+      "section": "Section",
+      "status": "Status",
+      "submittedAt": "Handed in",
+      "marks": "Marks",
+      "actions": "Actions",
+      "statuses": {
+        "pending": "Not handed in yet",
+        "missing": "Missing",
+        "submitted": "Handed in",
+        "late": "Late",
+        "evaluated": "Checked"
+      },
+      "check": "Check",
+      "recheck": "Change",
+      "view": "View",
+      "checkLabel": "Check {name}'s work",
+      "viewLabel": "View {name}'s work",
+      "workOf": "{name}'s work",
+      "handedIn": "Handed in {when}",
+      "close": "Close",
+      "save": "Save",
+      "saveNext": "Save and next",
+      "marksOutOf": "Marks (out of {max})",
+      "marksValue": "{marks} of {max}",
+      "feedback": "Feedback",
+      "feedbackHint": "Up to 1,000 characters. The student and their parents see it.",
+      "checked": "{name}'s work checked.",
+      "dismiss": "Dismiss message",
+      "searchPlaceholder": "Find a student",
+      "noStudents": {
+        "heading": "No students",
+        "body": "The sections this homework was set for have no active students."
+      },
+      "opensFile": "Opens the file",
+      "child": "Child",
+      "yourWork": "{name}'s work",
+      "closed": "Submissions closed on {date}.",
+      "lateWarning": "The due date has passed. Your work will be marked late.",
+      "answer": "Your answer",
+      "answerHint": "Optional if you add photos or files.",
+      "keptFiles": "Files already handed in",
+      "files": "Photos or files",
+      "filesHint": "Up to {max} in all. Photos are made smaller on your phone before they upload.",
+      "takePhoto": "Take photo",
+      "chooseFiles": "Choose files",
+      "dropFiles": "Drop files here",
+      "removeFile": "Remove {name}",
+      "showFewer": "Show fewer files",
+      "showMore": "Show more files",
+      "errorIcon": "Error",
+      "submit": "Hand in",
+      "resubmit": "Hand in again",
+      "sent": "Handed in to {teacher} at {time}.",
+      "sentLate": "Handed in late to {teacher} at {time}.",
+      "failed": "Your work wasn't handed in. Check your connection and try again."
+    },
     "title": "Homework",
     "add": "Set homework",
     "cancel": "Cancel",
@@ -2382,8 +2465,12 @@
       "sections": "Sections",
       "teacher": "Teacher",
       "dueOn": "Due date",
+      "submitted": "Handed in",
       "actions": "Actions"
     },
+    "submittedCount": "{submitted} of {students}",
+    "reminder": "Due tomorrow: {title}",
+    "evaluatedNotice": "Your teacher checked {title}",
     "empty": {
       "heading": "No homework yet",
       "body": "Homework set by teachers appears here.",
@@ -2398,7 +2485,13 @@
       "dateHint": "Use YYYY/MM/DD.",
       "submit": "Set homework",
       "noSections": "You have no sections yet. Ask the office to make you a class teacher or to put you on the timetable.",
-      "noSubjects": "The school has no subjects yet. Ask the office to add them."
+      "noSubjects": "The school has no subjects yet. Ask the office to add them.",
+      "graded": "Give marks for this homework",
+      "gradedHint": "Students see their marks and your feedback once you check their work.",
+      "maxMarks": "Maximum marks",
+      "maxMarksHint": "A whole number from 1 to 100.",
+      "allowLate": "Accept work after the due date",
+      "allowLateHint": "Late work is marked Late. Without this, submissions close at the end of the due date."
     },
     "errors": {
       "title": "Enter a title of up to 120 characters",
@@ -2410,7 +2503,15 @@
       "notTeacher": "Only a teacher with a staff record can set homework.",
       "notFound": "We couldn't find that homework. Only the teacher who set it can delete it.",
       "file": "Choose a PDF, JPEG, PNG or WebP file of up to 5 MB",
-      "tooManyFiles": "A homework can have up to {max} files."
+      "tooManyFiles": "A homework can have up to {max} files.",
+      "maxMarks": "Enter maximum marks from 1 to 100",
+      "marks": "Marks must be whole or half numbers from 0 to {max}",
+      "notGraded": "This homework isn't graded, so leave marks empty.",
+      "feedback": "Feedback can be up to 1,000 characters",
+      "closed": "Submissions closed on {date}.",
+      "evaluated": "Your teacher has already checked this work, so it can't be changed.",
+      "submissionFile": "Each file must be a PDF, JPEG, PNG or WebP of up to 5 MB.",
+      "emptySubmission": "Write an answer or add at least one file."
     },
     "files": {
       "attach": "Attach file",
@@ -2751,7 +2852,8 @@
       "columns": {
         "title": "Homework",
         "subject": "Subject",
-        "dueOn": "Due"
+        "dueOn": "Due",
+        "status": "Status"
       },
       "empty": {
         "heading": "No homework due",
@@ -2773,6 +2875,11 @@
         "heading": "Nothing coming up",
         "body": "School events and holidays appear here."
       }
+    },
+    "exams": {
+      "title": "Upcoming exams",
+      "columns": { "date": "Date", "subject": "Subject", "exam": "Exam", "maxMarks": "Out of" },
+      "searchPlaceholder": "Find a paper"
     },
     "accounts": {
       "title": "Portal access",
@@ -3149,6 +3256,8 @@
       "maxPass": "Out of {max}, pass at {pass}",
       "entered": "Marks entered",
       "open": "Open for marks",
+      "submitted": "Submitted for review",
+      "sectionsSubmitted": "{done} of {total} sections submitted",
       "locked": "Locked",
       "noSubjects": "Add subjects before setting papers.",
       "empty": {
@@ -3161,6 +3270,16 @@
       "title": "Marks: {subject}",
       "description": "{exam} · {className} · {date} · out of {max}, pass at {pass}",
       "back": "Back to exam",
+      "submit": {
+        "button": "Submit for review",
+        "title": "Submit {subject} marks for {section}?",
+        "body": "The principal reviews and locks the marks. After you submit, you can't change them; ask the principal if something needs fixing.",
+        "done": "{subject} marks for {section} were sent for review.",
+        "doneAll": "{subject} marks for {section} were sent for review. Every section is in, so the principal has been told the paper is ready to lock.",
+        "notice": "You sent these marks for review. Ask the principal if something needs to change.",
+        "unsaved": "Save your changes before submitting.",
+        "readyTitle": "{subject} marks for {className} are ready to review and lock"
+      },
       "save": "Save marks",
       "saved": "{saved, plural, one {# mark} other {# marks}} saved for {section}.",
       "section": "Section",
@@ -3256,7 +3375,10 @@
       "published": "Results are already published, so this can't be changed.",
       "noPapers": "Add at least one paper before publishing results.",
       "notLocked": "{count, plural, one {# paper is} other {# papers are}} not locked yet. Lock every paper first.",
-      "term": "Choose a term of the current academic year"
+      "term": "Choose a term of the current academic year",
+      "submitted": "These marks were sent for review, so only the principal can change them now.",
+      "incomplete": "{count, plural, one {# student has} other {# students have}} no marks yet (roll {rolls}). Enter their marks or mark them absent, then submit.",
+      "alreadySubmitted": "This section's marks were already sent for review. Reload the page."
     },
     "reportCards": {
       "title": "Report cards",
@@ -3305,6 +3427,18 @@
         "heading": "No students",
         "body": "This section has no active students."
       },
+      "notice": "Report cards for {section} are out",
+      "pdf": {
+        "title": "Report card",
+        "draft": "Draft",
+        "total": "Total",
+        "classTeacher": "Class teacher",
+        "principal": "Principal",
+        "parent": "Parent or guardian",
+        "download": "Download PDF",
+        "downloadSection": "Download all as PDF",
+        "opens": "Opens a PDF"
+      },
       "view": {
         "student": "Student",
         "admissionNo": "Admission no.",
@@ -3313,6 +3447,8 @@
         "overall": "Overall",
         "overallValue": "{total} of {max} · {percent}%",
         "attendance": "Attendance, last 60 days",
+        "rank": "Rank in section",
+        "rankValue": "{position} of {of} · better than {percentile}% of the section",
         "remarks": "Remarks"
       },
       "errors": {
@@ -3326,7 +3462,77 @@
       "searchPlaceholder": "Search by roll number or name"
     },
     "noTerm": "No term",
-    "searchPlaceholder": "Search by exam name, term or class"
+    "searchPlaceholder": "Search by exam name, term or class",
+    "resultsNotice": "{name} results are out",
+    "timetable": {
+      "publish": "Publish timetable",
+      "republish": "Tell families about changes",
+      "title": "Publish the {name} timetable?",
+      "body": "Students, parents and class teachers of these classes see every paper's date on their home page, and get a notice now.",
+      "rebody": "Students, parents and class teachers of these classes get a new notice and see the papers as they are now.",
+      "done": "{name} timetable published. {count, plural, =0 {Nobody new needed a notice.} one {# person was told.} other {# people were told.}}",
+      "publishedOn": "Timetable published to families on {date}.",
+      "notice": "{name} timetable is out"
+    },
+    "grading": {
+      "title": "Grading schemes",
+      "description": "The scheme in use grades every mark entered. Locked papers and published results keep their grades.",
+      "add": "Add grading scheme",
+      "edit": "Edit",
+      "editLabel": "Edit {name}",
+      "editTitle": "Edit {name}",
+      "makeDefault": "Use for grading",
+      "makeDefaultLabel": "Use {name} for grading",
+      "inUse": "In use",
+      "save": "Save scheme",
+      "cancel": "Cancel",
+      "dismiss": "Dismiss",
+      "columns": {
+        "name": "Name",
+        "bands": "Grade bands",
+        "pass": "Pass mark",
+        "default": "Status",
+        "actions": "Actions"
+      },
+      "band": "{grade} {min}–{max}%",
+      "passLabel": "Pass mark (%)",
+      "passHint": "Suggested pass marks for new papers. Each paper keeps its own pass marks.",
+      "bandsHint": "Bands must run from 100 down to 0 with no gaps or overlaps, for example A1 91–100, A2 81–90.",
+      "addBand": "Add band",
+      "removeBand": "Remove",
+      "noBands": "No bands yet.",
+      "bandFields": {
+        "grade": "Grade",
+        "min": "From %",
+        "max": "To %",
+        "gradePoint": "Grade point (optional)",
+        "descriptor": "Description (optional)"
+      },
+      "saved": "{name} saved.",
+      "savedDefault": "{name} saved and in use. {count, plural, =0 {No open marks needed a new grade.} one {# open mark was re-graded.} other {# open marks were re-graded.}}",
+      "defaultDone": "{name} is now used for grading. {count, plural, =0 {No open marks needed a new grade.} one {# open mark was re-graded.} other {# open marks were re-graded.}}",
+      "rank": {
+        "label": "Show rank on report cards",
+        "description": "Adds each student's rank in their section and percentile. Applies to report cards generated from now on; published cards don't change.",
+        "on": "Report cards generated from now on show rank and percentile.",
+        "off": "Report cards generated from now on don't show rank."
+      },
+      "fallback": "Grades use the CBSE 9-point scale (A1 to E, pass at 33%) until you add a scheme.",
+      "searchPlaceholder": "Find a scheme",
+      "empty": {
+        "heading": "No grading schemes yet",
+        "body": "Add a scheme to grade marks your school’s way. Until then, the CBSE 9-point scale is used."
+      },
+      "errors": {
+        "name": "Enter a name of up to 60 characters",
+        "passPercent": "Enter a pass mark between 0 and 100",
+        "bands": "Bands must be whole numbers that run from 100 down to 0 with no gaps or overlaps, between 2 and 12 bands.",
+        "grade": "Enter a grade of up to 4 characters for every band",
+        "duplicateGrade": "Each band needs a different grade.",
+        "notFound": "We couldn't find that grading scheme.",
+        "nameTaken": "A grading scheme with this name already exists."
+      }
+    }
   },
   "website": {
     "title": "School website",

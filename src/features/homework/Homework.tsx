@@ -3,6 +3,7 @@
 import Alert from '@cloudscape-design/components/alert';
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
+import Checkbox from '@cloudscape-design/components/checkbox';
 import Container from '@cloudscape-design/components/container';
 import ContentLayout from '@cloudscape-design/components/content-layout';
 import DatePicker from '@cloudscape-design/components/date-picker';
@@ -16,8 +17,10 @@ import Select from '@cloudscape-design/components/select';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import StatusIndicator from '@cloudscape-design/components/status-indicator';
 import Textarea from '@cloudscape-design/components/textarea';
+import Toggle from '@cloudscape-design/components/toggle';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
+import { AppLink } from '@/components/AppLink';
 import { type Column, DataTable, useSetParams } from '@/components/DataTable';
 import { useRouter } from '@/i18n/navigation';
 import { createHomework, deleteHomework } from '@/server/modules/homework/actions';
@@ -82,7 +85,9 @@ export function HomeworkTable({
       isRowHeader: true,
       cell: (row) => (
         <>
-          <Box fontWeight="bold">{row.title}</Box>
+          <Box fontWeight="bold">
+            <AppLink href={`/homework/${row.id}`}>{row.title}</AppLink>
+          </Box>
           {row.instructions && <Box color="text-body-secondary">{row.instructions}</Box>}
           <AttachmentLinks homeworkId={row.id} files={row.attachments} />
         </>
@@ -91,6 +96,11 @@ export function HomeworkTable({
     { id: 'subject', header: t('columns.subject'), cell: (row) => row.subject },
     { id: 'sections', header: t('columns.sections'), cell: (row) => row.sections },
     { id: 'teacher', header: t('columns.teacher'), cell: (row) => row.teacher },
+    {
+      id: 'submitted',
+      header: t('columns.submitted'),
+      cell: (row) => t('submittedCount', { submitted: row.submitted, students: row.students }),
+    },
     {
       id: 'dueOn',
       header: t('columns.dueOn'),
@@ -174,7 +184,9 @@ export function HomeworkTable({
 export function HomeworkForm({ sections, subjects }: { sections: Option[]; subjects: Option[] }) {
   const t = useTranslations('homework');
   const router = useRouter();
-  const [values, setValues] = useState({ title: '', instructions: '', subjectId: '', dueOn: '' });
+  const [values, setValues] = useState({ title: '', instructions: '', subjectId: '', dueOn: '', maxMarks: '' });
+  const [graded, setGraded] = useState(false);
+  const [allowLate, setAllowLate] = useState(true);
   const [sectionIds, setSectionIds] = useState<string[]>(sections.length === 1 ? sections.map(({ id }) => id) : []);
   const [error, setError] = useState<{ message: string; fieldErrors?: Record<string, string> } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -190,7 +202,7 @@ export function HomeworkForm({ sections, subjects }: { sections: Option[]; subje
   async function submit() {
     setBusy(true);
     setError(null);
-    const result = await createHomework({ ...values, sectionIds });
+    const result = await createHomework({ ...values, sectionIds, graded, allowLate });
     if (result.ok) return router.push(`${LIST}?created=${encodeURIComponent(result.data.title)}`);
     setError(result.error);
     setBusy(false);
@@ -252,6 +264,26 @@ export function HomeworkForm({ sections, subjects }: { sections: Option[]; subje
                     placeholder="YYYY/MM/DD"
                     onChange={({ detail }) => setValues({ ...values, dueOn: detail.value })}
                   />
+                </FormField>
+                <FormField description={t('form.gradedHint')}>
+                  <Toggle checked={graded} onChange={({ detail }) => setGraded(detail.checked)}>
+                    {t('form.graded')}
+                  </Toggle>
+                </FormField>
+                {graded && (
+                  <FormField label={t('form.maxMarks')} constraintText={t('form.maxMarksHint')} errorText={errors.maxMarks}>
+                    <Input
+                      type="number"
+                      inputMode="numeric"
+                      value={values.maxMarks}
+                      onChange={({ detail }) => setValues({ ...values, maxMarks: detail.value })}
+                    />
+                  </FormField>
+                )}
+                <FormField description={t('form.allowLateHint')}>
+                  <Checkbox checked={allowLate} onChange={({ detail }) => setAllowLate(detail.checked)}>
+                    {t('form.allowLate')}
+                  </Checkbox>
                 </FormField>
                 <FormField
                   label={

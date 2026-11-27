@@ -31,6 +31,7 @@ export async function createSession(
   role: RoleKey,
   schoolId: Types.ObjectId | null,
   totpPending = false,
+  { cookie = true }: { cookie?: boolean } = {},
 ) {
   // A suspended school can't be signed in to, whichever way the person proves who they are.
   if (schoolId && (await School.exists({ _id: schoolId, status: 'suspended' }))) {
@@ -51,6 +52,8 @@ export async function createSession(
     userAgent: requestHeaders.get('user-agent')?.slice(0, 256) ?? null,
   });
 
+  // The Android app keeps the token itself and sends it as a bearer token.
+  if (!cookie) return token;
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
@@ -58,6 +61,13 @@ export async function createSession(
     path: '/',
     maxAge: absolute / 1000,
   });
+  return token;
+}
+
+/** The app's token from `Authorization: Bearer …`. A browser never sends this header by itself, so cookies stay the only way in for pages. */
+async function bearerToken() {
+  const header = (await headers()).get('authorization') ?? '';
+  return header.startsWith('Bearer ') ? header.slice(7).trim() || null : null;
 }
 
 export async function setModeCookie(mode: VisualMode | Density, name = MODE_COOKIE) {
@@ -70,7 +80,7 @@ export async function setModeCookie(mode: VisualMode | Density, name = MODE_COOK
 }
 
 export const readSession = cache(async () => {
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const token = (await cookies()).get(SESSION_COOKIE)?.value ?? (await bearerToken());
   if (!token) return null;
 
   await connectDb();
@@ -91,9 +101,9 @@ export const readSession = cache(async () => {
 
 export async function destroySession() {
   const store = await cookies();
-  const token = store.get(SESSION_COOKIE)?.value;
+  const token = store.get(SESSION_COOKIE)?.value ?? (await bearerToken());
   if (!token) return;
   await connectDb();
   await Session.deleteOne({ sessionToken: hashToken(token) });
-  store.delete(SESSION_COOKIE);
+  if (store.has(SESSION_COOKIE)) store.delete(SESSION_COOKIE);
 }

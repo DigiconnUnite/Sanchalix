@@ -17,7 +17,7 @@ gantt
   section v1
   Exams + report cards                        :v1a, after m6, 5w
   Homework + submissions                      :v1b, after m6, 3w
-  PWA + offline + push + messaging + PTM      :v1c, after v1b, 4w
+  Android app + offline + push + messaging + PTM :v1c, after v1b, 4w
   HR leave, payroll, appraisals               :v1d, after v1a, 4w
   Library + transport                         :v1e, after v1c, 4w
   section v2
@@ -54,13 +54,13 @@ gantt
 
 ## v1: "The whole academic cycle" (Feb → Jul 2027)
 
-**Outcome:** 20 schools. Exam season (Sept half-yearlies) runs on Sanchalix, and parents use the PWA daily.
+**Outcome:** 20 schools. Exam season (Sept half-yearlies) runs on Sanchalix, and parents use the Android app daily.
 
 | Area | Scope |
 |---|---|
 | Exams | Grading schemes, exams and schedules, marks entry grid, moderation/lock, report cards (bulk PDF), rank (opt-in) |
 | Homework | Submissions (camera), graded assignments, evaluation, reminders |
-| PWA | Install, web push, offline attendance, offline Today view |
+| Android app | React Native CLI app for parents, students and teachers ([ADR-031](23-decision-log.md#adr-031-a-react-native-android-app-instead-of-the-pwa)): sign-in, home, attendance, homework with camera submission, fees, results, notices, FCM push, offline attendance |
 | Communication | Parent ↔ teacher messaging, office hours, PTM, emergency broadcast |
 | HR | Salary structures, payroll runs, payslips, bank export, appraisals, substitution suggestions |
 | Academics | Timetable auto-generation, substitutions, curriculum, lesson plans |
@@ -69,7 +69,7 @@ gantt
 | SIS | Online admission form, certificates, ID cards, "View as" and break-glass, data subject requests |
 | Fees | Scholarships, refunds, reminder schedule, Tally export |
 
-**Milestones:** v1.0 (exams + homework) by 30 Apr · v1.1 (PWA + messaging + PTM) by 31 May · v1.2 (HR + library + transport) by 15 Jul.
+**Milestones:** v1.0 (exams + homework) by 30 Apr · v1.1 (Android app + messaging + PTM) by 31 May · v1.2 (HR + library + transport) by 15 Jul.
 **Exit criteria:** 20 schools live; parent WAU ≥ 70%; report cards published within 7 days of the last exam at every school; the peak-load test passes at 25k concurrent users ([19-performance-and-scalability.md](19-performance-and-scalability.md#load-targets)).
 
 ## v2: "Insight and operations" (Aug → Dec 2027)
@@ -86,7 +86,7 @@ gantt
 **Exit criteria:** insight precision validated with 3 schools (≥ 70% of flagged students confirmed as needing support by teachers); no PII in any LLM request (verified by a logging audit); 100 schools live.
 
 ## Explicitly later or never
-- Native mobile apps: revisit if iOS push reach is < 60% of iOS parents by the end of v2.
+- An iOS app: revisit after the Android app is live.
 - LMS, online exams, a custom report builder, plagiarism checks, a chatbot. See the non-goals in [01-product-vision.md](01-product-vision.md#non-goals).
 
 ## Risks and mitigations

@@ -30,6 +30,8 @@ export type Permission =
   | 'academics.timetable.update'
   | 'homework.assignment.read'
   | 'homework.assignment.create'
+  | 'homework.submission.create'
+  | 'homework.submission.update'
   | 'sis.admission.read'
   | 'sis.admission.update'
   | 'sis.student.import'
@@ -56,6 +58,7 @@ export type Permission =
   | 'exams.exam.read'
   | 'exams.exam.update'
   | 'exams.exam.publish'
+  | 'exams.gradingScheme.update'
   | 'exams.mark.update'
   | 'exams.mark.approve'
   | 'exams.reportCard.read'
@@ -100,6 +103,7 @@ const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     'exams.reportCard.create',
     'exams.exam.read',
     'exams.exam.update',
+    'exams.gradingScheme.update',
     'hr.staff.read',
     'hr.staff.create',
     'hr.staff.update',
@@ -194,8 +198,9 @@ const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     'academics.timetable.read',
     'homework.assignment.read',
     'homework.assignment.create',
+    'homework.submission.update',
   ],
-  student: [...EVERYONE, 'portal.self.read'],
+  student: [...EVERYONE, 'portal.self.read', 'homework.submission.create'],
   parent: [...EVERYONE, 'portal.self.read'],
   accountant: [
     ...EVERYONE,

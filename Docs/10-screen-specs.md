@@ -177,11 +177,18 @@ A `Modal` with a `Wizard` opens on the school admin's dashboard until `onboardin
 - `/exams`: a `Table` of exams (name, term, classes, status). `/exams/{id}`: `Tabs` Schedule (a `Table` of class × subject × date × max marks, inline edit) · Marks progress (`ProgressBar` per section-subject, "32 of 40 entered") · Report cards.
 - **Icons:** `exams`, `grading`, `reportCard`, `marksEntry`.
 
+### S17b · Grading schemes
+- **URL:** `/exams/grading`. **Roles:** school_admin edits; principal and teacher read.
+- **Components:** a `Table` (name, grade bands "A1 91–100% · A2 81–90% …", pass mark, "In use" `StatusIndicator`, and for the school admin the inline links "Edit" and "Use for grading"). "Add grading scheme" is the primary action and opens a `Modal` with Name, Pass mark (%) and an `AttributeEditor` of bands (Grade, From %, To %, Grade point, Description), pre-filled with the CBSE 9-point scale.
+- **States:** empty "No grading schemes yet" with an info `Alert` "Grades use the CBSE 9-point scale (A1 to E, pass at 33%) until you add a scheme."; a validation error under the bands when they leave a gap or overlap; success "CBSE 9-point is now used for grading. 12 open marks were re-graded."
+- **Icons:** `grading`, `add`, `edit`.
+
 ### S18 · Marks entry grid
 - **URL:** `/exams/{id}/marks?class=&subject=&section=`. **Roles:** teacher (assigned), principal (moderation).
 - **Components:** `Header` ("Half-Yearly 2026 · 7-B · Mathematics", status `StatusIndicator` "Marks open · closes 10 Oct"); a `Table` with inline editing (`editConfig`): Roll · Name · Theory (/80) · Internal (/20) · Total · Grade · Absent (`Checkbox`); a per-row save status (`StatusIndicator type="success"` "Saved" / `loading` "Saving" / `error` "Not saved – retry"); a footer summary "Class average 64.2 · Highest 96 · 3 absent"; primary "Submit for review".
 - **Keyboard:** Enter saves and moves down, Tab moves right, Esc cancels a cell edit; typing a number starts editing.
 - **Validation:** 0 ≤ marks ≤ max, up to 0.5 steps (a school setting), with the inline error "Must be between 0 and 80"; Absent clears the marks.
+- **Submit for review (built):** "Submit for review" is the primary action once the marks are saved (disabled with an info `Alert` while changes are unsaved), confirmed in a `Modal`. Afterwards the teacher sees the section read-only with "You sent these marks for review." The papers table on `/exams/{id}` shows "Open for marks", "1 of 3 sections submitted", "Submitted for review" or "Locked". The principal's exam page has "Publish timetable" (later "Tell families about changes"), and the student and parent home shows an "Upcoming exams" table.
 - **States:** locked: read-only, with an `Alert` "Marks are locked by the principal on 12 Oct. Ask the principal to unlock them for changes."; an autosave failure keeps the value in the cell with the error status and a "Retry" action; success: "Marks for 7-B Mathematics submitted for review."
 - **Principal extras:** a `CartesianChart` distribution histogram, "Lock marks" (confirmation `Modal`: "Lock marks for 7-B Mathematics? Teachers won't be able to change them.").
 
@@ -200,6 +207,7 @@ A `Modal` with a `Wizard` opens on the school admin's dashboard until `onboardin
 ### S21 · Homework detail and submissions
 - **Teacher:** `Tabs` Details · Submissions (a `Table`: student, status Submitted/Late/Missing, submitted at, marks; row click → the `splitPanel` with the attachments preview, marks `Input` and feedback `Textarea`, then "Save and next").
 - **Student:** instructions + attachments + a submission area (`Textarea`, `FileUpload` with "Take photo" using `accept="image/*" capture="environment"`) + "Submit". Success: "Submitted to Ms. Nair at 5:42 PM."
+- **As built (2026-11-27):** one page, `/homework/{id}`, with a "Homework" `Container` (set on, due, marking, late work, instructions, files) and below it either the teacher's "Submissions" table (counts in the description: "12 on time · 2 late · 5 checked · 3 missing") or the family's "{name}'s work" container. Evaluation opens in a `Modal` (not a split panel) with the work, Marks and Feedback, and "Save" / "Save and next". Students hand in with "Take photo" (a hidden native camera input, since Cloudscape's `FileUpload` can't request the camera) or "Choose files"; files already handed in show as a `TokenGroup` they can remove. A parent sees the work, status, marks and feedback, read-only. Wording: "Handed in" rather than "Submitted".
 
 ---
 
@@ -279,6 +287,16 @@ A `Modal` with a `Wizard` opens on the school admin's dashboard until `onboardin
 - A `Table` of at-risk students (name, section, level `StatusIndicator` warning/error with text "Medium"/"High", top factor text, trend); row → the `splitPanel` "Why?" with the factor breakdown `KeyValuePairs` + mini-charts; actions: "Acknowledge", "Assign follow-up". A header `Alert type="info"`: "Scores are guidance to help you notice students early. They are never shown to students or parents."
 
 ---
+
+## Android app (ADR-031, added on 2026-11-27)
+React Native Paper (Material 3) with the orange accent, light and dark following the phone. Every screen has loading (a spinner), error (message and "Try again") and empty states, and pull to refresh. Status is always an icon and words (`StatusChip`).
+- **M1 · Sign in:** password or phone code (`SegmentedButtons`). Phone code: mobile number with a fixed "+91", "Send code", then the 6-digit code (SMS autofill). Office roles are told to use the website.
+- **M2 · Home** (tab "Home" for parents, "Today" for students and teachers): a family sees a chip per child, a "Report card ready" banner that opens the PDF, attendance %, homework (missing first, each with its status, tapping opens M3), today's classes, upcoming exams, fees due and coming-up events. A teacher sees "N pieces of work to check", today's periods and the homework they set with "28 of 40 handed in".
+- **M3 · Homework:** title, subject and teacher, due date and marking, instructions, teacher's files (download and open). A student's card has "Your answer", "Take photo" (camera, shrunk on the phone), "Choose from gallery", chips for files with remove, "Hand in" / "Hand in again", and after checking, marks and feedback. A parent sees the same card read-only. A teacher sees the roster with statuses; tapping handed-in work opens M4.
+- **M4 · Check work:** the student's answer and files, Marks (when graded), Feedback, "Save" and "Save and next" (the next unchecked piece).
+- **M5 · Notifications:** newest 50, unread in bold with a filled bell, "Mark all as read"; a homework notice opens M3.
+- **M6 · Profile:** name, school, role, children, "Sign out" (confirmed in a dialog; it warns when attendance sheets are still waiting to be sent, because signing out clears them from the phone).
+- **M7 · Attendance (teachers):** an "Attendance" tab lists the teacher's sections; a section opens today's sheet, with "Whole day" and their periods as buttons. Everyone starts present: a tap on a student marks absent (and back), and the status button opens Present, Absent, Late, Half day, On leave. A count line ("38 present · 2 absent · 0 other") and "Mark all present" sit above the list, "Submit attendance" / "Update attendance" below it. Offline, the last copy of the sheet seen today opens with "Shown from this phone's last copy", and submitting saves it on the phone: "You're offline. Attendance you take is saved on this phone and sent when you're back online." A banner shows "2 sheets waiting to be sent" with "Send now"; a sheet the school refused (for example a day now locked) shows its reason with "Discard". Sheets are sent when the app opens, every 30 seconds while any wait, and straight after saving.
 
 ## School website (ADR-030, added on 2026-11-18)
 

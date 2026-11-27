@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     '/api/v1/payments/[id]/receipt': ['./assets/fonts/*.ttf'],
     '/api/v1/students/[id]/transfer-certificate': ['./assets/fonts/*.ttf'],
+    '/api/v1/report-cards/[id]/pdf': ['./assets/fonts/*.ttf'],
+    '/api/v1/report-cards/sections/[sectionId]/pdf': ['./assets/fonts/*.ttf'],
   },
   // Cloudscape optimization - bundle all Cloudscape components together
   webpack: (config, { isServer }) => {

@@ -16,6 +16,7 @@ const exam = new Schema(
     weightage: { type: Number, min: 0, max: 100 },
     classIds: { type: [{ type: ObjectId, ref: 'Class' }], required: true },
     status: { type: String, enum: EXAM_STATUSES, default: 'draft' },
+    timetablePublishedAt: { type: Date, default: null },
     ...audit,
   },
   { timestamps: true },
@@ -36,6 +37,8 @@ const schedule = new Schema(
     passMarks: { type: Number, required: true, min: 0 },
     components: [{ _id: false, name: { type: String, enum: ['theory', 'practical', 'internal'] }, maxMarks: Number }],
     status: { type: String, enum: ['scheduled', 'marks_open', 'submitted', 'locked'], default: 'marks_open' },
+    // Sections whose teacher sent their marks for review; the paper is `submitted` once every section of the class is in.
+    submittedSectionIds: { type: [{ type: ObjectId, ref: 'Section' }], default: [] },
     lockedBy: { type: ObjectId, ref: 'User' },
     lockedAt: Date,
     ...audit,

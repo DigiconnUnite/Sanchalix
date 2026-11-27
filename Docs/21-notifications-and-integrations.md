@@ -70,7 +70,15 @@ Defaults per category. ✓ = on by default, ○ = available but off by default, 
 - SMS credits: each school has a monthly allowance and top-ups. The composer shows the estimated cost before sending ([10-screen-specs.md](10-screen-specs.md#s27--announcement-composer)). The Super Admin dashboard shows the balance per school, with an alert at 10% remaining.
 - Failover: if the MSG91 error rate is > 20% for 5 min, urgent categories fall back to push + email, and a P2 alert fires.
 
-### Web push
+### Android push (FCM, built 2026-11-27, ADR-031)
+- The app registers its FCM token after sign-in (`POST /api/v1/mobile/devices`) and removes it on sign-out; tokens are kept in `deviceTokens`.
+- Every notification written to `notifications`, by any module, is pushed straight away by a hook on the model, to every phone of its person. The scheduled run (`/api/cron/tick`) sweeps the last 12 hours for unread notifications not yet pushed. Each notification is claimed (a `push` delivery is added) before sending, so it is never pushed twice.
+- Quiet hours: `attendance` and `transport` push at once with high priority; other categories wait for the sweep after quiet hours end. `system` notifications aren't pushed.
+- The payload is the title and the in-app body only, plus the notification id and link; tapping it opens the homework (for a homework link) or the notifications tab.
+- Sent with FCM's HTTP v1 API using a short-lived OAuth token from the service account in `FCM_SERVICE_ACCOUNT` (signed with Node's `crypto`, no SDK). A token FCM reports as gone (404/410) is deleted. Without the setting nothing is pushed.
+- Not built: the 3-a-day digest cap for parents, per-person push preferences, and the failed-push SMS fallback for urgent categories.
+
+### Web push (superseded by ADR-031)
 - VAPID keys; subscriptions in `pushSubscriptions` per device. The payload is minimal: `{ title, body, link, tag }`, with no sensitive detail. "Kabir was marked absent today" is allowed, but marks and amounts are not included; the notification links into the app.
 - iOS: the PWA must be installed (iOS 16.4+). The parent home shows install guidance on iOS.
 - `410 Gone` responses remove the subscription.
