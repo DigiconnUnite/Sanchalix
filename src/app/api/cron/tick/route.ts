@@ -1,4 +1,5 @@
 import { timingSafeEqual } from 'node:crypto';
+import { getTranslations } from 'next-intl/server';
 import { connectDb } from '@/server/db/connect';
 import { logger } from '@/server/logger';
 import { School } from '@/server/models/school';
@@ -6,6 +7,9 @@ import { releaseHeldMessages } from '@/server/messaging/send';
 import { publishDueAnnouncements } from '@/server/modules/comms/service';
 import { runFeeUpkeep } from '@/server/modules/fees/discounts';
 import { reconcileOrders } from '@/server/modules/fees/online';
+import { remindPtm } from '@/server/modules/comms/ptm';
+import { remindDueTomorrow } from '@/server/modules/homework/submissions';
+import { sweepPushes } from '@/server/push';
 
 const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
@@ -25,7 +29,10 @@ export async function GET(request: Request) {
 
   await connectDb();
   const schools = await School.find({ status: { $ne: 'suspended' } }).select('_id').lean();
-  const totals = { schools: schools.length, overdue: 0, lateFees: 0, announcements: 0, texts: 0, payments: 0, failed: 0 };
+  const totals = { schools: schools.length, overdue: 0, lateFees: 0, announcements: 0, texts: 0, payments: 0, reminders: 0, ptm: 0, pushes: 0, failed: 0 };
+  const t = await getTranslations({ locale: 'en', namespace: 'homework' });
+  const tPtm = await getTranslations({ locale: 'en', namespace: 'comms.ptm' });
+  const at = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
   for (const school of schools) {
     try {
       const fees = await runFeeUpkeep(school._id);
@@ -34,6 +41,11 @@ export async function GET(request: Request) {
       totals.announcements += await publishDueAnnouncements(school._id);
       totals.texts += await releaseHeldMessages(school._id);
       totals.payments += await reconcileOrders(school._id);
+      totals.reminders += await remindDueTomorrow(school._id, (title) => t('reminder', { title }));
+      totals.ptm += await remindPtm(school._id, (teacher, time, venue) =>
+        tPtm(venue ? 'reminderAt' : 'reminder', { teacher, time: at.format(time), venue }),
+      );
+      totals.pushes += await sweepPushes(school._id);
     } catch (error) {
       // One school's failure must not stop the others; the next run tries it again.
       totals.failed += 1;

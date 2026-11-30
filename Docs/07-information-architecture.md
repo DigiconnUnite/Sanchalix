@@ -63,7 +63,7 @@ Items show the icon key in brackets. Items marked *(v1)* or *(v2)* are hidden un
 
 ### super_admin
 
-Built so far (under `/platform`): Platform overview, Schools and Platform audit log. The rest of this list is not built.
+Built so far (under `/console`): Platform overview, Schools and Platform audit log. The rest of this list is not built.
 
 1. Dashboard [`dashboard`]
 2. Organizations [`organization`]
@@ -168,6 +168,9 @@ Pattern: `/{locale}/{module}/{resource}/{id?}/{subview?}?{query}`
 |---|---|---|
 | `/` | Role dashboard | all |
 | `/signin`, `/signin/otp` | Sign in (password, Google, OTP) | all |
+| `/guide` | Guide to the platform, with a left side navigation and one section per topic (`/guide#fees` opens a section) | public |
+| `{slug}.sanchalix.app` (in development, `/site/{slug}`) | A school's public website home page; shows only what the school published | public |
+| `/about`, `/programmes`, `/facilities`, `/news` (and `/news/{id}`), `/events`, `/teachers`, `/testimonials`, `/gallery`, `/downloads`, `/contact`, `/apply`, `/p/{page}` on that site | One page for each section the school has switched on and filled; a section with nothing to show has no page (404) and no menu link | public |
 | `/apply/{schoolCode}` | Public online admission form | public |
 | `/verify/receipt/{receiptNo}` | Receipt authenticity check (shows no PII) | public |
 | `/students` | Student list | school_admin, principal, teacher |
@@ -175,8 +178,11 @@ Pattern: `/{locale}/{module}/{resource}/{id?}/{subview?}?{query}`
 | `/students/{id}?tab=fees` | Student profile, fees tab | same |
 | `/admissions`, `/admissions/new`, `/admissions/{id}` | The admission pipeline and a single application | school_admin, principal |
 | `/students/promotions` | The promotion wizard | school_admin |
+| `/students/certificates`, `/students/certificates/{id}` | Issued bonafide and character certificates, and one certificate | school_admin, principal (`sis.certificate.create`); one certificate also anyone who can see the student |
+| `/verify/certificate/{schoolId}/{id}?s=` | Public check of a certificate from its QR code | anyone |
 | `/staff`, `/staff/{id}` | Staff directory and profile | school_admin, principal |
-| `/staff/leave`, `/staff/payroll/{month}`, `/staff/appraisals` | HR | per matrix |
+| `/staff/leave`, `/staff/payroll`, `/staff/payroll/{month}`, `/staff/{id}/salary`, `/staff/appraisals` | HR | per matrix |
+| `/payslips` | A member of staff's own released payslips | `hr.payslip.read` (every staff role) |
 | `/academics/classes`, `/academics/sections/{id}` | Classes and a section overview | school_admin, teacher |
 | `/academics/subjects/{id}` | Subject with curriculum | school_admin, teacher |
 | `/academics/timetable?section={id}` or `?teacher={id}` | Timetable view and editor | all (view), school_admin (edit) |

@@ -1,6 +1,6 @@
 import 'server-only';
-import type { RequestContext } from '@/server/auth/context';
-import { can, type Permission } from '@/server/auth/permissions';
+import { allowed, type RequestContext } from '@/server/auth/context';
+import type { Permission } from '@/server/auth/permissions';
 import { Admission } from '@/server/models/admission';
 import { ExamSchedule } from '@/server/models/exam';
 import { LeaveRequest } from '@/server/models/leaveRequest';
@@ -13,7 +13,7 @@ export type AttentionItem = { key: 'leave' | 'admissions' | 'marks' | 'reportCar
 export async function getAttention(ctx: RequestContext): Promise<AttentionItem[]> {
   const { schoolId } = ctx;
   const { today } = await getSchoolCalendar(ctx);
-  const count = (permission: Permission, run: () => Promise<number>) => (can(ctx.role, permission) ? run() : 0);
+  const count = (permission: Permission, run: () => Promise<number>) => (allowed(ctx, permission) ? run() : 0);
 
   const [leave, admissions, marks, reportCards] = await Promise.all([
     count('hr.leave.approve', () => LeaveRequest.countDocuments({ schoolId, requesterType: 'staff', status: 'pending' })),

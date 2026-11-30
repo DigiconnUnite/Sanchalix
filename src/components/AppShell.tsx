@@ -73,6 +73,7 @@ export function AppShell({
   const isActive = (href: string) => href === active?.href;
   // The pages in the navigation open with a banner. Forms and records under them keep their own plain heading.
   const banner = nav.find((item) => item.href === pathname);
+  const composing = /^\/console\/blog\/(new|[0-9a-f]{24})$/.test(pathname);
   const [mode, setMode] = useState(visualMode);
   const isDark = useIsDark(mode);
   // Until the user toggles it, the navigation is open on desktop and closed on phones, where it is an overlay.
@@ -110,7 +111,8 @@ export function AppShell({
     ...deeper.flatMap((segment, index) => {
       const href = `${base}/${deeper.slice(0, index + 1).join('/')}`;
       if (NO_PAGE.some((pattern) => pattern.test(href))) return [];
-      const isRecord = /^[0-9a-f]{24}$/.test(segment);
+      // A record id, or a month (a payroll run), is named by the page through useCrumb.
+      const isRecord = /^[0-9a-f]{24}$|^\d{4}-\d{2}$/.test(segment);
       const key = `crumbs.${segment}`;
       return [{ text: isRecord ? recordLabel || t('crumbs.details') : t.has(key) ? t(key) : segment, href }];
     }),
@@ -237,7 +239,8 @@ export function AppShell({
       <AppLayoutToolbar
         headerSelector="#top-nav"
         toolsHide
-        disableContentPaddings={Boolean(banner)}
+        disableContentPaddings={Boolean(banner) || composing}
+        navigationWidth={240}
         navigationCloseBehavior="collapse"
         navigationOpen={navigationOpen}
         onNavigationChange={({ detail }) => setNavigationChoice(detail.open)}

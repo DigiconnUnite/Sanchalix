@@ -1,8 +1,7 @@
 import 'server-only';
 import { Types } from 'mongoose';
 import { todayIn, weekdayOf } from '@/lib/dates';
-import type { RequestContext } from '@/server/auth/context';
-import { can } from '@/server/auth/permissions';
+import { allowed, type RequestContext } from '@/server/auth/context';
 import { AttendanceRecord } from '@/server/models/attendanceRecord';
 import { Enrollment } from '@/server/models/enrollment';
 import { Holiday } from '@/server/models/holiday';
@@ -137,7 +136,7 @@ export async function getAttendanceSheet(
     .lean();
   const nameById = new Map(students.map((s) => [String(s._id), `${s.firstName} ${s.lastName}`.trim()]));
   const correcting =
-    Boolean(record) && date !== day.today && day.state === 'open' && can(ctx.role, 'attendance.record.update');
+    Boolean(record) && date !== day.today && day.state === 'open' && allowed(ctx, 'attendance.record.update');
   const statusById = new Map(record?.entries.map((entry) => [String(entry.studentId), entry.status]));
 
   return {

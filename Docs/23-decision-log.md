@@ -19,7 +19,7 @@ Architecture and design decisions for Sanchalix, in a lightweight ADR format. A 
 | 011 | Role-driven navigation with shared URLs | Accepted | 2026-09-30 |
 | 012 | next-intl for localisation, English and Hindi at launch | Accepted | 2026-09-30 |
 | 013 | Embedded attendance entries per section-day | Accepted | 2026-09-30 |
-| 014 | A PWA instead of native mobile apps | Accepted | 2026-09-30 |
+| 014 | A PWA instead of native mobile apps | Superseded by ADR-031 | 2026-09-30 |
 | 015 | Immutable receipts with gap-free numbering | Accepted | 2026-09-30 |
 | 016 | All personal data hosted in India on AWS | Accepted | 2026-09-30 |
 | 017 | Password sign-in writes sessions directly, without Auth.js | Proposed | 2026-10-03 |
@@ -28,6 +28,7 @@ Architecture and design decisions for Sanchalix, in a lightweight ADR format. A 
 | 020 | Shell overrides: hide the duplicate navigation toggle, compact breadcrumb row | Accepted | 2026-10-03 |
 | 025 | Files on S3 through the AWS SDK | Accepted | 2026-10-21 |
 | 026 | The platform console lives in the same app | Accepted | 2026-10-21 |
+| 031 | A React Native Android app instead of the PWA | Accepted | 2026-11-27 |
 
 ---
 
@@ -281,7 +282,7 @@ Architecture and design decisions for Sanchalix, in a lightweight ADR format. A 
 - ✅ One place draws the banner, so a new navigation page gets it by adding its description string.
 - The page's own heading on those pages is an `h2` (it keeps its counter, filters and buttons), or is removed where it only repeated the title. Forms, records and other pages that are not navigation links keep their plain `h1`.
 - Banner pages get their side padding from `ContentLayout`, because the shell turns off `AppLayout`'s content padding for them.
-- A banner can carry an illustration (`banner.image` on the navigation item). The dashboard and the 22 pages listed in `ILLUSTRATED` in the app layout have one, an SVG in `public/banners/` named after the module key; these are cropped copies of the owner's artwork in `public/dash_page_banner/`. It is a decorative CSS background standing on the band's bottom edge at the right; that banner is taller (140px of title area) and the picture fills the band from top edge to bottom edge.
+- A banner can carry an illustration (`banner.image` on the navigation item). The dashboard and the 28 pages listed in `ILLUSTRATED` in the app layout have one, an SVG in `public/banners/` named after the module key; these are cropped copies of the owner's artwork in `public/dash_page_banner/`. Six of those pages (attendance report, fee discounts, fee reports, reports, outbox, settings) borrow a related page's picture through `SHARED_BANNER`; the platform console pages carry their own `image` (the schools page borrows `academics`). It is a decorative CSS background standing on the band's bottom edge at the right; that banner is taller (140px of title area) and the picture fills the band from top edge to bottom edge.
 - Behind the picture a soft light in the accent colour rises from the band's bottom edge, brightest at the bottom and fading out before the title.
 - Below 1000px wide the picture is left out and the band is plain.
 - The banner is hidden when a page is printed.
@@ -299,7 +300,7 @@ Architecture and design decisions for Sanchalix, in a lightweight ADR format. A 
 **Consequences.**
 - ✅ `write-excel-file` was chosen over `exceljs`, which is far larger and pulls in a `uuid` version with an open advisory. `npm audit` reports nothing for the three.
 - `pdfkit`'s built-in fonts cover Latin text only, with no rupee sign and no Devanagari, so the receipt embeds Mukta (Regular and Bold, SIL Open Font License, in `assets/fonts` with its licence). It is read from disk when a PDF is drawn; `outputFileTracingIncludes` in `next.config.ts` makes the files travel with the receipt route when deployed.
-- PDFs and workbooks are built inside the request, like the CSV exports. Bulk PDFs (report cards for a section) still wait for a queue ([ADR-023](#adr-023-scheduled-jobs-through-one-route-not-a-worker)).
+- PDFs and workbooks are built inside the request, like the CSV exports. Report cards for a whole section are one file drawn on request too (amended 2026-11-27): each card is one page drawn from its frozen snapshot, and a section of 60 takes well under a second, so no queue or stored copy is needed.
 
 ## ADR-023: Scheduled jobs through one route, not a worker
 
@@ -336,10 +337,123 @@ Architecture and design decisions for Sanchalix, in a lightweight ADR format. A 
 
 **Context.** Schools could only be created by the seed script. Platform staff need to set a school up, switch it on, pause it and give its admin a new password, without a developer.
 
-**Decision.** Platform staff (`super_admin`) use the same Next.js app under `/platform`, with a session that has no school. They get their own context (`getPlatformContext`, `requirePlatform`) and their own audit collection (`platformAuditLogs`), so no school query ever runs without a `schoolId` and a school's audit log never shows platform activity. The few cross-school counts (students, staff) read the collections directly and say so.
+**Decision.** Platform staff (`super_admin`) use the same Next.js app under `/console`, with a session that has no school. They get their own context (`getPlatformContext`, `requirePlatform`) and their own audit collection (`platformAuditLogs`), so no school query ever runs without a `schoolId` and a school's audit log never shows platform activity. The few cross-school counts (students, staff) read the collections directly and say so.
 
 **Consequences.**
 - ✅ Nothing extra to deploy, and the same shell, components and tests apply.
 - ✅ The tenant plugin keeps its rule: ordinary code still can't query without a school.
 - Not built yet: platform users, platform notices, backups, settings, "view as" and break-glass access (v1).
 - ⚠️ The first platform admin is created from the command line (`npm run superadmin`).
+
+## ADR-027: One `DataTable` for every list
+
+**Status.** Accepted for the MVP on 2026-11-03.
+
+**Context.** Forty files built their own table. Some had search, some had paging, a few had both and preferences, and none matched: search on the server-paged lists only looked at the rows already on screen, and the preferences held only the page size.
+
+**Decision.** One component, `src/components/DataTable.tsx`, wraps Cloudscape `Table` and `Cards`, `TextFilter`, `Pagination` and `CollectionPreferences`. It runs in two modes. Server mode reads `cursor`, `pageSize` and `q` from the URL, and the service applies `q` through `textMatch` in `src/server/db/paginate.ts` so a search finds rows on every page. Client mode filters, sorts and pages an array already in the browser through `collection-hooks`. Page size, visible columns and wrap lines are remembered per table in `localStorage`. The shared query schema is `TableQuery` in `src/lib/tableQuery.ts`.
+
+**Consequences.**
+- ✅ Every list searches, pages and remembers its columns the same way.
+- ✅ A new list is a column array and a few props.
+- `PropertyFilter` is not used: no list has more than one filterable property besides search, so `TextFilter` plus one control is enough. Revisit if a list needs several.
+- ⚠️ Search on the server is a case-insensitive substring match, which does not use an index. Move to a text index if a school's lists grow past tens of thousands of rows.
+
+## ADR-028: A rich text editor for the blog, built on TipTap
+
+**Status.** Accepted for the MVP on 2026-11-04, at the project owner's request.
+
+**Context.** The blog post was plain text where `## ` opened a section. The owner wants a real editing page: formatting, links, tables, pictures, a cover image, tags and SEO fields. Cloudscape has no rich text editor, which is the missing pattern that `CLAUDE.md` says needs an ADR.
+
+**Decision.** `@tiptap/react` with the StarterKit, image, table and text-align extensions edits the post. TipTap is headless, so it brings no styling or UI of its own: the toolbar is a Cloudscape `ButtonGroup` and `Select` with Reicon icons, the link dialog is a Cloudscape `Modal`, and the only custom CSS is `.vw-editor` and `.vw-prose` in `global.css`, built from design tokens. `sanitize-html` cleans the HTML on the server before it is stored, because the editor's output crosses a trust boundary and is shown on the public site. Pictures are stored through the existing file store under `blog/` and served from a public route with random names.
+
+**Consequences.**
+- ✅ Authors format, link, add tables and pictures without markup.
+- ✅ Nothing the browser sends is trusted: scripts, event handlers, foreign pictures and non-web links are removed on save.
+- The post is stored as HTML, not as sections; older posts are converted on read and replaced on their next save.
+- ⚠️ Pictures that a post stops using stay in storage. Add a clean-up job if that grows.
+- ⚠️ The editor's HTML is shown on the public page with `dangerouslySetInnerHTML`; it is safe only because every write goes through `PostInput`.
+
+## ADR-029: First-login setup wizard for the school admin
+
+**Status.** Accepted for the MVP on 2026-11-10, at the project owner's request.
+
+**Context.** A new school starts with an academic year and nothing else. The design system row for onboarding named a `TutorialPanel` in a drawer, which explains but does not collect data.
+
+**Decision.** A Cloudscape `Wizard` in a `Modal` on the school admin dashboard collects the profile, academic year and terms, classes and sections, and subjects, by calling the existing actions. Finishing sets `School.settings.onboardingCompletedAt`. `School.status` stays the platform's lifecycle flag and is not reused. Closing the modal is allowed and leaves a dashboard banner. The wizard does not create fee structures, because the school admin lacks `fees.structure.update`.
+
+**Consequences.**
+- ✅ A new school reaches a usable state in one sitting, and can stop and resume.
+- Schools created before this change show the wizard once until the admin finishes or it is completed for them.
+- ⚠️ Board and contact details are not edited in the wizard: the board is set by the platform at creation and the school has no contact field yet.
+
+**Amendment, 2026-11-30 (layout).** At the owner's request the modal is a two-panel layout instead of the Cloudscape `Wizard`: a rail on the left in the Sanchalix accent gradient, the same in both modes (logo, title, numbered steps, each a button once reached, and the step's illustration at its foot), and on the right the step heading, a scrolling body, and a footer with Finish later, Back and the one primary action. Cloudscape has no wizard with a full-height side rail, so the rail is custom CSS in `global.css`; the `Modal` header is hidden but still names the dialog. Focus moves to the step heading on each step change. On a phone the step list collapses and a step count sits above the heading.
+
+## ADR-030: A public website for every school, from predesigned templates
+
+**Status.** Accepted for the MVP on 2026-11-18, at the project owner's request.
+
+**Context.** Schools need a public website (about, notices, events, staff, gallery, online admission) and most have no designer. Sanchalix already holds the live data such a site shows. Cloudscape is an application UI kit and cannot give each school its own look, which is the missing pattern that `CLAUDE.md` says needs an ADR.
+
+**Decision.**
+- Each school gets `{slug}.sanchalix.app` (`School.slug`, set from the school code at creation). A verified custom domain follows in v2.
+- Templates are code, not data: one layout (see the amendments) of one set of section components. A school stores only a colour from six that keep white text readable, which sections are on, and their content. There is no page builder and no custom HTML. Section order is fixed and fonts are not chosen yet.
+- The public templates are the one place Cloudscape is not used. They are plain React components in `src/features/website/`, styled by one `website.css` built from design tokens. The screens where staff edit the website stay Cloudscape.
+- The site carries its own small palette (`--vw-site-*`, light and dark) because Cloudscape defines its design tokens only inside its own components, so a page that draws none has none of them. The school's colour is used as a background behind white text, and as text or outline only after being lightened in dark mode.
+- Teachers on the site are picked on the website editor (`Website.staffIds`, active teaching staff only, name and designation only) rather than flagged on each staff record, and events and announcements carry an `isPublic` flag. The admission form posts to a public route handler, not a Server Action, because the rule that every action starts with `requirePermission` can't apply to a family with no account; the route is limited by address and school, needs consent and traps bots, and what it writes is an enquiry.
+- Public pages read only through a public service that returns hand-built objects containing only fields on a whitelist, and only records marked `isPublic`. No session exists there, so `schoolId` is resolved from the host and passed explicitly.
+
+**Consequences.**
+- ✅ A school has a site in minutes and it stays current without double entry.
+- ✅ Limited choices keep every site fast, accessible and safe.
+- ⚠️ The public service is the trust boundary for children's and staff data and needs a test for every field it returns.
+- ⚠️ Schools created before this change have no slug until the platform or the school sets one.
+- Own domains are built behind `SITE_CUSTOM_DOMAINS`: the school adds a CNAME and a TXT record, and the app serves the domain only once the TXT record matches. DNS for the platform's side and certificates on demand are the host's job, not the app's.
+
+
+**Amendment: a site of pages, not a single page.** Each section is its own page with its own URL, so the site reads and ranks like a real school website. The home page only samples the sections. The three layouts first built were later cut to one (below). Fonts are Source Serif 4 and Public Sans through `next/font`, which self-hosts them.
+
+
+**Amendment: one template.** Three layouts (Classic, Modern, Minimal) were more choice than a school needs and tripled what had to be checked. There is now a single template: a contact bar, a sticky header and menu bar, a full-width photo hero (the school's colour when it has no photo), a facts strip, the newest notice, a short sample of each section, an admissions invitation and a footer, with every section on a page of its own. The school picks a colour and which sections to show and in what order. The `template` field is gone from the website record; old records keep it unread.
+
+
+**Amendment: the website is built from Cloudscape.** The exception that let public templates use plain HTML is withdrawn. A school's site now uses the platform's own components and theme (TopNavigation, ContentLayout, Container, ColumnLayout, Alert, Form and the rest) and the same header, footer, dark mode toggle and orange accent as the marketing pages, so it looks like part of Sanchalix. A school no longer picks a colour; its identity is its name, logo, words and photographs. About 150 lines of hand-written site CSS were removed; what remains in `global.css` is a picture-fills-its-frame rule and a line-break rule. A school colour could return later through Cloudscape's runtime theming.
+
+## ADR-031: A React Native Android app instead of the PWA
+
+**Status.** Accepted on 2026-11-27, at the project owner's request. Supersedes ADR-014.
+
+**Context.** Parents, students and teachers are mostly on Android. The owner wants a native app from the Play Store rather than an installable web app, for reliable push notifications, background offline sync for attendance, and camera capture for homework.
+
+**Decision.**
+- One Android app built with the **React Native CLI** (TypeScript, no Expo), in `mobile/` of this repository. iOS is not in scope.
+- The app is for **parent, student and teacher**. Office roles (school admin, principal, accountant and the rest) stay on the web.
+- The UI uses **React Native Paper** (Material Design 3) with the Sanchalix orange accent and light and dark themes. Cloudscape is web-only, so `CLAUDE.md` rule 2 does not apply inside `mobile/`. Icons still use Reicon glyphs.
+- The app talks to the server through REST Route Handlers under `/api/v1/mobile/…` with a bearer token stored in the Android Keystore. Every handler resolves the session, calls the same permission check and Zod schema, and uses the same module services as the Server Actions. `schoolId` still comes from the session, never from the request.
+- Push goes through Firebase Cloud Messaging. Offline attendance is queued on the device with idempotency keys and replayed when back online.
+- The PWA work (Serwist, web push, the IndexedDB queue) is not built.
+
+**Consequences.**
+- ✅ Native push, camera and background sync on the platform most families use.
+- ⚠️ Two clients to keep in step: every mobile feature needs a REST route next to its Server Action, sharing one service.
+- ⚠️ Releases go through Play Store review, and old app versions stay installed, so the mobile API is versioned and changes are additive.
+- ❌ Rejected: **Expo** (the owner chose the CLI); **a PWA** (ADR-014, now superseded); **iOS in v1** (most families are on Android).
+
+**Amendment, 2026-11-27 (first build).** The bearer token is the same `sessions` record a cookie holds, read by `readSession` after the cookie, so existing routes (homework upload, file downloads, report-card PDFs) serve the app unchanged; mobile-only routes call the existing Server Actions where one exists. Libraries in `mobile/`: React Navigation (native stack and bottom tabs), React Native Paper, `react-native-svg` (Reicon glyphs generated from the web map, see [09-iconography.md](09-iconography.md)), `react-native-keychain` (the token in the Android Keystore), `react-native-image-picker` (camera and gallery, photos shrunk to 2000 px at 70% quality on the phone) and `react-native-blob-util` (downloads a file with the token and opens it in the phone's viewer, since a viewer can't send the header). Strings live in `mobile/src/strings.ts`, English only (ADR-018). **Amendment, 2026-11-27 (push and offline attendance).** Push goes through FCM from the server with the HTTP v1 API and a service-account JWT signed with Node's `crypto`, so the server needs no Firebase SDK; a hook on the `notifications` model pushes every notification as it is written, and the scheduled run sweeps up what quiet hours held back ([21-notifications-and-integrations.md](21-notifications-and-integrations.md#android-push-fcm-built-2026-11-27-adr-031)). The app uses React Native Firebase (messaging), applied in Gradle only when `android/app/google-services.json` exists, so the app builds and runs without push until the school's Firebase project is set up. Attendance taken offline is queued in AsyncStorage with its idempotency key and sent when the app returns online; the queue and cached sheets are cleared on sign-out. An npm override pins `@grpc/grpc-js` to a patched version for an advisory in the Firebase web SDK that React Native Firebase depends on (not used on Android).
+
+## ADR-032: View as and emergency access for platform support
+
+**Status.** Accepted on 2026-11-30.
+
+**Context.** Support needs to see what a school sees to answer "why does my screen show this?", without a password from the school and without being able to change anything. Rarely, a problem needs a child's or a staff member's record (Docs/02, Docs/16).
+
+**Decision.**
+- **View as** puts the chosen school and role (school admin, principal or accountant) on the super admin's own session for 30 minutes. Teachers, parents and students are tied to one person, so they are not offered.
+- **Read-only by construction:** one function, `allowed(ctx, permission)`, decides every check on pages, actions and routes. Under View as only `*.read` permissions pass.
+- **Personal data needs emergency access** (break-glass): the reads of students, admissions, documents, staff, payroll, users, invoices and payments pass only when break-glass was chosen. Break-glass lasts 60 minutes and notifies the school's admins at once.
+- Both need a reason (10+ characters) and are logged in the platform audit log and the school's own audit log, at start and at end.
+
+**Consequences.**
+- ✅ No shared passwords and no change to the school's users; nothing can be written while viewing.
+- ⚠️ Buttons for changes may still show; pressing one answers that View as is read-only. Hiding them screen by screen can follow.
+- ⚠️ Every permission check must use `allowed`, not `can(ctx.role, …)`; `can` stays for role-only questions (navigation of a role, who to notify).

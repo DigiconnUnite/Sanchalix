@@ -1,14 +1,14 @@
 import 'server-only';
+import { DEFAULT_PAGE_SIZE } from '@/lib/tableQuery';
 import { AppError } from '@/lib/appError';
 import { todayIn } from '@/lib/dates';
 import { randomUUID } from 'node:crypto';
 import { Types } from 'mongoose';
-import type { RequestContext } from '@/server/auth/context';
-import { can } from '@/server/auth/permissions';
+import { allowed, type RequestContext } from '@/server/auth/context';
 import { Enrollment } from '@/server/models/enrollment';
 import { ownStudentIds } from '@/server/modules/portal/own';
 import { detectFileKind, getFile, putFile, safeFileName } from '@/server/storage/store';
-import { paginate } from '@/server/db/paginate';
+import { paginate, textMatch } from '@/server/db/paginate';
 import { Homework } from '@/server/models/homework';
 import { School } from '@/server/models/school';
 import { Section } from '@/server/models/section';
@@ -17,6 +17,7 @@ import { Subject } from '@/server/models/subject';
 import { getCurrentYearId } from '@/server/modules/academics/queries';
 import { listTaughtSectionIds } from '@/server/modules/timetable/service';
 import type { HomeworkInput, HomeworkRow, ListHomework } from './schemas';
+import { submissionCounts } from './submissions';
 
 const today = async (ctx: RequestContext) =>
   todayIn((await School.findById(ctx.schoolId).select('timezone').lean())?.timezone ?? 'Asia/Kolkata');
@@ -66,16 +67,20 @@ export async function listHomework(ctx: RequestContext, query: ListHomework) {
   const { schoolId } = ctx;
   const { rows, ...page } = await paginate(
     Homework,
-    { schoolId, ...(ctx.scope === 'assigned' && { teacherId: ctx.staffId ?? null }) },
+    {
+      schoolId,
+      ...(ctx.scope === 'assigned' && { teacherId: ctx.staffId ?? null }),
+      ...textMatch(query.q, ['title', 'instructions']),
+    },
     {
       sortField: 'dueOn',
       select: ['title', 'instructions', 'subjectId', 'sectionIds', 'teacherId', 'assignedOn', 'dueOn', 'attachments'],
-      limit: 25,
+      limit: query.pageSize ?? DEFAULT_PAGE_SIZE,
       cursor: query.cursor,
       descending: true,
     },
   );
-  const [subjects, sections, teachers, now] = await Promise.all([
+  const [subjects, sections, teachers, now, counts] = await Promise.all([
     Subject.find({ schoolId, _id: { $in: rows.map((row) => row.subjectId) } })
       .setOptions({ withDeleted: true })
       .select('name')
@@ -88,6 +93,7 @@ export async function listHomework(ctx: RequestContext, query: ListHomework) {
       .select('name')
       .lean(),
     today(ctx),
+    submissionCounts(ctx, rows),
   ]);
   const nameOf = new Map<string, string>([
     ...subjects.map((doc) => [String(doc._id), doc.name] as const),
@@ -105,6 +111,8 @@ export async function listHomework(ctx: RequestContext, query: ListHomework) {
     dueOn: row.dueOn,
     isPastDue: row.dueOn < now,
     isMine: Boolean(ctx.staffId) && String(row.teacherId) === String(ctx.staffId),
+    submitted: counts.get(String(row._id))?.submitted ?? 0,
+    students: counts.get(String(row._id))?.students ?? 0,
     attachments: (row.attachments ?? []).map((file) => ({ id: String(file._id), fileName: file.fileName })),
   }));
   return { rows: homework, ...page };
@@ -150,12 +158,12 @@ export async function readAttachment(ctx: RequestContext, homeworkId: string, at
   const file = homework?.attachments.find((candidate) => String(candidate._id) === attachmentId);
   if (!homework || !file) throw new AppError('NOT_FOUND', 'homework.errors.notFound');
 
-  let allowed = false;
-  if (can(ctx.role, 'homework.assignment.read')) {
-    allowed = ctx.scope !== 'assigned' || String(homework.teacherId) === String(ctx.staffId);
+  let permitted = false;
+  if (allowed(ctx, 'homework.assignment.read')) {
+    permitted = ctx.scope !== 'assigned' || String(homework.teacherId) === String(ctx.staffId);
   } else {
     const students = await ownStudentIds(ctx);
-    allowed =
+    permitted =
       students.length > 0 &&
       Boolean(
         await Enrollment.exists({
@@ -166,7 +174,7 @@ export async function readAttachment(ctx: RequestContext, homeworkId: string, at
         }),
       );
   }
-  if (!allowed) throw new AppError('NOT_FOUND', 'homework.errors.notFound');
+  if (!permitted) throw new AppError('NOT_FOUND', 'homework.errors.notFound');
   return { fileName: file.fileName, mime: file.mime, bytes: await getFile(file.key) };
 }
 

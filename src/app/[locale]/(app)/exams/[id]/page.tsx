@@ -1,9 +1,9 @@
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { ExamView } from '@/features/exams/Exams';
-import { can } from '@/server/auth/permissions';
 import { getExam } from '@/server/modules/exams/service';
 import { pageContext } from '../../pageContext';
+import { allowed } from '@/server/auth/context';
 
 export async function generateMetadata() {
   const t = await getTranslations('exams');
@@ -18,9 +18,9 @@ export default async function ExamPage({ params }: { params: Promise<{ id: strin
     <ExamView
       key={`${exam.schedules.length}:${exam.published}`}
       exam={exam}
-      canEdit={can(ctx.role, 'exams.exam.update')}
-      canLock={can(ctx.role, 'exams.mark.approve')}
-      canPublish={can(ctx.role, 'exams.exam.publish')}
+      canEdit={allowed(ctx, 'exams.exam.update')}
+      canLock={allowed(ctx, 'exams.mark.approve')}
+      canPublish={allowed(ctx, 'exams.exam.publish')}
     />
   );
 }

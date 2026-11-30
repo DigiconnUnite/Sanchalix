@@ -3,13 +3,11 @@
 import Alert from '@cloudscape-design/components/alert';
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
-import Header from '@cloudscape-design/components/header';
 import Modal from '@cloudscape-design/components/modal';
 import SpaceBetween from '@cloudscape-design/components/space-between';
-import Table from '@cloudscape-design/components/table';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { EmptyState } from '@/components/EmptyState';
+import { type Column, DataTable } from '@/components/DataTable';
 import { svg } from '@/components/icons';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { deleteHoliday } from '@/server/modules/calendar/actions';
@@ -74,68 +72,59 @@ export function HolidaysTable({
     </Button>
   );
 
+  const columns: Column<HolidayRow>[] = [
+    {
+      id: 'date',
+      header: t('columns.date'),
+      isRowHeader: true,
+      cell: (holiday) => dateFormat.format(new Date(`${holiday.date}T00:00:00Z`)),
+      sortBy: (holiday) => holiday.date,
+    },
+    { id: 'name', header: t('columns.name'), cell: (holiday) => holiday.name, sortBy: (holiday) => holiday.name },
+    ...(canEdit
+      ? [
+          {
+            id: 'actions',
+            header: t('columns.actions'),
+            cell: (holiday: HolidayRow) => (
+              <Button
+                variant="icon"
+                iconSvg={svg('delete')}
+                ariaLabel={t('deleteLabel', { name: holiday.name })}
+                onClick={() => setPendingDelete(holiday)}
+              />
+            ),
+          },
+        ]
+      : []),
+  ];
+
   return (
     <>
-      <Table
-        variant="container"
-        stickyHeader
-        enableKeyboardNavigation
-        trackBy="id"
+      <DataTable
+        id="calendar-holidays"
+        title={t('title')}
+        actions={canEdit && addButton(true)}
+        above={
+          feedback && (
+            <Alert
+              type={feedback.type}
+              dismissible
+              dismissAriaLabel={t('dismiss')}
+              onDismiss={() => {
+                setDeleted(null);
+                router.replace(pathname);
+              }}
+            >
+              {feedback.text}
+            </Alert>
+          )
+        }
         items={holidays}
-        header={
-          <SpaceBetween size="m">
-            <Header variant="h2" counter={`(${holidays.length})`} actions={canEdit && addButton(true)}>
-              {t('title')}
-            </Header>
-            {feedback && (
-              <Alert
-                type={feedback.type}
-                dismissible
-                dismissAriaLabel={t('dismiss')}
-                onDismiss={() => {
-                  setDeleted(null);
-                  router.replace(pathname);
-                }}
-              >
-                {feedback.text}
-              </Alert>
-            )}
-          </SpaceBetween>
-        }
-        empty={
-          <EmptyState
-            icon="holiday"
-            heading={t('empty.heading')}
-            body={t('empty.body')}
-            action={canEdit && addButton(false)}
-          />
-        }
-        columnDefinitions={[
-          {
-            id: 'date',
-            header: t('columns.date'),
-            isRowHeader: true,
-            cell: (holiday) => dateFormat.format(new Date(`${holiday.date}T00:00:00Z`)),
-          },
-          { id: 'name', header: t('columns.name'), cell: (holiday) => holiday.name },
-          ...(canEdit
-            ? [
-                {
-                  id: 'actions',
-                  header: t('columns.actions'),
-                  width: 110,
-                  cell: (holiday: HolidayRow) => (
-                    <Button
-                      variant="icon"
-                      iconSvg={svg('delete')}
-                      ariaLabel={t('deleteLabel', { name: holiday.name })}
-                      onClick={() => setPendingDelete(holiday)}
-                    />
-                  ),
-                },
-              ]
-            : []),
-        ]}
+        columns={columns}
+        search={(holiday) => `${holiday.name} ${holiday.date}`}
+        searchPlaceholder={t('searchPlaceholder')}
+        empty={{ icon: 'holiday', heading: t('empty.heading'), body: t('empty.body'), action: canEdit && addButton(false) }}
       />
       <Modal
         visible={Boolean(pendingDelete)}

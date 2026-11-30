@@ -25,6 +25,9 @@ const schema = new Schema(
       },
     ],
     requiresAck: { type: Boolean, default: false },
+    // Sent at once by text and push, even in quiet hours (Docs/21, emergency broadcast).
+    emergency: { type: Boolean, default: false },
+    isPublic: { type: Boolean, default: false },
     acks: [{ _id: false, userId: { type: ObjectId, ref: 'User', required: true }, at: { type: Date, required: true } }],
     publishAt: Date,
     expiresAt: Date,

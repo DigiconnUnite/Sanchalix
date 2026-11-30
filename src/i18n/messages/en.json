@@ -19,17 +19,24 @@
       "announcements": "Announcements",
       "staff": "Staff",
       "admissions": "Admissions",
+      "certificates": "Certificates",
       "subjects": "Subjects",
       "timetable": "Timetable",
       "homework": "Homework",
       "leave": "Leave",
+      "payroll": "Payroll",
+      "payslips": "Payslips",
       "users": "Users",
       "calendarEvents": "Calendar",
       "promotion": "Promotion",
       "settings": "Settings",
+      "website": "Website",
       "staffAttendance": "Staff attendance",
       "exams": "Exams",
       "reportCards": "Report cards",
+      "gradingSchemes": "Grading schemes",
+      "messages": "Messages",
+      "ptm": "PTM",
       "outbox": "Sent messages",
       "feeReports": "Fee reports",
       "feeDiscounts": "Discounts and late fees",
@@ -37,6 +44,7 @@
       "reports": "Reports",
       "platformHome": "Platform overview",
       "platformSchools": "Schools",
+      "platformBlog": "Blog",
       "platformAudit": "Platform audit log"
     },
     "breadcrumbs": "Breadcrumbs",
@@ -45,6 +53,7 @@
       "toDark": "Switch to dark mode",
       "toLight": "Switch to light mode"
     },
+    "menu": "Menu",
     "roles": {
       "super_admin": "Super admin",
       "school_admin": "School admin",
@@ -67,8 +76,11 @@
     },
     "crumbs": {
       "details": "Details",
+      "certificates": "Certificates",
       "new": "Add",
       "edit": "Edit",
+      "payroll": "Payroll",
+      "salary": "Salary",
       "import": "Import",
       "marks": "Marks",
       "register": "Register",
@@ -128,6 +140,10 @@
         "title": "Student directory",
         "description": "Find any student, open their record, or admit someone new."
       },
+      "certificates": {
+        "title": "Certificates",
+        "description": "Bonafide and character certificates the school has issued, each with a QR code to check it."
+      },
       "admissions": {
         "title": "Admissions desk",
         "description": "Follow every application from the first enquiry to a confirmed seat."
@@ -143,6 +159,14 @@
       "leave": {
         "title": "Leave desk",
         "description": "Apply for leave, decide requests and see the days each person has left."
+      },
+      "payroll": {
+        "title": "Payroll",
+        "description": "Work out the month’s pay from attendance, get it approved, then pay and release payslips."
+      },
+      "payslips": {
+        "title": "My payslips",
+        "description": "Your pay for each month the school has paid, with a payslip to download."
       },
       "academics": {
         "title": "Classes and sections",
@@ -163,6 +187,18 @@
       "exams": {
         "title": "Examinations",
         "description": "Set up exams and papers, enter marks and publish results."
+      },
+      "ptm": {
+        "title": "Parent–teacher meetings",
+        "description": "Book a time with each of your child's teachers, or set up a meeting day."
+      },
+      "messages": {
+        "title": "Messages",
+        "description": "Talk with families and teachers about a child, without sharing phone numbers."
+      },
+      "gradingSchemes": {
+        "title": "Grading schemes",
+        "description": "Choose how marks turn into grades on mark sheets and report cards."
       },
       "reportCards": {
         "title": "Report card office",
@@ -220,6 +256,10 @@
         "title": "Message log",
         "description": "Every SMS and email the school has sent, and whether it went through."
       },
+      "website": {
+        "title": "School website",
+        "description": "Choose how your school looks online, then publish it."
+      },
       "settings": {
         "title": "School settings",
         "description": "Your school’s profile, working days and bell schedule."
@@ -243,6 +283,10 @@
       "platformSchools": {
         "title": "Schools",
         "description": "Set up a school, switch it on, or pause it."
+      },
+      "platformBlog": {
+        "title": "Blog",
+        "description": "Write and publish the posts on the Sanchalix blog."
       },
       "platformAudit": {
         "title": "Platform audit log",
@@ -429,6 +473,15 @@
     }
   },
   "dashboard": {
+    "admissions": {
+      "title": "Admissions this year",
+      "description": "Applicants at each stage",
+      "all": "Open admissions",
+      "empty": {
+        "heading": "No applicants yet",
+        "body": "Enquiries and applications for this academic year appear here."
+      }
+    },
     "welcome": "Welcome, {name}",
     "loading": "Loading",
     "students": {
@@ -549,10 +602,105 @@
     }
   },
   "sis": {
+    "certificates": {
+      "title": "Certificates",
+      "description": "Every bonafide and character certificate issued. To issue one, open the student and choose Issue certificate.",
+      "searchPlaceholder": "Search by certificate no., name or admission no.",
+      "filterLabel": "Kind of certificate",
+      "filterAll": "All certificates",
+      "types": {
+        "bonafide": "Bonafide certificate",
+        "character": "Character certificate"
+      },
+      "typeHints": {
+        "bonafide": "Says the child studies here now. Asked for by banks, passport offices and scholarships.",
+        "character": "Speaks to the child’s conduct. Often given when a child leaves."
+      },
+      "columns": {
+        "certificateNo": "Certificate no.",
+        "type": "Certificate",
+        "name": "Student",
+        "admissionNo": "Admission no.",
+        "classSection": "Class",
+        "issuedOn": "Issued on"
+      },
+      "empty": {
+        "heading": "No certificates yet",
+        "body": "Open a student’s profile and choose Issue certificate."
+      },
+      "issueTitle": "Issue a certificate for {name}",
+      "issue": "Issue certificate",
+      "cancel": "Cancel",
+      "purpose": "Purpose",
+      "purposeHint": "Printed on the certificate, after “This certificate is issued for”.",
+      "purposePlaceholder": "opening a bank account",
+      "conduct": "Conduct",
+      "conductHint": "Printed on the certificate, for example Good or Very good.",
+      "defaultConduct": "Good",
+      "download": "Download PDF",
+      "statement": "What it says",
+      "details": "Details",
+      "issuedBy": "Issued by {name} on {date}",
+      "verifyLabel": "Check it online",
+      "verifyLink": "Verification page",
+      "body": {
+        "bonafide": "This is to certify that {name}, {relation, select, female {daughter} male {son} other {ward}} of {guardians}, admission no. {admissionNo}, is a bonafide student of this school, studying in class {classSection} in the academic year {academicYear}. {relation, select, female {Her} male {His} other {The student’s}} date of birth as per school records is {dob}. This certificate is issued for {purpose}.",
+        "character": "This is to certify that {name}, {relation, select, female {daughter} male {son} other {ward}} of {guardians}, admission no. {admissionNo}, has been a student of this school, last in class {classSection} in the academic year {academicYear}. To the best of our knowledge, {relation, select, female {her} male {his} other {the student’s}} conduct and character have been {conduct}. We wish {relation, select, female {her} male {him} other {the student}} success."
+      },
+      "pdf": {
+        "certificateNo": "Certificate no.",
+        "date": "Date",
+        "affiliationNo": "Affiliation no.",
+        "classTeacher": "Class teacher",
+        "principal": "Principal",
+        "verify": "Scan to check this certificate is genuine. It was issued by the school through Sanchalix."
+      },
+      "verify": {
+        "title": "Check a certificate",
+        "valid": "This certificate is genuine",
+        "school": "School",
+        "type": "Certificate",
+        "certificateNo": "Certificate no.",
+        "name": "Student",
+        "issuedOn": "Issued on",
+        "compare": "Compare these details with the paper. If any differ, contact the school.",
+        "invalid": "This certificate could not be confirmed",
+        "invalidBody": "The link is incomplete or the certificate does not exist. Contact the school that issued it.",
+        "tooMany": "Too many checks",
+        "tooManyBody": "Wait a minute, then try again."
+      },
+      "errors": {
+        "notFound": "This student or certificate no longer exists.",
+        "type": "Choose a kind of certificate.",
+        "purpose": "Write what the certificate is for, in 3 to 120 characters.",
+        "conduct": "Write the conduct, in 2 to 60 characters.",
+        "notCurrent": "A bonafide certificate is only for a current student. Issue a character certificate instead."
+      }
+    },
+    "idCards": {
+      "print": "Print ID cards",
+      "hint": "Cards for every current student of the section, eight to an A4 page, in roll order. Cut along the gaps.",
+      "section": "Section",
+      "choose": "Choose a section",
+      "noSections": "No sections this year",
+      "open": "Open cards",
+      "cancel": "Cancel",
+      "card": {
+        "title": "Student ID card",
+        "class": "Class",
+        "admissionNo": "Adm. no.",
+        "dob": "Born",
+        "bloodGroup": "Blood group",
+        "parent": "Parent",
+        "phone": "Phone",
+        "session": "Session"
+      }
+    },
     "students": {
       "title": "Students",
       "loading": "Loading students",
       "showing": "Showing {count, plural, one {# student} other {# students}}",
+      "searchPlaceholder": "Search by name or admission no.",
       "columns": {
         "name": "Name",
         "admissionNo": "Admission no.",
@@ -596,6 +744,8 @@
       },
       "profile": {
         "description": "{classSection} · Roll no. {rollNo}",
+        "idCard": "Print ID card",
+        "issueCertificate": "Issue certificate",
         "added": "{name} added. Admission number {admissionNo}.",
         "dismiss": "Dismiss message",
         "copyAdmissionNo": "Copy admission number {admissionNo}",
@@ -735,6 +885,7 @@
         "save": "Save changes"
       },
       "errors": {
+    "viewAsReadOnly": "You are viewing this school read-only, so nothing can be changed. Exit View as to make changes.",
         "firstName": "Enter the student's first name",
         "lastName": "Last name can be up to 60 characters",
         "dob": "Enter the student's date of birth",
@@ -922,7 +1073,8 @@
         "kind": "The file isn't a PDF, JPEG, PNG or WebP. Scan or save it in one of those formats.",
         "notFound": "We couldn't find that student or document.",
         "failed": "The upload didn't finish. Check your connection and try again."
-      }
+      },
+      "searchPlaceholder": "Search by type or file name"
     }
   },
   "states": {
@@ -963,6 +1115,12 @@
       "strength": "{strength} of {capacity}",
       "optional": "optional",
       "cancel": "Cancel",
+      "searchPlaceholder": "Search by section, class or teacher",
+      "noMatches": {
+        "heading": "No matches",
+        "body": "No sections match your search."
+      },
+      "pageSize": "{count} per page",
       "columns": {
         "class": "Class",
         "section": "Section",
@@ -1019,6 +1177,12 @@
       "cancel": "Cancel",
       "dismiss": "Dismiss message",
       "added": "{name} added.",
+      "searchPlaceholder": "Search by subject name or code",
+      "noMatches": {
+        "heading": "No matches",
+        "body": "No subjects match your search."
+      },
+      "pageSize": "{count} per page",
       "name": "Subject",
       "code": "Code",
       "codeHint": "2 to 8 letters or digits, for example MATH or SCI.",
@@ -1096,6 +1260,12 @@
     "classSubjects": {
       "title": "Subjects by class",
       "description": "Which subjects each class studies. The timetable offers only these for the class. A class with none set is offered every subject.",
+      "searchPlaceholder": "Search by class name",
+      "noMatches": {
+        "heading": "No matches",
+        "body": "No classes match your search."
+      },
+      "pageSize": "{count} per page",
       "class": "Class",
       "subjects": "Subjects",
       "actions": "Actions",
@@ -1124,8 +1294,6 @@
       "title": "Take attendance",
       "section": "Class and section",
       "date": "Date",
-      "dateConstraint": "Use YYYY/MM/DD.",
-      "summary": "{present} present · {absent} absent · {late} late · {half_day} half day · {leave} on leave",
       "markAllPresent": "Mark all present",
       "submit": "Submit attendance",
       "update": "Update attendance",
@@ -1171,7 +1339,8 @@
       "correct": "Save correction",
       "reason": "Reason for the correction",
       "reasonHint": "This day was already submitted. The reason is kept with the change in the audit log.",
-      "correctingNote": "You are correcting a day that was already submitted. Change the marks, give a reason and save."
+      "correctingNote": "You are correcting a day that was already submitted. Change the marks, give a reason and save.",
+      "searchPlaceholder": "Search by roll number or name"
     },
     "errors": {
       "section": "We couldn't find that section, or you aren't its class teacher.",
@@ -1208,7 +1377,8 @@
       "period": "Period",
       "wholeDay": "Whole day",
       "periodNo": "Period {number}",
-      "exportLabel": "Export this register"
+      "exportLabel": "Export this register",
+      "searchPlaceholder": "Search by roll number or name"
     },
     "report": {
       "title": "Attendance report",
@@ -1251,6 +1421,12 @@
       "add": "Add holiday",
       "cancel": "Cancel",
       "dismiss": "Dismiss message",
+      "searchPlaceholder": "Search by holiday name or date",
+      "noMatches": {
+        "heading": "No matches",
+        "body": "No holidays match your search."
+      },
+      "pageSize": "{count} per page",
       "created": "{name} added. Attendance is blocked on that day.",
       "createdWithAttendance": "{name} added. Attendance was already taken that day for {count, plural, one {# section} other {# sections}}; those records are kept.",
       "deleted": "{name} deleted. Attendance can be taken on that day again.",
@@ -1316,7 +1492,9 @@
       "form": {
         "start": "Starts on",
         "end": "Ends on",
-        "endHint": "Leave empty for a one-day event."
+        "endHint": "Leave empty for a one-day event.",
+        "public": "Show on the school website",
+        "publicHint": "Anyone can see the title and dates, signed in or not."
       },
       "empty": {
         "heading": "Nothing this month",
@@ -1382,12 +1560,18 @@
       },
       "discountableYes": "Yes",
       "discountableNo": "No",
-      "discountableLabel": "Discounts apply to {name}"
+      "discountableLabel": "Discounts apply to {name}",
+      "searchPlaceholder": "Search by fee head name or code"
     },
     "structures": {
       "title": "Fee structures",
       "add": "Add fee structure",
       "feeHeads": "Fee heads",
+      "searchPlaceholder": "Search by fee structure name or class",
+      "noMatches": {
+        "heading": "No matches",
+        "body": "No fee structures match your search."
+      },
       "created": "{name} saved as a draft. The principal can now approve it.",
       "approved": "{name} approved. {count, plural, =0 {No invoices were issued because its classes have no students.} one {# invoice issued.} other {# invoices issued.}}",
       "approve": "Approve",
@@ -1453,6 +1637,7 @@
       "loading": "Loading invoices",
       "showing": "Showing {count, plural, one {# invoice} other {# invoices}}",
       "pageSize": "{count, plural, one {# invoice} other {# invoices}}",
+      "searchPlaceholder": "Search by student, admission no. or invoice",
       "filter": {
         "status": "Status",
         "all": "All statuses"
@@ -1615,6 +1800,11 @@
       "loading": "Loading payments",
       "showing": "Showing {count, plural, one {# payment} other {# payments}}",
       "pageSize": "{count, plural, one {# payment} other {# payments}}",
+      "searchPlaceholder": "Search by student, admission no. or receipt",
+      "noMatches": {
+        "heading": "No matches",
+        "body": "No payments match your search."
+      },
       "columns": {
         "receiptNo": "Receipt no.",
         "date": "Date",
@@ -1634,6 +1824,7 @@
       "loading": "Loading dues",
       "showing": "Showing {count, plural, one {# overdue invoice} other {# overdue invoices}}",
       "pageSize": "{count, plural, one {# invoice} other {# invoices}}",
+      "searchPlaceholder": "Search by student, admission no. or invoice",
       "outstanding": "Total overdue",
       "ageing": "Days overdue",
       "bands": {
@@ -1840,7 +2031,8 @@
         "withdrawLabel": "Withdraw {name} from {student}",
         "withdrawTitle": "Withdraw {name} from {student}?",
         "withdrawBody": "The discount stops applying. It comes off invoices that nobody has paid towards; an invoice with a receipt keeps it. This can't be undone, but a new discount can be added.",
-        "withdrawn": "{name} withdrawn. {count, plural, =0 {No unpaid invoices changed.} one {# unpaid invoice put back to its full amount.} other {# unpaid invoices put back to their full amount.}}"
+        "withdrawn": "{name} withdrawn. {count, plural, =0 {No unpaid invoices changed.} one {# unpaid invoice put back to its full amount.} other {# unpaid invoices put back to their full amount.}}",
+        "searchPlaceholder": "Search by student, admission no., discount or reason"
       },
       "errors": {
         "notFound": "We couldn't find that discount.",
@@ -1881,6 +2073,166 @@
     }
   },
   "comms": {
+    "ptm": {
+      "title": "Parent–teacher meetings",
+      "description": "Meeting days where parents book a time with each of their child's teachers.",
+      "create": "Set up a PTM",
+      "createConfirm": "Create and tell families",
+      "cancel": "Cancel",
+      "dismiss": "Dismiss message",
+      "minutes": "{count} minutes",
+      "open": "Open for booking",
+      "closed": "Closed",
+      "bookedOf": "{booked} of {slots} booked",
+      "columns": {
+        "title": "Meeting",
+        "date": "When",
+        "sections": "Sections",
+        "booked": "Booked",
+        "status": "Status",
+        "time": "Time",
+        "student": "Child"
+      },
+      "searchPlaceholder": "Find a meeting",
+      "empty": {
+        "heading": "No meetings yet",
+        "body": "When the school sets up a parent–teacher meeting, you can book a time here.",
+        "bodyManage": "Set up a meeting day and every teacher of the chosen sections gets bookable slots."
+      },
+      "form": {
+        "title": "Title",
+        "sections": "Sections",
+        "sectionsHint": "Every class teacher and subject teacher of these sections gets slots.",
+        "sectionsPlaceholder": "Choose sections",
+        "date": "Date",
+        "slotMinutes": "Each meeting",
+        "start": "From",
+        "end": "Until",
+        "mode": "Where",
+        "inPerson": "At school",
+        "online": "Online",
+        "venue": "Room",
+        "venueHint": "For example, Room 204 or the school hall.",
+        "link": "Meeting link",
+        "linkHint": "The video meeting link families will join.",
+        "note": "Families of these sections are told straight away and can book until the meeting starts. Each family gets a reminder an hour before."
+      },
+      "child": "Child",
+      "close": "Close bookings",
+      "closedDone": "Bookings are closed.",
+      "closedNote": "Bookings for this meeting are closed.",
+      "joinOnline": "Join the meeting",
+      "opensNewTab": "Opens in a new tab",
+      "familyIntro": "Pick a time with each teacher you'd like to meet about {name}.",
+      "noTeachers": "No teachers have slots for this child in this meeting.",
+      "yourSlot": "Booked: {time}",
+      "cancelBooking": "Cancel booking",
+      "cancelLabel": "Cancel your booking with {teacher}",
+      "noFreeSlots": "No free times left with this teacher.",
+      "bookLabel": "Book {time} with {teacher}",
+      "booked": "Booked: {teacher}, {time}, {venue}.",
+      "cancelled": "Your booking is cancelled, and the time is free for others.",
+      "free": "Free",
+      "noSlots": "No slots",
+      "openNotice": "{title}: book a time with your child's teachers",
+      "bookedNotice": "{name} booked a PTM slot at {time}",
+      "reminder": "PTM with {teacher} at {time}",
+      "reminderAt": "PTM with {teacher} at {time}, {venue}",
+      "errors": {
+        "title": "Enter a title of up to 120 characters",
+        "date": "Choose the date",
+        "datePast": "Choose a date from today onwards",
+        "sections": "Choose at least one section",
+        "slotMinutes": "Choose 5 to 30 minutes",
+        "time": "Enter a time as hh:mm",
+        "timeOrder": "The end must be after the start",
+        "venue": "Up to 300 characters",
+        "noTeachers": "These sections have no class teacher or timetable yet, so nobody would get slots.",
+        "window": "The time window is shorter than one meeting.",
+        "tooMany": "That would make more than {max} slots. Choose fewer sections or longer meetings.",
+        "notFound": "We couldn't find that meeting.",
+        "slot": "We couldn't find that time.",
+        "student": "Choose one of your children in this meeting's sections.",
+        "closed": "Bookings for this meeting are closed.",
+        "past": "That time has already passed.",
+        "taken": "That slot was just taken. Pick another.",
+        "alreadyBooked": "You already have a time with this teacher. Cancel it first to pick another."
+      }
+    },
+    "messages": {
+      "title": "Messages",
+      "description": "Conversations about a child between families and the school.",
+      "new": "New message",
+      "cancel": "Cancel",
+      "dismiss": "Dismiss message",
+      "send": "Send",
+      "columns": {
+        "subject": "Conversation",
+        "with": "With",
+        "student": "About",
+        "last": "Last message",
+        "unread": "Unread"
+      },
+      "unread": "{count} new",
+      "searchPlaceholder": "Find a conversation",
+      "empty": {
+        "heading": "No messages yet",
+        "body": "Message your child's teacher, or a family, about a child."
+      },
+      "student": "About which child",
+      "studentPlaceholder": "Type a name or admission number",
+      "searching": "Searching",
+      "noStudents": "No matching children",
+      "noRecipients": "Nobody can be messaged about this child yet. Their teachers or parents may not have an account.",
+      "to": "To",
+      "toPlaceholder": "Choose who to write to",
+      "subject": "Subject",
+      "message": "Message",
+      "messageHint": "Up to 2,000 characters.",
+      "classTeacherOf": "Class teacher, {section}",
+      "about": "With {name} ({detail}) · about {student}",
+      "you": "You",
+      "from": "Message from {name}",
+      "automatic": "Automatic reply",
+      "reply": "Reply",
+      "notifyAt": "{name} will be notified at {time}, after quiet hours.",
+      "autoReply": "{teacher} reads messages {days}, {start}–{end}. Your message is waiting and you'll get a reply then.",
+      "days": {
+        "0": "Sunday",
+        "1": "Monday",
+        "2": "Tuesday",
+        "3": "Wednesday",
+        "4": "Thursday",
+        "5": "Friday",
+        "6": "Saturday"
+      },
+      "hours": {
+        "button": "Office hours",
+        "title": "Office hours",
+        "body": "When you read messages. A family writing outside these hours gets an automatic reply saying when you'll answer, once a day.",
+        "days": "Days",
+        "start": "From",
+        "end": "Until",
+        "save": "Save office hours",
+        "clear": "Remove office hours",
+        "cancel": "Cancel",
+        "saved": "Office hours saved.",
+        "cleared": "Office hours removed. Families won't get an automatic reply.",
+        "none": "Set your office hours so families know when to expect a reply."
+      },
+      "errors": {
+        "student": "Choose a child",
+        "recipient": "Choose who to write to",
+        "subject": "Enter a subject of up to 120 characters",
+        "body": "Write a message of up to 2,000 characters",
+        "notAllowed": "You can't message this person about this child.",
+        "notFound": "We couldn't find that conversation.",
+        "days": "Choose at least one day",
+        "time": "Enter a time as hh:mm",
+        "timeOrder": "The end must be after the start",
+        "notStaff": "Only staff with a staff record can set office hours."
+      }
+    },
     "cancel": "Cancel",
     "dismiss": "Dismiss message",
     "audience": {
@@ -1932,8 +2284,13 @@
         "sectionHint": "The students, parents and class teachers of the sections you choose.",
         "sections": "Sections",
         "sectionsPlaceholder": "Choose sections",
+        "emergency": "Emergency broadcast",
+        "emergencyHint": "For a real emergency only, such as early closure or a safety alert.",
+        "emergencyWarning": "This goes out now to {count, plural, one {# person} other {# people}} in the app, as a push and as a text message, even during quiet hours. It can't be scheduled or recalled.",
         "ack": "Ask everyone to confirm they have read it",
         "ackHint": "Each person sees an \"I have read this\" button, and you see how many have pressed it.",
+        "public": "Show on the school website",
+        "publicHint": "Anyone can read the title and text, signed in or not. Don't include names or private details.",
         "publishOn": "Publish on - optional",
         "publishOnHint": "Leave empty to publish now. Use YYYY/MM/DD.",
         "expiresOn": "Show until - optional",
@@ -1961,13 +2318,20 @@
       "until": "Shown until {date}",
       "expired": "Ended {date}",
       "download": "Download",
-      "filesFailed": "{count, plural, one {# file} other {# files}} could not be attached. The announcement went out without {count, plural, one {it} other {them}}."
+      "filesFailed": "{count, plural, one {# file} other {# files}} could not be attached. The announcement went out without {count, plural, one {it} other {them}}.",
+      "searchPlaceholder": "Search by title, author or text"
     },
     "notifications": {
       "title": "Notifications",
       "markAll": "Mark all as read",
       "unread": "Unread",
       "open": "Open",
+      "searchPlaceholder": "Search notifications",
+      "noMatches": {
+        "heading": "No matches",
+        "body": "No notifications match your search."
+      },
+      "pageSize": "{count} per page",
       "empty": {
         "heading": "You're all caught up",
         "body": "New notifications appear here."
@@ -1993,7 +2357,174 @@
     }
   },
   "hr": {
+    "payroll": {
+      "title": "Payroll",
+      "runsTitle": "Payroll runs",
+      "runsDescription": "One run a month. The accountant computes it, the principal approves it, and the accountant marks it paid.",
+      "salariesTitle": "Salaries",
+      "salariesDescription": "The monthly pay each person is set up with. Payroll pays only people with a salary here.",
+      "run": "Run payroll",
+      "runHint": "Pay is worked out from each person’s salary and the month’s staff attendance. You can run it again until it is approved.",
+      "month": "Month",
+      "compute": "Compute payroll",
+      "cancel": "Cancel",
+      "recompute": "Compute again",
+      "approve": "Approve",
+      "markPaid": "Mark as paid",
+      "bankFile": "Download bank file",
+      "backToPayroll": "Back to payroll",
+      "fix": "Fix",
+      "view": "View",
+      "download": "Download",
+      "none": "None",
+      "totals": "Totals",
+      "payslipsTitle": "Payslips",
+      "mineTitle": "My payslips",
+      "searchStaff": "Search by employee no. or name",
+      "noSalary": "No salary set",
+      "bankSet": "Added",
+      "bankMissing": "Missing",
+      "editSalary": "Edit salary",
+      "editSalaryLabel": "Edit salary of {name}",
+      "payslipLabel": "View payslip of {name}",
+      "myPayslipLabel": "Download payslip for {month}",
+      "runTitle": "Payroll for {month}",
+      "exceptionCount": "{count, plural, one {# person needs attention} other {# people need attention}}",
+      "issues": {
+        "noSalary": "{name} has no salary set, so has no payslip.",
+        "noBank": "{name} has no bank account, so is left out of the bank file."
+      },
+      "next": {
+        "computed": "Check the payslips. The principal approves the run; until then you can fix salaries and compute again.",
+        "approved": "Approved. Download the bank file, pay the salaries, then mark the run as paid.",
+        "paid": "Paid. Staff can now see and download their payslips."
+      },
+      "done": {
+        "compute": "Payroll for {month} computed again.",
+        "approve": "Payroll for {month} approved.",
+        "paid": "Payroll for {month} marked as paid. Payslips are now with staff."
+      },
+      "confirmPaid": {
+        "title": "Mark payroll for {month} as paid?",
+        "body": "Do this only after the bank has paid the salaries. {count, plural, one {# payslip} other {# payslips}} totalling {net} will be released to staff, and the run can no longer be changed."
+      },
+      "status": {
+        "computed": "Waiting for approval",
+        "approved": "Approved, not paid",
+        "paid": "Paid"
+      },
+      "columns": {
+        "month": "Month",
+        "status": "Status",
+        "staff": "Staff paid",
+        "net": "Net pay",
+        "exceptions": "Needs attention",
+        "name": "Name",
+        "employeeNo": "Employee no.",
+        "designation": "Designation",
+        "monthlyGross": "Monthly pay",
+        "bank": "Bank account",
+        "actions": "Actions",
+        "paidDays": "Paid days",
+        "paidDaysOnly": "Paid days",
+        "lopDays": "Unpaid days",
+        "gross": "Gross pay",
+        "deductions": "Deductions",
+        "payslip": "Payslip"
+      },
+      "emptyRuns": {
+        "heading": "No payroll runs yet",
+        "body": "Run payroll for a month to work out everyone’s pay."
+      },
+      "emptySalaries": {
+        "heading": "No staff to pay",
+        "body": "Add staff first, then set each person’s salary here."
+      },
+      "emptyPayslips": {
+        "heading": "No payslips",
+        "body": "Nobody in this run has a salary set. Set salaries, then compute again."
+      },
+      "emptyMine": {
+        "heading": "No payslips yet",
+        "body": "Your payslip appears here once the school has paid a month’s salaries."
+      },
+      "noStaffRecord": {
+        "heading": "No staff record",
+        "body": "Payslips are for school staff. Ask the office to link your account to your staff record."
+      },
+      "salary": {
+        "pageTitle": "Salary",
+        "title": "Salary of {name}",
+        "components": "Monthly pay",
+        "componentsHint": "Earnings are paid for the days worked; deductions such as PF are taken in full each month.",
+        "effectiveFrom": "Applies from",
+        "name": "Name",
+        "type": "Type",
+        "amount": "Amount a month (₹)",
+        "remove": "Remove",
+        "removeLabel": "Remove {name}",
+        "line": "this line",
+        "addLine": "Add a line",
+        "types": {
+          "earning": "Earning",
+          "deduction": "Deduction"
+        },
+        "defaults": {
+          "basic": "Basic",
+          "hra": "HRA",
+          "pf": "PF"
+        },
+        "bank": "Bank account",
+        "bankHint": "Where salary is paid. Only the accountant and school leaders can see this.",
+        "accountName": "Name on the account",
+        "accountNo": "Account number",
+        "ifsc": "IFSC",
+        "ifscHint": "11 characters, for example SBIN0001234.",
+        "save": "Save salary",
+        "saved": "Salary of {name} saved. It is used the next time payroll is computed."
+      },
+      "pdf": {
+        "title": "Payslip",
+        "employee": "Name",
+        "employeeNo": "Employee no.",
+        "designation": "Designation",
+        "workingDays": "Days in the month",
+        "lopDays": "Unpaid days",
+        "paidDays": "Paid days",
+        "earnings": "Earnings",
+        "deductions": "Deductions",
+        "gross": "Gross pay",
+        "totalDeductions": "Total deductions",
+        "net": "Net pay",
+        "computer": "This is a computer-generated payslip and needs no signature."
+      },
+      "bank": {
+        "employeeNo": "Employee no.",
+        "accountName": "Account name",
+        "accountNo": "Account number",
+        "ifsc": "IFSC",
+        "amount": "Amount"
+      },
+      "errors": {
+        "notFound": "This record no longer exists.",
+        "month": "Choose a month.",
+        "future": "Payroll can be run only for this month or an earlier one.",
+        "locked": "Payroll for this month is already approved, so it can no longer be computed again.",
+        "wrongStatus": "This payroll run has moved on. Refresh the page to see where it is.",
+        "componentName": "Enter a name of up to 40 characters.",
+        "componentType": "Choose earning or deduction.",
+        "amount": "Enter an amount in rupees, such as 25000 or 25000.50.",
+        "tooManyComponents": "A salary can have up to 20 lines.",
+        "noEarning": "Add at least one earning, such as Basic.",
+        "duplicateComponent": "Each line needs a different name.",
+        "effectiveFrom": "Choose the date this salary applies from.",
+        "bankName": "Enter a name of up to 80 characters.",
+        "accountNo": "Enter 9 to 18 digits.",
+        "ifsc": "Enter an 11-character IFSC, such as SBIN0001234."
+      }
+    },
     "title": "Staff",
+    "searchPlaceholder": "Search by name, employee no., designation or phone",
     "add": "Add staff member",
     "cancel": "Cancel",
     "dismiss": "Dismiss message",
@@ -2167,7 +2698,8 @@
       },
       "halfDay": "Half day",
       "balance": "{left} of {quota} days left",
-      "pendingDays": "{count} waiting"
+      "pendingDays": "{count} waiting",
+      "searchPlaceholder": "Search by staff name or reason"
     },
     "attendance": {
       "title": "Staff attendance",
@@ -2202,10 +2734,12 @@
         "roster": "The list doesn't match the staff of this school. Reload the page and try again."
       },
       "qr": "Check-in code",
-      "register": "Monthly register"
+      "register": "Monthly register",
+      "searchPlaceholder": "Search by employee no. or name"
     },
     "profile": {
       "edit": "Edit",
+      "salary": "Salary and bank",
       "details": "Details",
       "account": "Sign-in account",
       "hasAccount": "Has a sign-in",
@@ -2283,10 +2817,89 @@
       "empty": {
         "heading": "No staff yet",
         "body": "Add staff members to see their attendance here."
-      }
+      },
+      "searchPlaceholder": "Search by employee no. or name"
+    }
+  },
+  "mobile": {
+    "errors": {
+      "webOnly": "The app is for parents, students and teachers. Sign in on the website for your role.",
+      "twoStep": "Your account uses two-step verification, which the app doesn't support yet. Sign in on the website.",
+      "noStudent": "No student is linked to this account yet. Ask the school office."
     }
   },
   "homework": {
+    "detail": {
+      "summary": "{subject} · {sections} · set by {teacher}",
+      "about": "Homework",
+      "assignedOn": "Set on",
+      "dueOn": "Due",
+      "marking": "Marking",
+      "outOf": "Out of {max}",
+      "notGraded": "Not graded",
+      "lateWork": "Late work",
+      "lateAllowed": "Accepted, marked late",
+      "lateRefused": "Not accepted",
+      "submissions": "Submissions",
+      "counts": "{submitted} on time · {late} late · {evaluated} checked · {missing} missing · {pending} not yet, of {total}",
+      "rollNo": "Roll no.",
+      "student": "Student",
+      "section": "Section",
+      "status": "Status",
+      "submittedAt": "Handed in",
+      "marks": "Marks",
+      "actions": "Actions",
+      "statuses": {
+        "pending": "Not handed in yet",
+        "missing": "Missing",
+        "submitted": "Handed in",
+        "late": "Late",
+        "evaluated": "Checked"
+      },
+      "check": "Check",
+      "recheck": "Change",
+      "view": "View",
+      "checkLabel": "Check {name}'s work",
+      "viewLabel": "View {name}'s work",
+      "workOf": "{name}'s work",
+      "handedIn": "Handed in {when}",
+      "close": "Close",
+      "save": "Save",
+      "saveNext": "Save and next",
+      "marksOutOf": "Marks (out of {max})",
+      "marksValue": "{marks} of {max}",
+      "feedback": "Feedback",
+      "feedbackHint": "Up to 1,000 characters. The student and their parents see it.",
+      "checked": "{name}'s work checked.",
+      "dismiss": "Dismiss message",
+      "searchPlaceholder": "Find a student",
+      "noStudents": {
+        "heading": "No students",
+        "body": "The sections this homework was set for have no active students."
+      },
+      "opensFile": "Opens the file",
+      "child": "Child",
+      "yourWork": "{name}'s work",
+      "closed": "Submissions closed on {date}.",
+      "lateWarning": "The due date has passed. Your work will be marked late.",
+      "answer": "Your answer",
+      "answerHint": "Optional if you add photos or files.",
+      "keptFiles": "Files already handed in",
+      "files": "Photos or files",
+      "filesHint": "Up to {max} in all. Photos are made smaller on your phone before they upload.",
+      "takePhoto": "Take photo",
+      "chooseFiles": "Choose files",
+      "dropFiles": "Drop files here",
+      "removeFile": "Remove {name}",
+      "showFewer": "Show fewer files",
+      "showMore": "Show more files",
+      "errorIcon": "Error",
+      "submit": "Hand in",
+      "resubmit": "Hand in again",
+      "sent": "Handed in to {teacher} at {time}.",
+      "sentLate": "Handed in late to {teacher} at {time}.",
+      "failed": "Your work wasn't handed in. Check your connection and try again."
+    },
     "title": "Homework",
     "add": "Set homework",
     "cancel": "Cancel",
@@ -2308,8 +2921,12 @@
       "sections": "Sections",
       "teacher": "Teacher",
       "dueOn": "Due date",
+      "submitted": "Handed in",
       "actions": "Actions"
     },
+    "submittedCount": "{submitted} of {students}",
+    "reminder": "Due tomorrow: {title}",
+    "evaluatedNotice": "Your teacher checked {title}",
     "empty": {
       "heading": "No homework yet",
       "body": "Homework set by teachers appears here.",
@@ -2324,7 +2941,13 @@
       "dateHint": "Use YYYY/MM/DD.",
       "submit": "Set homework",
       "noSections": "You have no sections yet. Ask the office to make you a class teacher or to put you on the timetable.",
-      "noSubjects": "The school has no subjects yet. Ask the office to add them."
+      "noSubjects": "The school has no subjects yet. Ask the office to add them.",
+      "graded": "Give marks for this homework",
+      "gradedHint": "Students see their marks and your feedback once you check their work.",
+      "maxMarks": "Maximum marks",
+      "maxMarksHint": "A whole number from 1 to 100.",
+      "allowLate": "Accept work after the due date",
+      "allowLateHint": "Late work is marked Late. Without this, submissions close at the end of the due date."
     },
     "errors": {
       "title": "Enter a title of up to 120 characters",
@@ -2336,7 +2959,15 @@
       "notTeacher": "Only a teacher with a staff record can set homework.",
       "notFound": "We couldn't find that homework. Only the teacher who set it can delete it.",
       "file": "Choose a PDF, JPEG, PNG or WebP file of up to 5 MB",
-      "tooManyFiles": "A homework can have up to {max} files."
+      "tooManyFiles": "A homework can have up to {max} files.",
+      "maxMarks": "Enter maximum marks from 1 to 100",
+      "marks": "Marks must be whole or half numbers from 0 to {max}",
+      "notGraded": "This homework isn't graded, so leave marks empty.",
+      "feedback": "Feedback can be up to 1,000 characters",
+      "closed": "Submissions closed on {date}.",
+      "evaluated": "Your teacher has already checked this work, so it can't be changed.",
+      "submissionFile": "Each file must be a PDF, JPEG, PNG or WebP of up to 5 MB.",
+      "emptySubmission": "Write an answer or add at least one file."
     },
     "files": {
       "attach": "Attach file",
@@ -2355,7 +2986,8 @@
       "download": "Downloads the file",
       "tooBig": "The file must be 5 MB or smaller",
       "failed": "The upload didn't finish. Check your connection and try again."
-    }
+    },
+    "searchPlaceholder": "Search by title or instructions"
   },
   "admissions": {
     "title": "Admissions",
@@ -2466,7 +3098,8 @@
       "verifyFirst": "Verify all required documents first ({count} remaining)",
       "missingTitle": "{count, plural, one {# required document is} other {# required documents are}} not verified yet",
       "missingBody": "Upload and verify these before admitting the applicant: {list}."
-    }
+    },
+    "searchPlaceholder": "Search by application no. or applicant name"
   },
   "users": {
     "title": "Users",
@@ -2570,7 +3203,8 @@
     "removeRole": {
       "role": "Role to remove",
       "hint": "They are signed out of anything open under this role. Their other roles stay."
-    }
+    },
+    "searchPlaceholder": "Search by name or email"
   },
   "promotion": {
     "title": "Promotion",
@@ -2641,9 +3275,20 @@
       "overlap": "The next year must start after this year ends.",
       "noNext": "Plan the next academic year first.",
       "remaining": "{count, plural, one {# student is} other {# students are}} still enrolled in this year. Move everyone before closing it."
-    }
+    },
+    "searchPlaceholder": "Search by roll number or name"
   },
   "portal": {
+    "certificates": {
+      "title": "Certificates",
+      "certificateNo": "Certificate no.",
+      "type": "Certificate",
+      "issuedOn": "Issued on",
+      "types": {
+        "bonafide": "Bonafide certificate",
+        "character": "Character certificate"
+      }
+    },
     "child": "Child",
     "admissionNo": "Admission no. {admissionNo} · {classSection}",
     "notLinked": {
@@ -2663,7 +3308,8 @@
       "empty": {
         "heading": "Nothing to pay",
         "body": "Installments appear here when they are issued. Pay at the school fee counter."
-      }
+      },
+      "searchPlaceholder": "Search by installment or due date"
     },
     "homework": {
       "label": "Homework due",
@@ -2672,12 +3318,14 @@
       "columns": {
         "title": "Homework",
         "subject": "Subject",
-        "dueOn": "Due"
+        "dueOn": "Due",
+        "status": "Status"
       },
       "empty": {
         "heading": "No homework due",
         "body": "Homework set by teachers appears here."
-      }
+      },
+      "searchPlaceholder": "Search by title or subject"
     },
     "today": {
       "title": "Today's classes",
@@ -2693,6 +3341,11 @@
         "heading": "Nothing coming up",
         "body": "School events and holidays appear here."
       }
+    },
+    "exams": {
+      "title": "Upcoming exams",
+      "columns": { "date": "Date", "subject": "Subject", "exam": "Exam", "maxMarks": "Out of" },
+      "searchPlaceholder": "Find a paper"
     },
     "accounts": {
       "title": "Portal access",
@@ -2710,7 +3363,12 @@
       "createBody": "They get a temporary password, shown to you once, and can see this student's attendance, homework, timetable and fees.",
       "email": "Sign-in email",
       "emailHint": "They sign in with this email.",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "searchPlaceholder": "Search by name or email",
+      "empty": {
+        "heading": "No people to give sign-ins to",
+        "body": "Add the student and a parent first."
+      }
     },
     "errors": {
       "email": "Enter an email address like name@example.com",
@@ -2726,7 +3384,24 @@
       "receiptNo": "Receipt no.",
       "date": "Date",
       "amount": "Amount",
-      "opens": "Opens the receipt as a PDF in a new tab"
+      "opens": "Opens the receipt as a PDF in a new tab",
+      "searchPlaceholder": "Search by receipt number",
+      "empty": {
+        "heading": "No receipts yet",
+        "body": "Receipts appear here after a payment."
+      }
+    }
+  },
+  "table": {
+    "loading": "Loading",
+    "searchPlaceholder": "Search",
+    "pageSize": "{count} per page",
+    "matches": "{count, plural, one {# match} other {# matches}}",
+    "range": "Showing rows {first} to {last}",
+    "noMatches": {
+      "heading": "No matches",
+      "body": "Nothing fits your search or filters. Try different words, or clear them.",
+      "clear": "Clear search and filters"
     }
   },
   "export": {
@@ -2759,6 +3434,85 @@
       "xlsx": "Excel workbook"
     }
   },
+  "onboarding": {
+    "title": "Set up your school",
+    "intro": "Fill in the basics once and your school is ready to use. You can leave at any time and pick up where you stopped, and everything stays editable in Settings and Academics.",
+    "failed": "We couldn't save this step",
+    "step": "Step {number}",
+    "stepOf": "Step {number} of {total}",
+    "steps": "Setup steps",
+    "next": "Save and continue",
+    "previous": "Back",
+    "later": "Finish later",
+    "finish": "Finish setup",
+    "optional": "optional",
+    "remove": "Remove",
+    "banner": {
+      "title": "Your school setup isn't finished",
+      "body": "Add your classes, subjects and academic year so staff can start using Sanchalix.",
+      "resume": "Continue setup"
+    },
+    "profile": {
+      "title": "School profile",
+      "description": "How your school appears on receipts, report cards and messages.",
+      "details": "School details and address",
+      "schedule": "Working week",
+      "brand": "Logo"
+    },
+    "year": {
+      "title": "Academic year and terms",
+      "description": "Set the dates of {year}, then add its terms.",
+      "dates": "Year dates",
+      "label": "Year label",
+      "startDate": "Year starts on",
+      "endDate": "Year ends on"
+    },
+    "classes": {
+      "title": "Classes and sections",
+      "description": "Add each class with its sections, such as Class 1 with A, B and C.",
+      "empty": "No classes yet.",
+      "noneNew": "No new classes. Add one below.",
+      "done": "{name} added with {count, plural, one {# section} other {# sections}}",
+      "add": "Add class",
+      "name": "Class name",
+      "namePlaceholder": "Class 1",
+      "sections": "Sections",
+      "sectionsHint": "Separate with commas",
+      "capacity": "Seats per section",
+      "removeLabel": "Remove {name}",
+      "unnamed": "this class"
+    },
+    "subjects": {
+      "title": "Subjects",
+      "description": "Add the subjects your school teaches. Every class offers all of them until you narrow it in Academics.",
+      "empty": "No subjects yet.",
+      "noneNew": "No new subjects. Add one below.",
+      "done": "{name} ({code}) added",
+      "add": "Add subject",
+      "name": "Subject name",
+      "namePlaceholder": "Mathematics",
+      "code": "Code",
+      "codePlaceholder": "MATH",
+      "typeLabel": "Type",
+      "type": { "scholastic": "Scholastic", "co_scholastic": "Co-scholastic" },
+      "removeLabel": "Remove {name}",
+      "unnamed": "this subject"
+    },
+    "review": {
+      "title": "Review and finish",
+      "description": "Check the summary, then finish to start using your school.",
+      "school": "School",
+      "year": "Academic year",
+      "classes": "Classes",
+      "subjects": "Subjects",
+      "fees": {
+        "title": "Fees are set up by your accountant",
+        "body": "Fee heads and structures need the accountant role.",
+        "link": "Open fee structures"
+      },
+      "later": "Students and staff can be added from their own pages once you finish."
+    }
+  },
   "settings": {
     "title": "Settings",
     "save": "Save changes",
@@ -2787,12 +3541,25 @@
       "board": "Board",
       "name": "School name",
       "affiliationNo": "Affiliation number",
+      "slug": "Website address (3 to 30 letters, numbers or hyphens)",
       "line1": "Building, street and area",
       "city": "City",
       "state": "State",
-      "pincode": "Pincode",
-      "logoUrl": "Logo address",
-      "logoUrlHint": "The https address of a square image. It appears as a circle in the header. Leave empty to show the school icon."
+      "pincode": "Pincode"
+    },
+    "logo": {
+      "label": "School logo",
+      "hint": "A square JPEG, PNG or WebP image up to 5 MB. It appears as a circle in the header. Without one, the school icon is shown.",
+      "choose": "Choose file",
+      "drop": "Drop the logo here",
+      "remove": "Remove file",
+      "showFewer": "Show fewer files",
+      "showMore": "Show more files",
+      "errorIcon": "Error",
+      "upload": "Upload logo",
+      "removeLogo": "Remove logo",
+      "tooBig": "The file is over 5 MB.",
+      "failed": "We couldn't upload the logo. Try again."
     },
     "workingDays": {
       "title": "Working days",
@@ -2820,6 +3587,7 @@
     "errors": {
       "name": "Enter the school name, up to 120 characters",
       "affiliationNo": "The affiliation number can be up to 40 characters",
+      "slug": "Use 3 to 30 lower-case letters, numbers or hyphens. Some names are kept by Sanchalix.",
       "line1": "Enter the building, street and area",
       "city": "Enter the city",
       "state": "Enter the state",
@@ -2832,13 +3600,14 @@
       "overlap": "This period starts before the one above it ends",
       "periodInUse": "The timetable already uses period {number}. Clear it there before removing the period.",
       "notFound": "We couldn't find the school.",
-      "logoUrl": "Enter an https address of up to 300 characters, or leave it empty",
+      "logo": "Choose a JPEG, PNG or WebP image up to 5 MB",
       "date": "Use YYYY/MM/DD",
       "termName": "Enter a name of up to 40 characters",
       "tooManyTerms": "A year can have up to 6 terms",
       "termEnd": "A term has to end after it starts",
       "termOverlap": "This term has to start after the one before it ends",
       "termOutsideYear": "Every term has to fall inside the academic year.",
+    "yearEnd": "The year has to end after it starts",
       "noYear": "There is no current academic year.",
       "termInUse": "An exam belongs to a term you removed. Keep the term, or it can only be renamed.",
       "quietSame": "Choose different start and end times",
@@ -2953,17 +3722,30 @@
       "maxPass": "Out of {max}, pass at {pass}",
       "entered": "Marks entered",
       "open": "Open for marks",
+      "submitted": "Submitted for review",
+      "sectionsSubmitted": "{done} of {total} sections submitted",
       "locked": "Locked",
       "noSubjects": "Add subjects before setting papers.",
       "empty": {
         "heading": "No papers yet",
         "body": "A paper is one subject for one class, with a date and maximum marks."
-      }
+      },
+      "searchPlaceholder": "Search by subject or class"
     },
     "marks": {
       "title": "Marks: {subject}",
       "description": "{exam} · {className} · {date} · out of {max}, pass at {pass}",
       "back": "Back to exam",
+      "submit": {
+        "button": "Submit for review",
+        "title": "Submit {subject} marks for {section}?",
+        "body": "The principal reviews and locks the marks. After you submit, you can't change them; ask the principal if something needs fixing.",
+        "done": "{subject} marks for {section} were sent for review.",
+        "doneAll": "{subject} marks for {section} were sent for review. Every section is in, so the principal has been told the paper is ready to lock.",
+        "notice": "You sent these marks for review. Ask the principal if something needs to change.",
+        "unsaved": "Save your changes before submitting.",
+        "readyTitle": "{subject} marks for {className} are ready to review and lock"
+      },
       "save": "Save marks",
       "saved": "{saved, plural, one {# mark} other {# marks}} saved for {section}.",
       "section": "Section",
@@ -3019,8 +3801,10 @@
           "exams_mark_update": "Saved marks",
           "exams_mark_lock": "Locked the paper",
           "exams_mark_unlock": "Unlocked the paper"
-        }
-      }
+        },
+        "searchPlaceholder": "Search by person or action"
+      },
+      "searchPlaceholder": "Search by roll number or name"
     },
     "results": {
       "subject": "Subject",
@@ -3057,7 +3841,10 @@
       "published": "Results are already published, so this can't be changed.",
       "noPapers": "Add at least one paper before publishing results.",
       "notLocked": "{count, plural, one {# paper is} other {# papers are}} not locked yet. Lock every paper first.",
-      "term": "Choose a term of the current academic year"
+      "term": "Choose a term of the current academic year",
+      "submitted": "These marks were sent for review, so only the principal can change them now.",
+      "incomplete": "{count, plural, one {# student has} other {# students have}} no marks yet (roll {rolls}). Enter their marks or mark them absent, then submit.",
+      "alreadySubmitted": "This section's marks were already sent for review. Reload the page."
     },
     "reportCards": {
       "title": "Report cards",
@@ -3106,6 +3893,18 @@
         "heading": "No students",
         "body": "This section has no active students."
       },
+      "notice": "Report cards for {section} are out",
+      "pdf": {
+        "title": "Report card",
+        "draft": "Draft",
+        "total": "Total",
+        "classTeacher": "Class teacher",
+        "principal": "Principal",
+        "parent": "Parent or guardian",
+        "download": "Download PDF",
+        "downloadSection": "Download all as PDF",
+        "opens": "Opens a PDF"
+      },
       "view": {
         "student": "Student",
         "admissionNo": "Admission no.",
@@ -3114,6 +3913,8 @@
         "overall": "Overall",
         "overallValue": "{total} of {max} · {percent}%",
         "attendance": "Attendance, last 60 days",
+        "rank": "Rank in section",
+        "rankValue": "{position} of {of} · better than {percentile}% of the section",
         "remarks": "Remarks"
       },
       "errors": {
@@ -3123,9 +3924,384 @@
         "published": "This card is published, so its remarks can't be changed.",
         "noResults": "No student in this section has published exam results yet. Publish an exam's results first.",
         "nothingToPublish": "There are no draft cards to publish. Generate them first."
+      },
+      "searchPlaceholder": "Search by roll number or name"
+    },
+    "noTerm": "No term",
+    "searchPlaceholder": "Search by exam name, term or class",
+    "resultsNotice": "{name} results are out",
+    "timetable": {
+      "publish": "Publish timetable",
+      "republish": "Tell families about changes",
+      "title": "Publish the {name} timetable?",
+      "body": "Students, parents and class teachers of these classes see every paper's date on their home page, and get a notice now.",
+      "rebody": "Students, parents and class teachers of these classes get a new notice and see the papers as they are now.",
+      "done": "{name} timetable published. {count, plural, =0 {Nobody new needed a notice.} one {# person was told.} other {# people were told.}}",
+      "publishedOn": "Timetable published to families on {date}.",
+      "notice": "{name} timetable is out"
+    },
+    "grading": {
+      "title": "Grading schemes",
+      "description": "The scheme in use grades every mark entered. Locked papers and published results keep their grades.",
+      "add": "Add grading scheme",
+      "edit": "Edit",
+      "editLabel": "Edit {name}",
+      "editTitle": "Edit {name}",
+      "makeDefault": "Use for grading",
+      "makeDefaultLabel": "Use {name} for grading",
+      "inUse": "In use",
+      "save": "Save scheme",
+      "cancel": "Cancel",
+      "dismiss": "Dismiss",
+      "columns": {
+        "name": "Name",
+        "bands": "Grade bands",
+        "pass": "Pass mark",
+        "default": "Status",
+        "actions": "Actions"
+      },
+      "band": "{grade} {min}–{max}%",
+      "passLabel": "Pass mark (%)",
+      "passHint": "Suggested pass marks for new papers. Each paper keeps its own pass marks.",
+      "bandsHint": "Bands must run from 100 down to 0 with no gaps or overlaps, for example A1 91–100, A2 81–90.",
+      "addBand": "Add band",
+      "removeBand": "Remove",
+      "noBands": "No bands yet.",
+      "bandFields": {
+        "grade": "Grade",
+        "min": "From %",
+        "max": "To %",
+        "gradePoint": "Grade point (optional)",
+        "descriptor": "Description (optional)"
+      },
+      "saved": "{name} saved.",
+      "savedDefault": "{name} saved and in use. {count, plural, =0 {No open marks needed a new grade.} one {# open mark was re-graded.} other {# open marks were re-graded.}}",
+      "defaultDone": "{name} is now used for grading. {count, plural, =0 {No open marks needed a new grade.} one {# open mark was re-graded.} other {# open marks were re-graded.}}",
+      "rank": {
+        "label": "Show rank on report cards",
+        "description": "Adds each student's rank in their section and percentile. Applies to report cards generated from now on; published cards don't change.",
+        "on": "Report cards generated from now on show rank and percentile.",
+        "off": "Report cards generated from now on don't show rank."
+      },
+      "fallback": "Grades use the CBSE 9-point scale (A1 to E, pass at 33%) until you add a scheme.",
+      "searchPlaceholder": "Find a scheme",
+      "empty": {
+        "heading": "No grading schemes yet",
+        "body": "Add a scheme to grade marks your school’s way. Until then, the CBSE 9-point scale is used."
+      },
+      "errors": {
+        "name": "Enter a name of up to 60 characters",
+        "passPercent": "Enter a pass mark between 0 and 100",
+        "bands": "Bands must be whole numbers that run from 100 down to 0 with no gaps or overlaps, between 2 and 12 bands.",
+        "grade": "Enter a grade of up to 4 characters for every band",
+        "duplicateGrade": "Each band needs a different grade.",
+        "notFound": "We couldn't find that grading scheme.",
+        "nameTaken": "A grading scheme with this name already exists."
+      }
+    }
+  },
+  "website": {
+    "title": "School website",
+    "alert": { "title": "New online application", "body": "{name} ({number})" },
+    "confirmation": {
+      "sms": "{school}: we have your application {number} for {name}. The school will contact you soon.",
+      "subject": "Application {number} received by {school}",
+      "email": "Dear {guardian},\n\n{school} has received the application for {name}. Your application number is {number}.\n\nThe school will contact you soon to take it forward. Please keep this number handy."
+    },
+    "status": { "draft": "Offline", "published": "Live" },
+    "address": {
+      "label": "Website address",
+      "hint": "Letters, numbers and hyphens, 3 to 30 characters. Visitors see it in the web address."
+    },
+    "preview": "Preview",
+    "open": "Open website",
+    "publish": "Publish website",
+    "unpublish": "Take offline",
+    "published": "The website is live.",
+    "unpublished": "The website is offline.",
+    "saved": "Changes saved.",
+    "save": "Save changes",
+    "content": {
+      "title": "What visitors read",
+      "headline": "Headline",
+      "subline": "One line under the headline",
+      "about": "About the school",
+      "aboutHint": "Your story, values and what makes the school special."
+    },
+    "contact": {
+      "title": "Contact details",
+      "phone": "Phone",
+      "phoneHint": "With the country code, for example +919876543210.",
+      "email": "Email"
+    },
+    "admissions": {
+      "title": "Online admission",
+      "label": "Accept applications on the website",
+      "classes": "Classes taking applications",
+      "classesHint": "Leave empty to accept applications for every class of the current year.",
+      "classesAll": "All classes",
+      "classesEmpty": "No classes in the current year yet",
+      "hint": "Adds an Apply button. Each application arrives in Admissions as an enquiry, for the classes of the current year."
+    },
+    "staff": {
+      "title": "Our teachers",
+      "hint": "Visitors see the name and role of each teacher you pick, nothing else.",
+      "label": "Teachers to show",
+      "placeholder": "Choose teachers",
+      "empty": "No teaching staff yet"
+    },
+    "gallery": {
+      "title": "Gallery",
+      "hint": "Up to 24 photos, 5 MB each. Don't show a child's face without the parents' consent.",
+      "photo": "Add a photo",
+      "choose": "Choose photo",
+      "drop": "Drop a photo here",
+      "removeFile": "Remove photo",
+      "showFewer": "Show fewer",
+      "showMore": "Show more",
+      "errorIcon": "Error",
+      "captionPlaceholder": "Caption (optional)",
+      "upload": "Add to gallery",
+      "remove": "Remove",
+      "removeLabel": "Remove {caption} from the gallery",
+      "moveUp": "Move {caption} up",
+      "moveDown": "Move {caption} down",
+      "untitled": "this photo",
+      "empty": "No photos yet. Add the first one above.",
+      "failed": "The photo could not be saved. Try again.",
+      "tooBig": "This photo is over 5 MB",
+      "columns": { "photo": "Photo", "caption": "Caption", "actions": "Actions" }
+    },
+    "design": {
+      "title": "Sections",
+      "sections": "Sections to show",
+      "sectionsHint": "Use the arrows to move a section. A section with nothing in it is left out on its own.",
+      "moveUp": "Move {section} up",
+      "moveDown": "Move {section} down"
+    },
+    "sections": {
+      "about": "About",
+      "programmes": "Programmes",
+      "facilities": "Facilities",
+      "notices": "Notices",
+      "events": "Events",
+      "staff": "Our teachers",
+      "testimonials": "What parents say",
+      "gallery": "Gallery",
+      "downloads": "Downloads",
+      "contact": "Contact"
+    },
+    "downloads": {
+      "title": "Downloads",
+      "hint": "PDF files visitors can save, such as a fee structure, prospectus or circular. Up to 10 files of 5 MB.",
+      "file": "Add a PDF",
+      "choose": "Choose PDF",
+      "drop": "Drop a PDF here",
+      "removeFile": "Remove file",
+      "showFewer": "Show fewer",
+      "showMore": "Show more",
+      "errorIcon": "Error",
+      "titlePlaceholder": "Title visitors will see",
+      "upload": "Add download",
+      "remove": "Remove",
+      "removeLabel": "Remove {title} from the downloads",
+      "empty": "No downloads yet.",
+      "failed": "The file could not be saved. Try again.",
+      "tooBig": "This file is over 5 MB",
+      "columns": { "title": "Title", "size": "Size", "actions": "Actions" }
+    },
+    "staffPhotos": {
+      "title": "Teacher photos",
+      "hint": "Only for the teachers saved above. Ask each teacher first. Photos of children are never shown here.",
+      "teacher": "Teacher",
+      "choose": "Choose a teacher",
+      "none": "Save some teachers above first",
+      "chooseFile": "Choose photo",
+      "drop": "Drop a photo here",
+      "removeFile": "Remove photo",
+      "showFewer": "Show fewer",
+      "showMore": "Show more",
+      "errorIcon": "Error",
+      "upload": "Save photo",
+      "remove": "Remove",
+      "removeLabel": "Remove the photo of {name}",
+      "empty": "No teacher photos yet.",
+      "failed": "The photo could not be saved. Try again.",
+      "tooBig": "This photo is over 5 MB",
+      "columns": { "photo": "Photo", "name": "Teacher", "actions": "Actions" }
+    },
+    "domain": {
+      "title": "Your own web address",
+      "hint": "Show the website on the school's own domain, such as www.yourschool.in.",
+      "off": "Own domains are not switched on for this installation. Ask whoever hosts Sanchalix.",
+      "label": "Domain",
+      "labelHint": "A domain the school owns, without https://.",
+      "save": "Save domain",
+      "saved": "Domain saved. Now add the two DNS records below.",
+      "verified": "The domain is verified. It shows the website within a few minutes.",
+      "statusVerified": "Verified",
+      "statusPending": "Waiting for the DNS records",
+      "steps": "At the company where the domain was bought, add both records, then choose Verify. DNS changes can take a while to appear.",
+      "verify": "Verify domain"
+    },
+    "visits": {
+      "title": "Visits in the last 30 days",
+      "hint": "How many times pages were opened. Nobody is identified: only the counts are kept.",
+      "total": "All page views",
+      "home": "Home page",
+      "apply": "Application form",
+      "applications": "Applications received",
+      "day": "Day",
+      "views": "Views"
+    },
+    "lists": {
+      "add": "Add another",
+      "remove": "Remove",
+      "cardTitle": "Title",
+      "cardText": "Short description",
+      "quote": "What was said",
+      "by": "Who said it (for example, a parent of Class 7)",
+      "pageTitle": "Page title",
+      "pageSlug": "Page address (letters, numbers, hyphens)",
+      "pageBody": "Page text",
+      "programmes": {
+        "title": "Programmes",
+        "hint": "Up to 8 classes or programmes the school offers.",
+        "empty": "No programmes yet. The section stays hidden until you add one."
+      },
+      "facilities": {
+        "title": "Facilities",
+        "hint": "Up to 12, such as a library, laboratory or playground.",
+        "empty": "No facilities yet. The section stays hidden until you add one."
+      },
+      "testimonials": {
+        "title": "What parents say",
+        "hint": "Up to 6. Ask the family first, and don't name a child.",
+        "empty": "No quotes yet. The section stays hidden until you add one."
+      },
+      "pages": {
+        "title": "Extra pages",
+        "hint": "Up to 5 text pages, such as an admissions policy. Each appears in the header.",
+        "empty": "No extra pages yet."
       }
     },
-    "noTerm": "No term"
+    "errors": {
+      "slug": "Use 3 to 30 lower-case letters, numbers or hyphens. Some names are kept by Sanchalix.",
+      "headline": "Write a headline of up to 120 characters",
+      "subline": "Keep this to 240 characters",
+      "about": "Keep this to 3,000 characters",
+      "phone": "Enter the number with its country code, like +919876543210",
+      "email": "Enter a valid email address",
+      "notFound": "The school could not be found",
+      "noSlug": "Choose a website address and save before publishing",
+      "staff": "Choose up to 30 teachers",
+      "caption": "Keep the caption to 120 characters",
+      "image": "Choose a JPEG, PNG or WebP photo of 5 MB or less",
+      "consent": "Please agree before sending",
+      "classes": "Choose up to 40 classes",
+      "classClosed": "This class is not taking applications right now",
+      "applyClosed": "This school is not taking online applications right now",
+      "galleryFull": "The gallery is full at {max} photos. Remove one first.",
+      "download": "Choose a PDF file of 5 MB or less",
+      "downloadTitle": "Give the file a title of up to 80 characters",
+      "downloadsFull": "There are already {max} downloads. Remove one first.",
+      "domain": "Enter a domain such as www.yourschool.in, not one of Sanchalix's own",
+      "domainTaken": "Another school already uses that domain",
+      "domainsOff": "Own domains are not switched on for this installation",
+      "domainNotVerified": "The DNS records were not found yet. Check them and try again in a few minutes.",
+      "slugTaken": "That website address is taken, or was used by another school. Choose another.",
+      "cards": "That is more than this list allows",
+      "cardTitle": "Give each entry a title of up to 80 characters",
+      "cardText": "Keep each description to 400 characters",
+      "quote": "Write what was said, up to 300 characters",
+      "quoteBy": "Say who said it, up to 80 characters",
+      "pageSlug": "Use 2 to 30 lower-case letters, numbers or hyphens for the page address",
+      "pageTitle": "Give the page a title of up to 80 characters",
+      "pageBody": "Write the page text, up to 5,000 characters",
+      "pageSlugTaken": "Two pages have the same address"
+    }
+  },
+  "site": {
+    "skip": "Skip to content",
+    "meta": "{board} school in {city}",
+    "nav": {
+      "label": "School website",
+      "about": "About",
+      "programmes": "Programmes",
+      "facilities": "Facilities",
+      "notices": "Notices",
+      "events": "Events",
+      "staff": "Teachers",
+      "testimonials": "Parents say",
+      "gallery": "Gallery",
+      "downloads": "Downloads",
+      "contact": "Contact",
+      "home": "Back to the school website",
+      "homeShort": "Home",
+      "more": "More",
+      "apply": "Apply for admission",
+      "signIn": "Sign in"
+    },
+    "apply": {
+      "title": "Apply for admission",
+      "intro": "Tell us about your child and how to reach you. The school will contact you to take it forward. You can send documents later.",
+      "child": "About your child",
+      "guardian": "About you",
+      "firstName": "Child's first name",
+      "lastName": "Child's last name",
+      "dob": "Date of birth",
+      "dobHint": "Pick a date or type it as year/month/day.",
+      "gender": "Gender",
+      "genders": { "female": "Girl", "male": "Boy", "other": "Other", "undisclosed": "Prefer not to say" },
+      "classSought": "Class applying for",
+      "choose": "Choose",
+      "previousSchool": "Previous school (if any)",
+      "guardianName": "Your name",
+      "relation": "You are the child's",
+      "relations": { "mother": "Mother", "father": "Father", "guardian": "Guardian", "other": "Other" },
+      "phone": "Mobile number",
+      "phoneHint": "10 digits, without +91. The school may call or message this number.",
+      "email": "Email (optional)",
+      "honeypot": "Leave this empty",
+      "consent": "I agree that the school may use these details to contact me about this application.",
+      "send": "Send application",
+      "sending": "Sending…",
+      "failed": "The application could not be sent. Check your connection and try again.",
+      "done": {
+        "title": "Application received",
+        "body": "Your application number is {number}. Keep it handy: the school will call you soon.",
+        "bodyNoNumber": "The school will call you soon."
+      }
+    },
+    "footerLinks": "Quick links",
+    "credit": "Website made with Sanchalix",
+    "readNotice": "Read notice",
+    "breadcrumb": "You are here",
+    "more": {
+      "about": "Read more about us",
+      "programmes": "All programmes",
+      "facilities": "All facilities",
+      "notices": "All notices",
+      "events": "All events",
+      "staff": "Meet all teachers",
+      "testimonials": "More from parents",
+      "gallery": "See all photos"
+    },
+    "latest": "Latest notice",
+    "invite": "Admissions are open. Tell us about your child.",
+    "facts": { "board": "Board", "city": "City", "phone": "Call us", "admissions": "Admissions", "open": "Open now" },
+    "preview": "Preview: only you can see this until you publish the website.",
+    "programmes": { "title": "Programmes" },
+    "facilities": { "title": "Facilities" },
+    "testimonials": { "title": "What parents say" },
+    "events": { "title": "Coming up" },
+    "staff": { "title": "Our teachers" },
+    "gallery": { "title": "Gallery", "photo": "School photo" },
+    "downloads": { "title": "Downloads", "meta": "PDF, {size}", "get": "Download", "label": "Download {title}" },
+    "about": { "title": "About us" },
+    "notices": { "title": "Notices", "all": "All notices", "none": "There are no notices right now." },
+    "contact": { "title": "Contact us", "address": "Address", "map": "Open in Maps, new tab", "phone": "Phone", "email": "Email" },
+    "footer": "© {year} {name}"
   },
   "marketing": {
     "brand": "Sanchalix",
@@ -3136,7 +4312,8 @@
       "features": "Features",
       "roles": "Who it's for",
       "steps": "Getting started",
-      "blog": "Blog"
+      "blog": "Blog",
+      "guide": "Guide"
     },
     "hero": {
       "title": "Run your whole school from one place",
@@ -3222,6 +4399,7 @@
       "product": "Product",
       "account": "Account",
       "forgotPassword": "Forgot password",
+      "backToTop": "Back to top",
       "copyright": "© {year} Sanchalix. All rights reserved.",
       "credit": "Designed and developed by Digiconn Unite"
     },
@@ -3230,7 +4408,9 @@
       "title": "The Sanchalix blog",
       "description": "Practical notes on running a school office: fees, attendance, admissions, exams and getting off paper.",
       "meta": "{date} · {minutes} min read",
+      "readTime": "{minutes} min read",
       "back": "All posts",
+      "empty": "No posts yet. Check back soon.",
       "more": "More from the blog",
       "topics": {
         "fees": "Fees",
@@ -3239,245 +4419,297 @@
         "exams": "Exams",
         "gettingStarted": "Getting started",
         "timetable": "Timetable"
+      }
+    },
+    "guide": {
+      "title": "Guide to Sanchalix",
+      "description": "What Sanchalix is, who uses it and what every part does. Pick a topic on the left.",
+      "onThisPage": "On this page",
+      "usedBy": "Used by",
+      "groups": {
+        "platform": "Platform",
+        "roles": "By role",
+        "modules": "By module",
+        "more": "Good to know"
       },
-      "posts": {
-        "a-timetable-without-clashes": {
-          "title": "A timetable without clashes",
-          "summary": "Clashes come from filling a whole sheet at once. Fill one period at a time, with a check on the teacher, and they stop.",
-          "sections": [
-            {
-              "heading": "Why timetables break",
-              "paragraphs": [
-                "A timetable drawn on paper looks finished the day it is pinned up. The trouble shows on Monday: one teacher is expected in two rooms in the third period, and a section has a free slot nobody noticed.",
-                "These are not careless mistakes. A school with twenty sections and eight periods a day has well over a hundred and fifty slots to fill each day, and no one can hold every teacher’s week in their head while filling them."
-              ]
-            },
-            {
-              "heading": "Fix the bell schedule first",
-              "paragraphs": [
-                "Before placing a single subject, agree when each period starts and ends, and where the breaks fall. Every section then shares the same grid, and \"fourth period\" means the same forty minutes to everyone.",
-                "Change the bell schedule in one place when winter timings begin, and every timetable follows."
-              ]
-            },
-            {
-              "heading": "Fill a slot, not a sheet",
-              "paragraphs": [
-                "Build the timetable one cell at a time: pick the section, the day and the period, then choose the subject and the teacher. It is slower than copying last year’s sheet and far faster than untangling it in the second week.",
-                "In Sanchalix the grid refuses a teacher who is already teaching another section in that period. The clash is caught while you are still looking at the cell, not after the sheet has gone out."
-              ]
-            },
-            {
-              "heading": "Start with the teachers you have least of",
-              "paragraphs": [
-                "Place the scarce ones first: the one physics teacher shared by four senior sections, the part-time music teacher who comes on two days. Subjects with several teachers will fit around them. Doing it the other way round leaves the scarce teacher with slots that do not exist."
-              ]
-            },
-            {
-              "heading": "Give every teacher their own day",
-              "paragraphs": [
-                "A section’s timetable answers \"what does 8-B have now?\". A teacher needs the other view: where am I this period, and where next. Showing each teacher their own day on their home screen ends the walk to the staff room notice board."
-              ]
-            },
-            {
-              "heading": "Expect it to change",
-              "paragraphs": [
-                "Teachers go on leave, a section is split, a lab is closed for a week. A timetable that can be changed one cell at a time, with the clash check still on, absorbs these without a new sheet being typed and photocopied."
-              ]
-            }
+      "sections": {
+        "overview": {
+          "title": "What Sanchalix is",
+          "body": "Sanchalix is a school management system. Students, staff, classes, attendance, exams, fees and notices all live in one place, and each person sees only what their role needs.",
+          "points": [
+            "A school is the unit. Everything you see belongs to your school, and no school can see another school’s data.",
+            "People hold roles: school admin, principal, teacher, accountant, student or parent. The role decides the menu, the screens and what you can change.",
+            "Work is grouped into modules: People, Academics, Fees, Communication and Administration. They appear as sections in the left menu."
+          ],
+          "image": "Five people at the top connect to one school in the middle, which connects to the modules below: students, classes, fees, calendar and notices."
+        },
+        "signin": {
+          "title": "Signing in",
+          "body": "Use the account your school gave you. If you do not have one yet, ask your school office to create it.",
+          "points": [
+            "Choose Sign in at the top of this site and enter your details.",
+            "Forgot your password? Use Forgot password on the sign-in page and follow the link you receive.",
+            "Some accounts ask for a second step, such as a code, after the password.",
+            "If you hold more than one role, a role switcher in the top bar changes which one you are using."
+          ],
+          "image": "Three steps: enter your details on the sign-in page, enter the code sent to your phone if asked, then arrive at your dashboard."
+        },
+        "shell": {
+          "title": "Finding your way around",
+          "body": "Every signed-in screen has the same layout, so once you know it you know it everywhere.",
+          "points": [
+            "Left menu: the screens your role can use, grouped as People, Academics, Fees, Communication and Administration. It can collapse to icons.",
+            "Top bar: your school’s name and logo, notifications, your profile menu and Sign out.",
+            "Each page opens with a banner that says in one line what the page is for.",
+            "Tables can be filtered, sorted and exported. Your filters stay in the address, so you can bookmark or share a view.",
+            "Light and dark appearance can be switched from the profile menu."
+          ],
+          "image": "The signed-in screen. 1: the left menu with your role’s screens. 2: the top bar with notifications and your profile. 3: the banner that says what the page is for. 4: the table of records below it."
+        },
+        "start": {
+          "title": "Getting started",
+          "body": "A school is usually set up in this order.",
+          "points": [
+            "Set up your school: add classes and sections, subjects, staff and the bell schedule, then import your students from a spreadsheet.",
+            "Run the day: take attendance, collect fees, set homework and enter marks as the day goes on.",
+            "Keep families informed: parents and students sign in to see attendance, dues, results and notices."
+          ],
+          "image": "Three steps: set up classes and staff, run the day with checklists, and keep families informed with notifications on their phones."
+        },
+        "privacy": {
+          "title": "Privacy and safety",
+          "body": "Children’s data is handled with care.",
+          "points": [
+            "Each role sees only the data it needs. Teachers see their own sections. Parents and students see their own child or themselves.",
+            "Sensitive details such as medical notes and ID numbers stay hidden unless a role needs them, and looking at them is recorded.",
+            "Fee receipts are numbered and cannot be changed. A mistake is put right with a refund and a new receipt.",
+            "What platform staff do across schools is kept in an audit log."
+          ],
+          "image": "A shield with a lock in the middle protects a student record on one side and a numbered fee receipt on the other."
+        },
+        "schoolAdmin": {
+          "title": "School admin",
+          "body": "Runs the school office: admissions, records, staff, timetable and settings.",
+          "points": [
+            "Admit students from the Admissions desk and keep their records in Students.",
+            "Add staff, record staff attendance and handle leave.",
+            "Set up classes, subjects and the timetable. At year end, run Promotion.",
+            "Create sign-in accounts and choose roles in Users. Keep the school profile up to date in Settings."
           ]
         },
-        "fee-collection-without-the-queue": {
-          "title": "Fee collection without the queue at the counter",
-          "summary": "Most of the waiting at a fee counter is the office looking things up. Here is how to take that time out.",
-          "sections": [
-            {
-              "heading": "Where the time goes",
-              "paragraphs": [
-                "Watch a fee counter on the tenth of the month and time one parent from \"good morning\" to the receipt in their hand. The payment itself takes seconds. The minutes go to finding the child in a register, working out which installment is due, checking whether last term was cleared and then writing a receipt by hand.",
-                "None of that is the cashier being slow. It is the cashier doing a lookup that the school already did once, when it set the fees for the year."
-              ]
-            },
-            {
-              "heading": "Decide the year once",
-              "paragraphs": [
-                "Set each class’s fees and installments before the year starts, and have the principal approve them. From then on every student has their installments billed with a due date, and nobody at the counter is deciding what a family owes.",
-                "In Sanchalix this is a fee structure: what a class pays, split into installments by percentage. Approval issues the invoices for every student in those classes in one step."
-              ]
-            },
-            {
-              "heading": "Make the counter a search box",
-              "paragraphs": [
-                "The cashier should type a name or an admission number and see that child’s open dues, oldest first. They tick what is being paid, choose cash, UPI, card or cheque, and the receipt prints with its number.",
-                "Part payments are normal, not an exception. A family that pays half today should leave with a receipt for half and a clear balance, not a note in the margin."
-              ]
-            },
-            {
-              "heading": "Let reminders do the chasing",
-              "paragraphs": [
-                "A dues list sorted by how late each payment is tells the office who to call first. A reminder sent to every parent with an overdue installment, in one action, replaces a week of phone calls with an afternoon of the difficult ones."
-              ]
-            },
-            {
-              "heading": "What to keep on paper",
-              "paragraphs": [
-                "The printed receipt, signed if your school signs them. Parents value it and auditors ask for it. What you can stop keeping is the second handwritten copy and the ledger that exists only so someone can add it up."
-              ]
-            }
+        "principal": {
+          "title": "Principal",
+          "body": "Sees the whole school and makes the decisions that need a principal.",
+          "points": [
+            "The dashboard opens with what needs your attention today.",
+            "Read students, staff, attendance and fee reports for every section.",
+            "Decide leave requests, lock marks and publish report cards.",
+            "Post notices to staff, students and parents."
           ]
         },
-        "attendance-parents-can-trust": {
-          "title": "Attendance that parents can trust",
-          "summary": "A register is only useful if it is taken the same way every day and the family hears about an absence the same morning.",
-          "sections": [
-            {
-              "heading": "Start from present",
-              "paragraphs": [
-                "On an ordinary day almost everyone is in class. A register that starts every child as present and asks the teacher to change only the exceptions takes a minute, and a minute is short enough that it gets done before the first period, every day."
-              ]
-            },
-            {
-              "heading": "One person owns each section",
-              "paragraphs": [
-                "When any teacher can mark any class, nobody is sure who did. Give each section a class teacher who takes its daily attendance, and let subject teachers take period attendance only where the school needs it, usually the senior classes."
-              ]
-            },
-            {
-              "heading": "Tell the family the same morning",
-              "paragraphs": [
-                "An absence message that arrives in the evening is a record. One that arrives by mid-morning is useful: the parent who sent their child to school knows straight away that something is wrong.",
-                "Send it only after the register is submitted, and only for absences. Parents stop reading a school that messages them about everything."
-              ]
-            },
-            {
-              "heading": "Corrections are fine, silent ones are not",
-              "paragraphs": [
-                "Teachers make mistakes and children arrive late. Allow the day’s register to be changed on the day, and after that let a senior person correct it with a reason that is kept. A register that can never change is wrong for ever; one that changes without a trace is not a register."
-              ]
-            },
-            {
-              "heading": "Holidays should not count",
-              "paragraphs": [
-                "Mark holidays and non-working days once, in the school calendar, and attendance percentages take care of themselves. The 75 percent question at the end of the year should be an answer you read off, not a calculation."
-              ]
-            }
+        "teacher": {
+          "title": "Teacher",
+          "body": "Works on the sections they teach, with a few taps between periods.",
+          "points": [
+            "Take attendance: everyone starts as present, change only those who are not, then submit.",
+            "Set homework for your sections and keep track of what is due.",
+            "Enter marks for your subjects until the principal locks them.",
+            "Check your timetable and apply for leave."
           ]
         },
-        "admissions-from-enquiry-to-first-day": {
-          "title": "Admissions: from the first enquiry to the first day",
-          "summary": "Admissions go wrong in the gaps between stages. Naming the stages, and what moves a family from one to the next, closes most of them.",
-          "sections": [
-            {
-              "heading": "Write down every enquiry",
-              "paragraphs": [
-                "The family that phoned in January and never heard back is the seat you could not fill in April. Record every enquiry the day it comes in, with the class sought and a phone number, even if nothing else is known yet."
-              ]
-            },
-            {
-              "heading": "Name the stages",
-              "paragraphs": [
-                "Enquiry, applied, documents pending, assessment, offered, admitted. The names matter less than everyone using the same ones, so that \"where is this child’s application?\" has one answer.",
-                "Each move should leave a line of history: who moved it, when, and a note if there was a reason. That history is what you read when a parent says they were told something different."
-              ]
-            },
-            {
-              "heading": "Ask for documents early, check them once",
-              "paragraphs": [
-                "Decide which documents the school must see before a child is admitted, usually a birth certificate and a photograph, and collect them while the application is still open. Checking each one once, and recording that it was checked, is better than asking the family again in June."
-              ]
-            },
-            {
-              "heading": "Make admitting a single step",
-              "paragraphs": [
-                "The moment a seat is confirmed, the child needs a student record, an admission number, a class and section, and their parents on file. Doing these as four jobs on four days is how a child ends up in class without a roll number.",
-                "In Sanchalix, admitting an applicant creates all of it together, or none of it, and carries the checked documents across to the student."
-              ]
-            },
-            {
-              "heading": "Count what you turned away",
-              "paragraphs": [
-                "At the end of the season, look at how many enquiries reached each stage. If most families drop out between enquiry and application, the form is the problem. If they drop out after the offer, it is usually fees or timing."
-              ]
-            }
+        "accountant": {
+          "title": "Accountant",
+          "body": "Collects fees and keeps the money side clean.",
+          "points": [
+            "Collect at the Fee counter and print a numbered receipt.",
+            "Set fee plans, discounts and late fees.",
+            "Follow Invoices, the Receipt book and the Overdue list, and send reminders.",
+            "See each day’s collection by payment method in the Collection report."
           ]
         },
-        "report-cards-without-the-last-week-rush": {
-          "title": "Report cards without the last-week rush",
-          "summary": "The rush before results day is marks arriving late and being typed twice. Both can be designed out.",
-          "sections": [
-            {
-              "heading": "Agree the papers before the exam",
-              "paragraphs": [
-                "For each exam, list every class’s papers with the date and the maximum marks before the first one is written. A teacher who knows that Class 8 Science is out of 80 will not hand in marks out of 100."
-              ]
-            },
-            {
-              "heading": "Marks are entered once, by the teacher",
-              "paragraphs": [
-                "The person who marked the paper should be the person who enters the marks, in one place. Every copy from a mark sheet into a register and then into a report card is a chance to turn 67 into 76.",
-                "Entry should refuse a mark above the maximum and make \"absent\" a choice, not a zero."
-              ]
-            },
-            {
-              "heading": "Lock, then publish",
-              "paragraphs": [
-                "Give the principal a clear step between \"marks are in\" and \"families can see them\". Locking a paper says the marks are final; unlocking one should need a reason that is kept. Publish only when every paper is locked."
-              ]
-            },
-            {
-              "heading": "Generate, then add what only a teacher knows",
-              "paragraphs": [
-                "Totals, percentages and grades are arithmetic and should be generated. The class teacher’s time is better spent on the one thing that cannot be: a remark that sounds like it was written about this child."
-              ]
-            },
-            {
-              "heading": "Publish to families on one day",
-              "paragraphs": [
-                "When report cards go out for a whole section at once, every family sees them at the same time and the office is not asked forty times whether results are ready."
-              ]
-            }
+        "student": {
+          "title": "Student",
+          "body": "A simple view of the school day, limited to your own records.",
+          "points": [
+            "See today’s timetable, homework and notices.",
+            "Check your attendance and, once published, your results.",
+            "See your fees. This view is read only."
           ]
         },
-        "moving-a-school-off-paper-registers": {
-          "title": "Moving a school off paper registers, one term at a time",
-          "summary": "Schools that change everything in a week go back to paper in a month. An order that works, and what to leave for later.",
-          "sections": [
-            {
-              "heading": "Start with the list of students",
-              "paragraphs": [
-                "Everything else hangs off it. Get every current student in with their class, section, roll number and one parent’s phone number. Import them from the spreadsheet you already have, check it with a trial run first, and fix the rows that fail.",
-                "Do not wait for perfect data. A correct name, class and phone number is enough to start; the rest can be filled in as families come to the office."
-              ]
-            },
-            {
-              "heading": "Then attendance",
-              "paragraphs": [
-                "It is daily, it is quick, and teachers see the benefit within a week. Run it alongside the paper register for a fortnight if that makes people comfortable, then stop the paper one."
-              ]
-            },
-            {
-              "heading": "Then fees",
-              "paragraphs": [
-                "Fees are where mistakes cost money, so move them at a boundary: the start of a term or a year. Set the structures, have them approved, and collect the new term through the system from day one. Finish the old term in the old ledger; do not try to type in history."
-              ]
-            },
-            {
-              "heading": "Exams and report cards last",
-              "paragraphs": [
-                "They happen a few times a year, so there is no hurry, and by then the students, classes and teachers are already in place. Try one unit test before you trust it with the half-yearly."
-              ]
-            },
-            {
-              "heading": "Give everyone their own sign-in",
-              "paragraphs": [
-                "A shared office password means nobody knows who changed what. Each person signs in as themselves, with the role that matches their job, and the record of who did what keeps itself."
-              ]
-            },
-            {
-              "heading": "What changes for the principal",
-              "paragraphs": [
-                "The questions you used to ask the office, you can now look up: who is absent today, what was collected this week, which sections have not submitted attendance, which fee structures are waiting for you. That is the point of the whole exercise."
-              ]
-            }
+        "parent": {
+          "title": "Parent",
+          "body": "One account for the whole family.",
+          "points": [
+            "If you have more than one child at the school, switch between them from the top of the page.",
+            "See attendance, homework, results and report cards for your child.",
+            "See fees due and receipts.",
+            "Read the school’s notices."
+          ]
+        },
+        "superAdmin": {
+          "title": "Platform team",
+          "body": "Sanchalix staff set up and look after schools from a separate console. They do not browse student records by default.",
+          "points": [
+            "Schools: set up a school, switch it on or pause it.",
+            "Blog: write and publish the posts on this site.",
+            "Platform audit log: see what platform staff have done across schools."
+          ]
+        },
+        "students": {
+          "title": "Students and admissions",
+          "body": "Every student’s record and every application.",
+          "points": [
+            "Student directory: find any student, open their record or admit someone new.",
+            "Admissions desk: follow an application from the first enquiry to a confirmed seat.",
+            "Import many students at once from a spreadsheet."
+          ],
+          "who": "School admin and principal. Teachers see their own sections. Accountants see name, class and fees."
+        },
+        "promotion": {
+          "title": "Year-end promotion",
+          "body": "Moves everyone to the next year in one pass.",
+          "points": [
+            "Move each section to the next academic year.",
+            "Close the current year once everyone has been moved."
+          ],
+          "who": "School admin, with the principal’s approval."
+        },
+        "staff": {
+          "title": "Staff, staff attendance and leave",
+          "body": "Your teachers and office staff in one place.",
+          "points": [
+            "Staff directory: how to reach each person.",
+            "Staff register: record who is in, who is on leave and who is absent today.",
+            "Leave desk: apply for leave, decide requests and see the days each person has left."
+          ],
+          "who": "School admin and principal manage it. Every staff member can apply for their own leave."
+        },
+        "academics": {
+          "title": "Classes, subjects and timetable",
+          "body": "How the school is organised this year.",
+          "points": [
+            "Classes and sections, and who looks after each one.",
+            "Subject list, which feeds the timetable, exams and homework.",
+            "Weekly timetable for each section that never double-books a teacher."
+          ],
+          "who": "School admin sets it up. Principals, teachers, students and parents read it."
+        },
+        "attendance": {
+          "title": "Attendance",
+          "body": "Daily attendance in seconds.",
+          "points": [
+            "Today’s attendance: everyone starts as present, so you only change the exceptions.",
+            "Register: the month at a glance for any section.",
+            "Attendance report: how each section is attending and which students are falling behind.",
+            "No attendance is taken on a school holiday."
+          ],
+          "who": "Teachers for their sections, school admin and principal.",
+          "image": "A class list where each student is marked present with a tick, one student is marked absent with a cross, and a submit button sits at the bottom."
+        },
+        "exams": {
+          "title": "Exams and report cards",
+          "body": "From the first paper to the published report card.",
+          "points": [
+            "Set up exams and papers.",
+            "Subject teachers enter marks. The principal locks them when they are final.",
+            "Generate each section’s report cards, add remarks and publish them to parents."
+          ],
+          "who": "Teachers, principal and school admin. Students and parents see results once published.",
+          "image": "Marks are entered in a grid, then locked, then turned into report cards that parents see on their phones."
+        },
+        "homework": {
+          "title": "Homework",
+          "body": "A diary of what is set and what is due.",
+          "points": [
+            "Teachers set work for the sections they teach.",
+            "Everyone can see what is due.",
+            "Students and parents read it on their own side."
+          ],
+          "who": "Teachers set it. Students and parents read it."
+        },
+        "calendar": {
+          "title": "Calendar",
+          "body": "Holidays and events on one shared calendar.",
+          "points": [
+            "Holidays: the days the school is closed.",
+            "Events: exams, events and holidays through the year."
+          ],
+          "who": "School admin and principal edit it. Everyone can see it."
+        },
+        "fees": {
+          "title": "Fees",
+          "body": "From the fee plan to the receipt.",
+          "points": [
+            "Fee plans: what each class pays in a year and when each installment falls due.",
+            "Discounts and late fees: who pays less, by how much, and what a late payment costs.",
+            "Fee counter: find a student, collect what is due and print the receipt.",
+            "Billing ledger and Receipt book: every installment and every payment.",
+            "Overdue fees, oldest first, with a reminder ready to send.",
+            "Collection report: how much came in, by day and payment method."
+          ],
+          "who": "Accountant. School admin and principal can read. Students and parents see their own.",
+          "image": "Three steps: a fee plan lists the installments, the fee counter collects the payment, and a numbered receipt is printed."
+        },
+        "communication": {
+          "title": "Announcements and messages",
+          "body": "Tell people what they need to know.",
+          "points": [
+            "Notice board: post a notice to the whole school or chosen roles.",
+            "Message log: every SMS and email the school has sent, and whether it went through."
+          ],
+          "who": "School admin and principal. Teachers can post to their own sections."
+        },
+        "reports": {
+          "title": "Reports",
+          "body": "The school at a glance.",
+          "points": [
+            "School reports: admissions and staff, with the way to the other reports.",
+            "Attendance and fee collection reports sit inside their own modules."
+          ],
+          "who": "School admin and principal."
+        },
+        "users": {
+          "title": "Users and roles",
+          "body": "Who can sign in and what they can do.",
+          "points": [
+            "Sign-in accounts: who can sign in to this school and which roles they hold.",
+            "A person can hold more than one role, for example teacher and parent."
+          ],
+          "who": "School admin."
+        },
+        "settings": {
+          "title": "Settings",
+          "body": "The basics of your school.",
+          "points": [
+            "School profile.",
+            "Working days and the bell schedule."
+          ],
+          "who": "School admin."
+        },
+        "access": {
+          "title": "Keyboard and accessibility",
+          "body": "Sanchalix is built to work for everyone.",
+          "points": [
+            "Every screen can be used with the keyboard, and the focus is always visible.",
+            "Status is shown with an icon and words, never colour alone.",
+            "Light and dark appearance are both supported."
+          ]
+        },
+        "phone": {
+          "title": "Using a phone",
+          "body": "Pages adapt to small screens.",
+          "points": [
+            "The left menu opens as an overlay on a phone.",
+            "Tables scroll sideways inside their own area instead of breaking the page."
+          ]
+        },
+        "help": {
+          "title": "Getting help",
+          "body": "Start with your school office.",
+          "points": [
+            "Your school office manages your account and your role.",
+            "Lost your password? Use Forgot password on the sign-in page.",
+            "Wondering whether Sanchalix suits your school? Read the Features and the blog on this site."
           ]
         }
       }
@@ -3499,6 +4731,12 @@
   "outbox": {
     "title": "Sent messages",
     "description": "SMS and email the school has sent in the last 30 days. Until an SMS and email service is connected, messages are recorded here instead of being delivered, so codes and links can be read from this list.",
+    "searchPlaceholder": "Search by recipient or message",
+    "noMatches": {
+      "heading": "No matches",
+      "body": "No messages match your search."
+    },
+    "pageSize": "{count} per page",
     "sentAt": "Sent",
     "channel": "Channel",
     "to": "To",
@@ -3592,6 +4830,33 @@
     }
   },
   "platform": {
+    "viewAs": {
+      "action": "View as",
+      "title": "View {school} as",
+      "hint": "You see the school as someone in that role, read-only. Nothing can be changed. The school can see that you looked, when and why.",
+      "role": "Role",
+      "reason": "Reason",
+      "reasonHint": "For example the support ticket, in at least 10 characters. It goes in the school’s audit log.",
+      "breakGlass": "Emergency access to personal data",
+      "breakGlassHint": "Also shows students, families and staff. Lasts 60 minutes instead of 30.",
+      "breakGlassWarning": "The school’s admins are told at once, with your name and reason. Use it only when the school has asked for help that needs it.",
+      "start": "Start viewing",
+      "startBreakGlass": "Start emergency access",
+      "cancel": "Cancel",
+      "banner": "Viewing {school} as {role}",
+      "bannerBreakGlass": "Emergency access to {school} as {role}",
+      "bannerBody": "Read-only. Personal data is hidden unless emergency access is on. This ends at {until}.",
+      "exit": "Exit View as",
+      "notice": {
+        "title": "Sanchalix support opened emergency access",
+        "body": "{name} can see personal data in your school for 60 minutes. Reason: {reason}"
+      },
+      "errors": {
+        "school": "This school can’t be viewed. It may be suspended.",
+        "role": "Choose a role.",
+        "reason": "Write a reason of 10 to 300 characters."
+      }
+    },
     "home": {
       "title": "Platform overview",
       "active": "Active schools",
@@ -3606,6 +4871,149 @@
       "staffNote": "Active and on leave.",
       "users": "People with a sign-in",
       "usersNote": "Staff, parents and students."
+    },
+    "blog": {
+      "title": "Blog",
+      "description": "Posts on the public Sanchalix blog. Only published posts dated today or earlier are shown there.",
+      "add": "New post",
+      "edit": "Edit post",
+      "loading": "Loading posts",
+      "empty": {
+        "heading": "No posts yet",
+        "body": "Write the first post and publish it when it's ready."
+      },
+      "columns": {
+        "title": "Title",
+        "topic": "Topic",
+        "status": "Status",
+        "date": "Date"
+      },
+      "status": {
+        "draft": "Draft",
+        "published": "Published"
+      },
+      "topics": {
+        "fees": "Fees",
+        "attendance": "Attendance",
+        "admissions": "Admissions",
+        "exams": "Exams",
+        "gettingStarted": "Getting started",
+        "timetable": "Timetable"
+      },
+      "details": "Post details",
+      "fields": {
+        "title": "Title",
+        "slug": "Web address",
+        "summary": "Summary",
+        "topic": "Topic",
+        "publishedOn": "Date",
+        "status": "Status",
+        "body": "Post",
+        "tags": "Tags",
+        "coverImage": "Cover image",
+        "seoTitle": "SEO title",
+        "seoDescription": "SEO description",
+        "keywords": "Focus keywords",
+        "jsonLd": "Schema (JSON-LD)"
+      },
+      "summaryHint": "{count}/300. One or two sentences, shown on the blog list.",
+      "statusHint": "A published post appears on this date.",
+      "choose": "Choose",
+      "save": "Save post",
+      "cancel": "Cancel",
+      "delete": "Delete post",
+      "confirmDelete": {
+        "title": "Delete this post?",
+        "body": "“{title}” will be removed from the blog for good. This can't be undone."
+      },
+      "errors": {
+        "title": "Enter a title of 3 to 120 characters",
+        "slug": "Use lowercase letters, numbers and single hyphens, up to 80 characters",
+        "summary": "Enter a summary of 10 to 300 characters",
+        "topic": "Choose a topic",
+        "cover": "Choose a cover picture",
+        "date": "Choose a date",
+        "body": "Write the post. It can't be empty.",
+        "notFound": "We couldn't find that post.",
+        "image": "Choose a JPEG, PNG or WebP picture up to 5 MB",
+        "tags": "Use up to 10 tags of 30 characters each",
+        "seoTitle": "Keep the SEO title to 60 characters",
+        "seoDescription": "Keep the SEO description to 160 characters",
+        "jsonLd": "Enter valid JSON, or leave it empty"
+      },
+      "searchPlaceholder": "Search by title or slug",
+      "publish": "Publish",
+      "unpublish": "Unpublish",
+      "readTime": "{minutes} min read",
+      "seo": "Search engines",
+      "searchPreview": "Search preview",
+      "tagsHint": "Press Enter to add a tag. Up to 10.",
+      "keywordsHint": "Press Enter to add a keyword. Used in the page's meta keywords tag.",
+      "tokenPlaceholder": "Add and press Enter",
+      "remove": "Remove",
+      "uploadImage": "Upload image",
+      "replaceImage": "Replace image",
+      "removeImage": "Remove image",
+      "coverImageHint": "JPEG, PNG or WebP, up to 5 MB. Shown on the blog list and the post.",
+      "format": "Format",
+      "jsonLdHint": "Optional structured data for search engines. Must be valid JSON.",
+      "meta": {
+        "author": "Author: {name}",
+        "created": "Created: {date}",
+        "updated": "Updated: {date}",
+        "unknown": "Unknown"
+      },
+      "editor": {
+        "loading": "Loading editor",
+        "toolbar": "Formatting",
+        "block": "Text style",
+        "blocks": {
+          "paragraph": "Paragraph",
+          "h2": "Heading 2",
+          "h3": "Heading 3",
+          "h4": "Heading 4"
+        },
+        "groups": {
+          "text": "Text",
+          "blocks": "Lists and quotes",
+          "insert": "Insert",
+          "align": "Alignment",
+          "history": "History"
+        },
+        "bold": "Bold",
+        "italic": "Italic",
+        "underline": "Underline",
+        "strike": "Strikethrough",
+        "bulletList": "Bulleted list",
+        "orderedList": "Numbered list",
+        "quote": "Quote",
+        "link": "Add link",
+        "unlink": "Remove link",
+        "image": "Insert image",
+        "uploading": "Uploading image",
+        "table": "Table",
+        "tableActions": {
+          "insertTable": "Insert table",
+          "addRowAfter": "Add row below",
+          "addColumnAfter": "Add column right",
+          "deleteRow": "Delete row",
+          "deleteColumn": "Delete column",
+          "deleteTable": "Delete table"
+        },
+        "align": {
+          "left": "Align left",
+          "center": "Align center",
+          "right": "Align right"
+        },
+        "undo": "Undo",
+        "redo": "Redo",
+        "clear": "Clear formatting",
+        "linkTitle": "Link",
+        "linkAddress": "Web address",
+        "linkHint": "Leave empty to remove the link.",
+        "cancel": "Cancel",
+        "apply": "Apply"
+      }
     },
     "schools": {
       "title": "Schools",
@@ -3634,7 +5042,8 @@
       "empty": {
         "heading": "No schools yet",
         "body": "Add the first school to get started."
-      }
+      },
+      "searchPlaceholder": "Search by school name, code or city"
     },
     "form": {
       "title": "Add a school",
@@ -3726,17 +5135,18 @@
         "reason": "Reason"
       },
       "actions": {
-        "auth.signIn": "Signed in",
-        "auth.totp.enable": "Turned on two-step verification",
-        "platform.school.create": "Added a school",
-        "platform.school.activate": "Switched a school on",
-        "platform.school.suspend": "Paused a school",
-        "platform.admin.resetPassword": "Gave a school admin a new password"
+        "auth_signIn": "Signed in",
+        "auth_totp_enable": "Turned on two-step verification",
+        "platform_school_create": "Added a school",
+        "platform_school_activate": "Switched a school on",
+        "platform_school_suspend": "Paused a school",
+        "platform_admin_resetPassword": "Gave a school admin a new password"
       },
       "empty": {
         "heading": "Nothing yet",
         "body": "Platform activity shows up here."
-      }
+      },
+      "searchPlaceholder": "Search by action code or reason"
     },
     "errors": {
       "name": "Enter the school name, 2 to 120 characters",

@@ -20,7 +20,7 @@ Sanchalix's UI is built entirely from the **AWS Cloudscape Design System** (`@cl
 |---|---|---|
 | App shell | `AppLayoutToolbar` (`navigation`, `breadcrumbs`, `notifications`, `drawers`, `content`) plus `TopNavigation` above it. The toolbar variant gives a fixed breadcrumb row across the content area with the navigation toggle in it, and `navigationCloseBehavior="collapse"` with `SideNavigation collapsed` turns the closed navigation into an icon-only rail | Every authenticated page |
 | Dashboard | `ContentLayout` + `Header` + `Board` (from board-components) with `BoardItem`s. Staff can rearrange; students and parents get a fixed `Grid` | Role dashboards |
-| Collection | `ContentLayout` → `Table` (or `Cards` on mobile) with `Header` (counter + actions), `PropertyFilter`, `Pagination` and `CollectionPreferences` | Students, invoices, staff, books, homework |
+| Collection | `DataTable` (`src/components/DataTable.tsx`): `Table` (or `Cards` on mobile) with `Header` (counter + actions), `TextFilter` (with a `Select` or `SegmentedControl` beside it for a status filter), `Pagination` and `CollectionPreferences` (page size, visible columns, wrap lines; remembered per user per table in `localStorage`) | Every list: students, invoices, staff, homework, registers, the platform console |
 | Detail | `ContentLayout` → `Header` (actions) → `Container` with `KeyValuePairs` for the summary → `Tabs` for sub-areas | Student profile, invoice, staff profile |
 | Create/edit (short) | `Form` + `Container` + `FormField`s, with a single column on mobile | Announcement, homework, event |
 | Create (multi-step) | `Wizard` | Admission application, promotion, fee structure, import, report card generation, payroll run |
@@ -69,7 +69,7 @@ Sanchalix's UI is built entirely from the **AWS Cloudscape Design System** (`@cl
 | Navigation within a page | `AnchorNavigation` | Long settings pages, the PRD-style help |
 | Copy a value | `CopyToClipboard` | Admission number, invite links, receipt number |
 | Mobile collections | `Cards` | Collections switch from `Table` to `Cards` below 688px (Cloudscape's `xs` breakpoint) |
-| Onboarding | `TutorialPanel` in a drawer | First-run for School Admin: create an academic year → classes → import students → fee structure |
+| Onboarding | `Wizard` inside a `Modal` | First-run for School Admin ([ADR-029](23-decision-log.md#adr-029-first-login-setup-wizard-for-the-school-admin)): school profile → academic year and terms → classes and sections → subjects → review |
 
 ### Status map (StatusIndicator types)
 
@@ -120,6 +120,7 @@ applyTheme({
 - Settings → Branding runs a contrast check against `colorTextButtonPrimaryDefault` and the backgrounds, and **rejects** colours below 4.5:1 with a suggested accessible shade. Branding never breaks WCAG ([11-accessibility.md](11-accessibility.md#contrast)).
 - Status colours, typography, spacing and radius are never themed. Red must always mean error in every school.
 - The logo appears in `TopNavigation.identity`, and on PDFs (receipts, report cards, TCs).
+- `public/logo/sanchalix-white-animated.svg` and `sanchalix-dark-animated.svg` are animated copies of the logo (the cap drops in, the letters rise one after another, then the dot pops, once). The animation lives in the SVG and is off under `prefers-reduced-motion`. The static files are what the app uses; point a `background-image` at an animated copy to use it.
 
 ## 6. Visual modes (dark mode)
 
@@ -151,7 +152,7 @@ Density is a per-user preference (Profile → Density). Marks entry and attendan
 
 | Do | Don't |
 |---|---|
-| Use `Table` + `PropertyFilter` + `Pagination` + `CollectionPreferences` for every collection | Build a custom data grid, or use a third-party table |
+| Use `DataTable` for every collection, so search, pagination and preferences behave the same everywhere | Build a custom data grid, wire `Table` + `Pagination` by hand, or use a third-party table |
 | Use `Header` actions with exactly one `variant="primary"` button | Put two primary buttons on one screen |
 | Use `KeyValuePairs` for read-only details | Build detail views out of disabled inputs |
 | Use `StatusIndicator` for state | Show state with a coloured `Badge` or coloured text |

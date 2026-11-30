@@ -1,8 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { LeaveTable } from '@/features/hr/Leave';
-import type { RequestContext } from '@/server/auth/context';
-import { can } from '@/server/auth/permissions';
+import { allowed, type RequestContext } from '@/server/auth/context';
 import { getLeaveBalances, type LeaveBalance, ListLeave, listLeave } from '@/server/modules/hr/leave';
 import { pageContext } from '../pageContext';
 
@@ -23,8 +22,8 @@ export default async function LeavePage({
   const query = ListLeave.parse(params);
   const shared: Shared = {
     status: query.status,
-    canApply: can(ctx.role, 'hr.leave.create') && Boolean(ctx.staffId),
-    canApprove: can(ctx.role, 'hr.leave.approve'),
+    canApply: allowed(ctx, 'hr.leave.create') && Boolean(ctx.staffId),
+    canApprove: allowed(ctx, 'hr.leave.approve'),
     applied: params.applied === '1',
     balances: await getLeaveBalances(ctx),
   };

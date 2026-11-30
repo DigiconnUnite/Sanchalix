@@ -1,8 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 import { AnnouncementsTable } from '@/features/comms/Announcements';
-import { can } from '@/server/auth/permissions';
 import { listAnnouncements } from '@/server/modules/comms/service';
 import { pageContext } from '../../pageContext';
+import { allowed } from '@/server/auth/context';
 
 export async function generateMetadata() {
   const t = await getTranslations('comms.announcements');
@@ -19,7 +19,7 @@ export default async function AnnouncementsPage({
   return (
     <AnnouncementsTable
       announcements={await listAnnouncements(ctx)}
-      canCreate={can(ctx.role, 'comms.announcement.create')}
+      canCreate={allowed(ctx, 'comms.announcement.create')}
       published={typeof published === 'string' ? published.slice(0, 120) : null}
       recipients={Number(recipients) || 0}
       scheduled={scheduled === '1'}

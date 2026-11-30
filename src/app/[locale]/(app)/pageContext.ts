@@ -1,16 +1,16 @@
 import { forbidden } from 'next/navigation';
 import { getLocale } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
-import { getContext, getPlatformContext } from '@/server/auth/context';
-import { can, type Permission, type RoleKey } from '@/server/auth/permissions';
+import { allowed, getContext, getPlatformContext } from '@/server/auth/context';
+import type { Permission, RoleKey } from '@/server/auth/permissions';
 
 export async function pageContext(permission?: Permission) {
   const ctx = await getContext();
   if (!ctx) {
     // Platform staff have no school, so every school page sends them to their own console.
-    return redirect({ href: (await getPlatformContext()) ? '/platform' : '/signin', locale: await getLocale() });
+    return redirect({ href: (await getPlatformContext()) ? '/console' : '/signin', locale: await getLocale() });
   }
-  if (permission && !can(ctx.role, permission)) forbidden();
+  if (permission && !allowed(ctx, permission)) forbidden();
   return ctx;
 }
 

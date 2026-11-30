@@ -24,12 +24,16 @@ export const AnnouncementInput = z.object({
   audience: Audience,
   /** A notice: each recipient is asked to confirm they have read it. */
   requiresAck: z.boolean().default(false),
+  /** Also shown on the school's public website. Only an announcement for the whole school can be. */
+  isPublic: z.boolean().default(false),
   /** Besides the app, which always gets it. People who have switched a channel off in Profile are skipped. */
   channels: z.array(z.enum(['email', 'sms'])).max(2).default([]),
   /** Leave empty to publish now. A later date holds it until that morning. */
   publishOn: OptionalDate,
   /** The last day it is shown. Empty means it stays. */
   expiresOn: OptionalDate,
+  /** Goes out now, by text and push even in quiet hours. Only the principal and school admin may send one. */
+  emergency: z.boolean().default(false),
 });
 export type AnnouncementInput = z.infer<typeof AnnouncementInput>;
 

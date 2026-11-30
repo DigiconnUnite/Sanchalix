@@ -1,8 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 import { HolidaysTable } from '@/features/calendar/HolidaysTable';
-import { can } from '@/server/auth/permissions';
 import { listHolidays } from '@/server/modules/calendar/service';
 import { pageContext } from '../../pageContext';
+import { allowed } from '@/server/auth/context';
 
 export async function generateMetadata() {
   const t = await getTranslations('calendar.holidays');
@@ -19,7 +19,7 @@ export default async function HolidaysPage({
   return (
     <HolidaysTable
       holidays={await listHolidays(ctx)}
-      canEdit={can(ctx.role, 'calendar.holiday.update')}
+      canEdit={allowed(ctx, 'calendar.holiday.update')}
       created={typeof created === 'string' ? created.slice(0, 80) : null}
       affected={Number(affected) || 0}
     />

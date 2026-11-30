@@ -100,6 +100,7 @@ Legend: **R** read · **C** create · **U** update · **D** delete (soft) · **A
 | Organizations, schools | CRUD | R (own) | R (own) | — | — | — | — | — | — |
 | Branches | CRUD | CRU | R | — | — | — | — | — | — |
 | School settings | RU | RU | R | — | — | — | R (fees) | — | — |
+| School website (`website.manage`) | — | RU | RU | — | — | — | — | — | — |
 | Users and role assignments | CRUD | CRUD (not super_admin) | R | — | — | — | — | — | — |
 | Academic years and terms | R | CRU | R + A (close year) | R | R | R | R | R | R |
 | Audit log | R | R | R | — | — | — | — | — | — |
@@ -114,7 +115,7 @@ Legend: **R** read · **C** create · **U** update · **D** delete (soft) · **A
 | Student profile | R (break-glass) | CRUD + E | R + E | R[assigned] | R[self] | R[ward], U (contact fields) | R (name, class, fees) | R (name, class) | R (name, class, stop) |
 | Student documents | — | CRUD | R | — | R[self] | C + R[ward] | — | — | — |
 | Enrollment, promotion, transfer | — | CRU | A | R[assigned] | R[self] | R[ward] | R | — | — |
-| Certificates (bonafide, TC) | — | C + P | A | — | R[self] | R[ward] + request | — | — | — |
+| Certificates (bonafide, character, TC) (`sis.certificate.create`) | — | C + P | C + A | — | R[self] | R[ward] | — | — | — |
 | Alumni | — | RU | R | — | — | — | — | — | — |
 
 ### Staff and HR
@@ -124,7 +125,8 @@ Legend: **R** read · **C** create · **U** update · **D** delete (soft) · **A
 | Staff profiles | — | CRUD | R | R[self] | — | — | R (salary) | R[self] | R[self] |
 | Staff attendance | — | CRU | R | C[self] (check-in) + R[self] | — | — | R | C[self] + R[self] | C[self] + R[self] |
 | Leave requests (staff) | — | R + A | A | C + R[self] | — | — | C + R[self] | C + R[self] | C + R[self] |
-| Payroll runs and payslips | — | R | R + A | R[self] | — | — | CRU + P | R[self] | R[self] |
+| Payroll runs and payslips (`hr.payroll.read` / `.create` / `.approve` / `.publish`; own payslips `hr.payslip.read`) | — | R + R[self] | R + A + R[self] | R[self] | — | — | CRU + P + R[self] | R[self] | R[self] |
+| Salaries and bank details (edited with `hr.payroll.create`) | — | R | R | — | — | — | RU | — | — |
 | Appraisals | — | CRU | CRU + A | R[self] + U (self-review) | — | — | — | R[self] | R[self] |
 
 ### Academics and classroom

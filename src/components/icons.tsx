@@ -1,6 +1,8 @@
 import AlertTriangle from 'reicon-react/icons/AlertTriangle';
 import ArrowDoorOut from 'reicon-react/icons/ArrowDoorOut';
 import ArrowSwapHorizontal from 'reicon-react/icons/ArrowSwapHorizontal';
+import ArrowDown from 'reicon-react/icons/ArrowDown';
+import ArrowUp from 'reicon-react/icons/ArrowUp';
 import ArrowUpCircle from 'reicon-react/icons/ArrowUpCircle';
 import ArrowUpRight from 'reicon-react/icons/ArrowUpRight';
 import Award from 'reicon-react/icons/Award';
@@ -14,6 +16,7 @@ import BookOpen from 'reicon-react/icons/BookOpen';
 import Box from 'reicon-react/icons/Box';
 import Briefcase from 'reicon-react/icons/Briefcase';
 import Building from 'reicon-react/icons/Building';
+import Document from 'reicon-react/icons/Document';
 import Buildings from 'reicon-react/icons/Buildings';
 import Bus from 'reicon-react/icons/Bus';
 import Calendar from 'reicon-react/icons/Calendar';
@@ -48,6 +51,8 @@ import FileStar from 'reicon-react/icons/FileStar';
 import Filter from 'reicon-react/icons/Filter';
 import Fingerprint from 'reicon-react/icons/Fingerprint';
 import FolderOpen from 'reicon-react/icons/FolderOpen';
+import Gallery from 'reicon-react/icons/Gallery';
+import Globe from 'reicon-react/icons/Globe';
 import GraduationCap from 'reicon-react/icons/GraduationCap';
 import Handshake from 'reicon-react/icons/Handshake';
 import Help from 'reicon-react/icons/Help';
@@ -125,6 +130,24 @@ import Wallet from 'reicon-react/icons/Wallet';
 import Warehouse from 'reicon-react/icons/Warehouse';
 import WifiOff from 'reicon-react/icons/WifiOff';
 import XCircle from 'reicon-react/icons/XCircle';
+import Bold from 'reicon-react/icons/Bold';
+import Eraser from 'reicon-react/icons/Eraser';
+import EyeOff from 'reicon-react/icons/EyeOff';
+import Grid from 'reicon-react/icons/Grid';
+import Image from 'reicon-react/icons/Image';
+import Italic from 'reicon-react/icons/Italic';
+import LinkOff from 'reicon-react/icons/LinkOff';
+import List from 'reicon-react/icons/List';
+import List3 from 'reicon-react/icons/List3';
+import QuoteDown from 'reicon-react/icons/QuoteDown';
+import Redo from 'reicon-react/icons/Redo';
+import Save from 'reicon-react/icons/Save';
+import TextalignCenter from 'reicon-react/icons/TextalignCenter';
+import TextalignLeft from 'reicon-react/icons/TextalignLeft';
+import TextalignRight from 'reicon-react/icons/TextalignRight';
+import Underline from 'reicon-react/icons/Underline';
+import UnderlineX from 'reicon-react/icons/UnderlineX';
+import Undo from 'reicon-react/icons/Undo';
 import type { IconComponent } from 'reicon-react/createIcon';
 
 export const icons = {
@@ -206,11 +229,16 @@ export const icons = {
   aiInsights: Sparkles,
   atRisk: ShieldAlert,
   settings: Settings2,
+  website: Globe,
+  moveUp: ArrowUp,
+  moveDown: ArrowDown,
+  gallery: Gallery,
   tablePreferences: Setting2,
   users: Users,
   roles: ShieldCheck,
   switchRole: UserTag,
   auditLog: History,
+  blog: Document,
   import: Import,
   export: Export,
   download: Download,
@@ -241,6 +269,24 @@ export const icons = {
   print: Printer,
   copy: Copy,
   link: Link,
+  unlink: LinkOff,
+  hide: EyeOff,
+  save: Save,
+  bold: Bold,
+  italic: Italic,
+  underline: Underline,
+  strikethrough: UnderlineX,
+  bulletList: List,
+  numberedList: List3,
+  quote: QuoteDown,
+  image: Image,
+  table: Grid,
+  alignLeft: TextalignLeft,
+  alignCenter: TextalignCenter,
+  alignRight: TextalignRight,
+  undo: Undo,
+  redo: Redo,
+  clearFormatting: Eraser,
   external: ArrowUpRight,
   refresh: Refresh,
   send: Send,

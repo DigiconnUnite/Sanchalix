@@ -14,6 +14,7 @@ import SpaceBetween from '@cloudscape-design/components/space-between';
 import Table from '@cloudscape-design/components/table';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { type Column, DataTable } from '@/components/DataTable';
 import { EmptyState } from '@/components/EmptyState';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { setClassSubjects } from '@/server/modules/academics/actions';
@@ -34,6 +35,7 @@ export function SubjectsTable({ subjects, canCreate }: { subjects: SubjectRow[];
   const [error, setError] = useState<Failure | null>(null);
   const [added, setAdded] = useState<string | null>(null);
   const typeOptions = TYPES.map((value) => ({ value, label: t(`type.${value}`) }));
+
   const addButton = (primary: boolean) => (
     <Button {...(primary && { variant: 'primary' as const })} onClick={() => setOpen(true)}>
       {t('add')}
@@ -52,39 +54,31 @@ export function SubjectsTable({ subjects, canCreate }: { subjects: SubjectRow[];
     router.refresh();
   }
 
+  const columns: Column<SubjectRow>[] = [
+    { id: 'name', header: t('name'), cell: (subject) => subject.name, isRowHeader: true, sortBy: (subject) => subject.name },
+    { id: 'code', header: t('code'), cell: (subject) => subject.code, sortBy: (subject) => subject.code },
+    { id: 'type', header: t('typeLabel'), cell: (subject) => t(`type.${subject.type}`) },
+    { id: 'optional', header: t('optional.column'), cell: (subject) => t(subject.isOptional ? 'optional.yes' : 'optional.no') },
+  ];
+
   return (
     <>
-      <Table
-        variant="container"
-        stickyHeader
-        trackBy="id"
+      <DataTable
+        id="academics-subjects"
+        title={t('title')}
+        actions={canCreate && addButton(true)}
+        above={
+          added && (
+            <Alert type="success" dismissible dismissAriaLabel={t('dismiss')} onDismiss={() => setAdded(null)}>
+              {t('added', { name: added })}
+            </Alert>
+          )
+        }
         items={subjects}
-        header={
-          <SpaceBetween size="m">
-            <Header variant="h2" counter={`(${subjects.length})`} actions={canCreate && addButton(true)}>
-              {t('title')}
-            </Header>
-            {added && (
-              <Alert type="success" dismissible dismissAriaLabel={t('dismiss')} onDismiss={() => setAdded(null)}>
-                {t('added', { name: added })}
-              </Alert>
-            )}
-          </SpaceBetween>
-        }
-        empty={
-          <EmptyState
-            icon="subjects"
-            heading={t('empty.heading')}
-            body={t('empty.body')}
-            action={canCreate && addButton(false)}
-          />
-        }
-        columnDefinitions={[
-          { id: 'name', header: t('name'), cell: (subject) => subject.name, isRowHeader: true },
-          { id: 'code', header: t('code'), cell: (subject) => subject.code },
-          { id: 'type', header: t('typeLabel'), cell: (subject) => t(`type.${subject.type}`) },
-          { id: 'optional', header: t('optional.column'), cell: (subject) => t(subject.isOptional ? 'optional.yes' : 'optional.no') },
-        ]}
+        columns={columns}
+        search={(subject) => `${subject.name} ${subject.code}`}
+        searchPlaceholder={t('searchPlaceholder')}
+        empty={{ icon: 'subjects', heading: t('empty.heading'), body: t('empty.body'), action: canCreate && addButton(false) }}
       />
       <Modal
         visible={open}
@@ -234,7 +228,7 @@ export function TimetableGrid({
         }
         filter={
           <Select
-            inlineLabelText={t('section')}
+            ariaLabel={t('section')}
             placeholder={t('sectionPlaceholder')}
             selectedOption={sectionOptions.find((option) => option.value === sectionId) ?? null}
             options={sectionOptions}
@@ -371,58 +365,54 @@ export function ClassSubjects({ classes, subjects, canEdit }: { classes: ClassRo
     router.refresh();
   }
 
+  const columns: Column<ClassRow>[] = [
+    { id: 'name', header: t('class'), cell: (row) => row.name, isRowHeader: true, sortBy: (row) => row.name },
+    {
+      id: 'subjects',
+      header: t('subjects'),
+      cell: (row) =>
+        row.subjectIds.length ? row.subjectIds.map((id) => nameOf.get(id)).filter(Boolean).join(', ') : t('all'),
+    },
+    ...(canEdit
+      ? [
+          {
+            id: 'actions',
+            header: t('actions'),
+            cell: (row: ClassRow) => (
+              <Button
+                variant="inline-link"
+                ariaLabel={t('editLabel', { name: row.name })}
+                onClick={() => {
+                  setChosen(row.subjectIds);
+                  setEditing(row);
+                }}
+              >
+                {t('edit')}
+              </Button>
+            ),
+          },
+        ]
+      : []),
+  ];
+
   return (
     <>
-      <Table
-        variant="container"
-        trackBy="id"
-        wrapLines
-        items={classes}
-        header={
-          <SpaceBetween size="m">
-            <Header variant="h2" counter={`(${classes.length})`} description={t('description')}>
-              {t('title')}
-            </Header>
-            {feedback && (
-              <Alert type={feedback.type} dismissible dismissAriaLabel={t('dismiss')} onDismiss={() => setFeedback(null)}>
-                {feedback.text}
-              </Alert>
-            )}
-          </SpaceBetween>
+      <DataTable
+        id="academics-class-subjects"
+        title={t('title')}
+        description={t('description')}
+        above={
+          feedback && (
+            <Alert type={feedback.type} dismissible dismissAriaLabel={t('dismiss')} onDismiss={() => setFeedback(null)}>
+              {feedback.text}
+            </Alert>
+          )
         }
-        empty={<EmptyState icon="classes" heading={t('empty.heading')} body={t('empty.body')} />}
-        columnDefinitions={[
-          { id: 'name', header: t('class'), cell: (row) => row.name, isRowHeader: true, width: 160 },
-          {
-            id: 'subjects',
-            header: t('subjects'),
-            cell: (row) =>
-              row.subjectIds.length
-                ? row.subjectIds.map((id) => nameOf.get(id)).filter(Boolean).join(', ')
-                : t('all'),
-          },
-          ...(canEdit
-            ? [
-                {
-                  id: 'actions',
-                  header: t('actions'),
-                  width: 120,
-                  cell: (row: ClassRow) => (
-                    <Button
-                      variant="inline-link"
-                      ariaLabel={t('editLabel', { name: row.name })}
-                      onClick={() => {
-                        setChosen(row.subjectIds);
-                        setEditing(row);
-                      }}
-                    >
-                      {t('edit')}
-                    </Button>
-                  ),
-                },
-              ]
-            : []),
-        ]}
+        items={classes}
+        columns={columns}
+        search={(row) => row.name}
+        searchPlaceholder={t('searchPlaceholder')}
+        empty={{ icon: 'classes', heading: t('empty.heading'), body: t('empty.body') }}
       />
       <Modal
         visible={editing !== null}

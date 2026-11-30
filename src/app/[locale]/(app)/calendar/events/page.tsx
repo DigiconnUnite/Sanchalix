@@ -1,8 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 import { EventsCalendar } from '@/features/calendar/EventsCalendar';
-import { can } from '@/server/auth/permissions';
 import { getMonth } from '@/server/modules/calendar/events';
 import { pageContext } from '../../pageContext';
+import { allowed } from '@/server/auth/context';
 
 export async function generateMetadata() {
   const t = await getTranslations('calendar.events');
@@ -22,7 +22,7 @@ export default async function EventsPage({
       key={calendar.month}
       {...calendar}
       view={view === 'list' ? 'list' : 'month'}
-      canEdit={can(ctx.role, 'calendar.event.update')}
+      canEdit={allowed(ctx, 'calendar.event.update')}
     />
   );
 }

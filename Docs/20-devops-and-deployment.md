@@ -64,6 +64,8 @@ All secrets come from AWS Secrets Manager, injected as ECS secrets. Non-secrets 
 |---|---|---|---|
 | `NODE_ENV` | no | both | `production` |
 | `APP_URL` | no | both | `https://app.sanchalix.app` |
+| `SITE_ROOT_DOMAIN` | no | web | `sanchalix.app`: a request for `{slug}.sanchalix.app` shows that school's website ([ADR-030](23-decision-log.md#adr-030-a-public-website-for-every-school-from-predesigned-templates)). Needs a wildcard DNS record and certificate. Unset in development |
+| `SITE_CUSTOM_DOMAINS` | no | web | `true` lets a school serve its website on its own domain, after it proves ownership with a DNS record. Needs `SITE_ROOT_DOMAIN`, a host that accepts any domain name (a CNAME target of `sites.{SITE_ROOT_DOMAIN}`) and certificates issued on demand. Leave unset until that is in place |
 | `MONGODB_URI` | yes | both | Atlas SRV string, TLS |
 | `MONGODB_CSFLE_KMS_KEY_ARN` | no | both | The KMS key for field-level encryption |
 | `REDIS_URL` | yes | both | `rediss://…` |
@@ -79,6 +81,7 @@ All secrets come from AWS Secrets Manager, injected as ECS secrets. Non-secrets 
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | yes | both | v2 |
 | `MSG91_AUTH_KEY` / `MSG91_SENDER_ID` / `MSG91_WEBHOOK_SECRET` | yes / no / yes | worker, web | DLT entity and template IDs are in the template files |
 | `SES_FROM_ADDRESS` | no | worker | `no-reply@mail.sanchalix.app` |
+| `FCM_SERVICE_ACCOUNT` | no | web | The Firebase service-account JSON (or that JSON in base64) for push to the Android app. Unset: nothing is pushed. A secret |
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | no / yes | web / worker | |
 | `ANTHROPIC_API_KEY` | yes | worker | v2, used only when a school enables LLM features |
 | `SENTRY_DSN` | no | both | |

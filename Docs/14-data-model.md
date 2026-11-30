@@ -26,7 +26,7 @@ Every MongoDB collection in Sanchalix, with its fields, validation, indexes and 
 2. On `find*`, `count*`, `update*`, `delete*` and `aggregate`, throws `TenantScopeError` if the query or pipeline does not include `schoolId`. This makes a cross-tenant leak impossible to write by accident.
 3. Adds `deletedAt: null` to filters unless `{ withDeleted: true }` is passed.
 
-Platform-level collections (`organizations`, `schools`, `users`, `sessions`, `platformAuditLogs`) are exempt and accessed only through `src/server/platform/*`.
+Platform-level collections (`organizations`, `schools`, `users`, `sessions`, `platformAuditLogs`, `blogPosts`) are exempt and accessed only through `src/server/platform/*`.
 
 ## Entity relationship overview
 
@@ -93,14 +93,19 @@ Indexes: `{ name: 1 }`.
 | timezone | IANA string | default `Asia/Kolkata` |
 | currency | ISO 4217 | default `INR` |
 | locales | string[] | default `['en', 'hi']` |
-| logoUrl | string | S3 key |
+| logoUrl | string | Storage key of the uploaded logo (`school/school/uuid.ext`), served at `/api/v1/settings/logo` |
+| slug | string | optional, unique, `^[a-z0-9-]{3,30}$`, not a platform name (`www`, `app`, `api`…). The school's website address, `{slug}.sanchalix.app`. Set to the lower-cased `code` at creation unless that is a platform name ([ADR-030](23-decision-log.md#adr-030-a-public-website-for-every-school-from-predesigned-templates)) |
+| slugHistory | string[] | addresses the website used before, so an old link forwards (a permanent redirect) to the current one; another school can't take one |
+| customDomain | string | optional, unique, lower-case; the school's own domain for its website. It is served only once `customDomainVerifiedAt` is set |
+| customDomainVerifiedAt | Date | set when the school's DNS shows a `_sanchalix.{domain}` TXT record equal to `sanchalix-verify={token}` (a hash of the school, the domain and the app secret); cleared when the domain changes |
+| phone, email | string | optional; public contact details shown on the school's website |
 | settings | SchoolSettings | see below |
 | integrations | `{ razorpay?: { keyId, keySecret🔒, webhookSecret🔒 }, stripe?: {...🔒}, emailDomain?, allowedGoogleDomains: string[] }` | optional; the platform defaults apply when unset |
 | status | `'onboarding' \| 'active' \| 'suspended'` | |
 
-`SchoolSettings`: `attendanceMode: 'daily' | 'period' | 'both'`, `absenceAlertTime: 'HH:mm'` (default `09:30`; the time parents are texted about an absence), `leaveQuotas: { CL, SL, EL }` (days a year, defaults 12, 10 and 15), `attendanceEditWindow: 'same_day'`, `leaveCountsAsAbsent: boolean`, `transportWindows: { start: 'HH:mm', end: 'HH:mm' }[]` (when route notices may bypass quiet hours), `lateFeeRule: { graceDays, amountMinor, perDay }`, `quietHours: { start: 'HH:mm', end: 'HH:mm' }`, `shiftDueDates: boolean` (default false; a due date on a holiday or closed day moves to the next working day when invoices are issued), `weekStart: 0-6`, `workingDays: number[]`, `receiptPrefix`, `messagingStudentsEnabled: boolean`, `aiInsightsEnabled: boolean` (default false), `llmSummariesEnabled: boolean` (default false), `defaultGradingSchemeId`.
+`SchoolSettings`: `attendanceMode: 'daily' | 'period' | 'both'`, `absenceAlertTime: 'HH:mm'` (default `09:30`; the time parents are texted about an absence), `leaveQuotas: { CL, SL, EL }` (days a year, defaults 12, 10 and 15), `attendanceEditWindow: 'same_day'`, `leaveCountsAsAbsent: boolean`, `transportWindows: { start: 'HH:mm', end: 'HH:mm' }[]` (when route notices may bypass quiet hours), `lateFeeRule: { graceDays, amountMinor, perDay }`, `quietHours: { start: 'HH:mm', end: 'HH:mm' }`, `shiftDueDates: boolean` (default false; a due date on a holiday or closed day moves to the next working day when invoices are issued), `weekStart: 0-6`, `workingDays: number[]`, `receiptPrefix`, `messagingStudentsEnabled: boolean`, `aiInsightsEnabled: boolean` (default false), `showRank: boolean` (default false; report cards show rank in section and percentile), `llmSummariesEnabled: boolean` (default false), `defaultGradingSchemeId`, `onboardingCompletedAt: Date` (set when the school admin finishes first-run setup; unset means the setup wizard still shows on the dashboard).
 
-Indexes: `{ code: 1 } unique`, `{ organizationId: 1 }`.
+Indexes: `{ code: 1 } unique`, `{ organizationId: 1 }`, `{ slugHistory: 1 }`, `{ slug: 1 } unique` and `{ customDomain: 1 } unique` (both partial: only where the field is set).
 
 ### users
 One login identity, which can hold several roles.
@@ -128,7 +133,7 @@ One login identity, which can hold several roles.
 Indexes: `{ email: 1 } unique sparse`, `{ phone: 1 } unique sparse`, `{ 'roles.schoolId': 1, 'roles.role': 1 }`.
 
 ### sessions
-Database sessions ([ADR-017](23-decision-log.md#adr-017-password-sign-in-writes-sessions-directly-without-authjs)): `sessionToken` (SHA-256 of the cookie token, unique), `userId`, `activeRole`, `activeSchoolId`, `expires` (the sliding idle expiry), `totpPending` (true between the password and the 2FA code; such a session grants no access and expires in 10 minutes), `ip`, `userAgent`. `createdAt` bounds the absolute lifetime. A TTL index on `expires`.
+Database sessions ([ADR-017](23-decision-log.md#adr-017-password-sign-in-writes-sessions-directly-without-authjs)): `sessionToken` (SHA-256 of the cookie token, unique), `userId`, `activeRole`, `activeSchoolId`, `expires` (the sliding idle expiry), `totpPending` (true between the password and the 2FA code; such a session grants no access and expires in 10 minutes), `ip`, `userAgent`, `viewAs: { schoolId, role, until, breakGlass, reason } | null` (only on a `super_admin` session: platform support viewing a school, [ADR-032](23-decision-log.md#adr-032-view-as-and-emergency-access-for-platform-support)). `createdAt` bounds the absolute lifetime. A TTL index on `expires`.
 
 ### flags
 Feature flags ([20-devops-and-deployment.md](20-devops-and-deployment.md#cicd-pipeline)). `{ key, schoolId? , enabled, updatedBy }`. A document without `schoolId` is the platform default. A school-level document overrides it.
@@ -316,12 +321,13 @@ Indexes: `{ schoolId: 1, staffId: 1, date: 1 } unique`.
 
 ### gradingSchemes
 `schoolId`, `name` ("CBSE 9-point"), `bands: { min, max, grade, gradePoint, descriptor }[]` (contiguous 0–100, non-overlapping), `passPercent`.
+Indexes: `{ schoolId: 1, name: 1 } unique`. The scheme in use is `School.settings.defaultGradingSchemeId`; `classes.gradingSchemeId` (a per-class override) is not read yet.
 
 ### exams
-`schoolId`, `academicYearId`, `termId`, `name`, `type: 'unit_test' | 'term' | 'annual' | 'practical' | 'other'`, `weightage` (in the term result), `classIds`, `status: 'draft' | 'scheduled' | 'in_progress' | 'results_published'`.
+`schoolId`, `academicYearId`, `termId`, `name`, `type: 'unit_test' | 'term' | 'annual' | 'practical' | 'other'`, `weightage` (in the term result), `classIds`, `status: 'draft' | 'scheduled' | 'in_progress' | 'results_published'`, `timetablePublishedAt` (when the papers were last shown to families; null until then).
 
 ### examSchedules
-`schoolId`, `examId`, `classId`, `subjectId`, `date`, `start`, `end`, `maxMarks`, `passMarks`, `components: { name: 'theory' | 'practical' | 'internal', maxMarks }[]`, `status: 'scheduled' | 'marks_open' | 'submitted' | 'locked'`, `lockedBy`, `lockedAt`.
+`schoolId`, `examId`, `classId`, `subjectId`, `date`, `start`, `end`, `maxMarks`, `passMarks`, `components: { name: 'theory' | 'practical' | 'internal', maxMarks }[]`, `status: 'scheduled' | 'marks_open' | 'submitted' | 'locked'`, `submittedSectionIds` (sections whose marks were sent for review; the paper is `submitted` once every section with students is in, and unlocking clears it), `lockedBy`, `lockedAt`.
 Indexes: `{ schoolId: 1, examId: 1, classId: 1, subjectId: 1 } unique`.
 
 ### marks
@@ -330,7 +336,7 @@ Validation: each component is between 0 and its max, and `isAbsent` implies no m
 Indexes: `{ schoolId: 1, examScheduleId: 1, studentId: 1 } unique`, `{ schoolId: 1, studentId: 1 }`.
 
 ### reportCards
-`schoolId`, `studentId`, `academicYearId`, `termId?`, `sectionId` (the section the card was generated for), `examIds`, `snapshot` (the frozen subjects, marks, grades, attendance % and remarks at publish time), `classTeacherRemark`, `principalRemark`, `pdfKey`, `status: 'draft' | 'published' | 'withdrawn'`, `publishedAt`.
+`schoolId`, `studentId`, `academicYearId`, `termId?`, `sectionId` (the section the card was generated for), `examIds`, `snapshot` (the frozen subjects, marks, grades, attendance %, remarks and, when the school shows rank, `rank: { position, of, percentile }`), `classTeacherRemark`, `principalRemark`, `pdfKey`, `status: 'draft' | 'published' | 'withdrawn'`, `publishedAt`.
 Indexes: `{ schoolId: 1, studentId: 1, academicYearId: 1, termId: 1 } unique`, `{ schoolId: 1, sectionId: 1 }`.
 
 ## Homework
@@ -340,7 +346,7 @@ Indexes: `{ schoolId: 1, studentId: 1, academicYearId: 1, termId: 1 } unique`, `
 Indexes: `{ schoolId: 1, sectionIds: 1, dueOn: -1 }`, `{ schoolId: 1, teacherId: 1, dueOn: -1 }`.
 
 ### submissions
-`schoolId`, `homeworkId`, `studentId`, `text`, `attachments: FileRef[]` (up to 5, each ≤10 MB), `submittedAt`, `isLate`, `status: 'submitted' | 'returned' | 'evaluated'`, `evaluation: { marks?, feedback, evaluatedBy, evaluatedAt }`.
+`schoolId`, `homeworkId`, `studentId`, `sectionId` (the student's section when they handed it in), `text` (≤4,000), `attachments: FileRef[]` (up to 5, each ≤5 MB, the storage limit), `submittedAt`, `isLate`, `status: 'submitted' | 'returned' | 'evaluated'`, `evaluation: { marks?, feedback, evaluatedBy, evaluatedAt }`.
 Indexes: `{ schoolId: 1, homeworkId: 1, studentId: 1 } unique`.
 
 ## Fees and finance
@@ -419,12 +425,26 @@ Indexes: `{ provider: 1, eventId: 1 } unique`, `{ processedAt: 1 }` (partial, wh
 ## Communication
 
 ### announcements
-`schoolId`, `kind: 'announcement' | 'notice'`, `title` (≤120), `body` (sanitised Markdown, ≤5,000), `attachments`, `audience: { type: 'school' | 'branch' | 'class' | 'section' | 'role', ids: ObjectId[], roles?: RoleKey[] }`, `channels: ('in_app' | 'email' | 'sms' | 'push')[]`, `requiresAck: boolean`, `acks: { userId, at }[]`, `publishAt`, `expiresAt`, `status: 'draft' | 'scheduled' | 'published' | 'archived'`, `authorId`.
+`schoolId`, `kind: 'announcement' | 'notice'`, `title` (≤120), `body` (sanitised Markdown, ≤5,000), `attachments`, `audience: { type: 'school' | 'branch' | 'class' | 'section' | 'role', ids: ObjectId[], roles?: RoleKey[] }`, `channels: ('in_app' | 'email' | 'sms' | 'push')[]`, `requiresAck: boolean`, `isPublic: boolean` (default false; only an announcement for the whole school can be public, and it then appears on the school's website), `acks: { userId, at }[]`, `publishAt`, `expiresAt`, `status: 'draft' | 'scheduled' | 'published' | 'archived'`, `authorId`.
 Indexes: `{ schoolId: 1, status: 1, publishAt: -1 }`, `{ schoolId: 1, 'audience.ids': 1 }`.
 
+### websites
+One per school. The school's public website ([ADR-030](23-decision-log.md#adr-030-a-public-website-for-every-school-from-predesigned-templates)): `schoolId`, `hero: { headline ≤120, subline ≤240 }`, `about` (plain text, ≤3,000), `sections: { about, programmes, facilities, notices, events, staff, testimonials, gallery, downloads, contact: boolean }` (all default true), `sectionOrder: SectionKey[]` (the order they appear; a section not listed follows in the default order), `programmes` and `facilities: { title ≤80, text ≤400 }[]` (up to 8 and 12), `testimonials: { quote ≤300, by ≤80 }[]` (up to 6), `pages: { slug, title ≤80, body ≤5,000 }[]` (up to 5 plain-text pages at `/p/{slug}`), `staffPhotos: { staffId, storageKey }[]` (a picture for a chosen teacher, shown only while that teacher is in `staffIds`), `applyClassIds: ObjectId<Class>[]` (classes taking applications; empty means all of the current year), `staffIds: ObjectId<Staff>[]` (the teachers shown; only active teaching staff of the school are kept), `admissionsOpen: boolean` (default false), `status: 'draft' | 'published'`.
+Indexes: `{ schoolId: 1 } unique`.
+
+### galleryItems
+The photos on a school's website: `schoolId`, `storageKey` (`{schoolId}/{itemId}/{uuid}.{ext}`, JPEG, PNG or WebP), `caption` (≤120), `order` (lowest first; a photo with none sorts first, newest first, until the school moves one). At most 24 a school. Indexes: `{ schoolId: 1, createdAt: -1 }`.
+
+### websiteDownloads
+PDF files on a school's website: `schoolId`, `title` (≤80), `storageKey` (`{schoolId}/{id}/{uuid}.pdf`), `fileName` (cleaned, ≤100), `size`. At most 10 a school. Indexes: `{ schoolId: 1, createdAt: -1 }`.
+
+### siteVisits
+Page-view counts for a school's website, with nothing that identifies a visitor: `schoolId`, `day` (`YYYY-MM-DD` in the school's time zone), `kind: 'home' | 'apply' | 'page' | 'news'`, `count`, `expiresAt` (400 days). Indexes: `{ schoolId: 1, day: 1, kind: 1 } unique`, a TTL on `expiresAt`.
+
 ### threads and messages
-`threads`: `schoolId`, `participantIds: ObjectId<User>[]` (2–10), `studentId?` (context), `subject`, `lastMessageAt`, `unreadBy: { userId, count }[]`.
-`messages`: `schoolId`, `threadId`, `senderId`, `body` (≤2,000), `attachments`, `sentAt`, `heldUntil?` (quiet hours).
+`threads`: `schoolId`, `participantIds: ObjectId<User>[]` (2–10; as built always 2), `studentId` (required as built: every conversation is about a child), `subject`, `lastMessageAt`, `lastMessage` (≤140, for the inbox), `unreadBy: { userId, count }[]`, `autoReplyOn` (the day an office-hours auto-reply was last sent).
+`messages`: `schoolId`, `threadId`, `senderId`, `body` (≤2,000), `attachments`, `sentAt`, `heldUntil?` (quiet hours), `auto` (an office-hours auto-reply), `idempotencyKey` (unique per school when set). As built there are no attachments and no `heldUntil`: the message is stored at once and only the push waits for quiet hours.
+`staff.officeHours`: `{ days: 0–6[], start: 'HH:mm', end: 'HH:mm' }` or null.
 Indexes: `{ schoolId: 1, participantIds: 1, lastMessageAt: -1 }`, `{ threadId: 1, sentAt: 1 }`.
 
 ### notifications
@@ -432,14 +452,19 @@ Indexes: `{ schoolId: 1, participantIds: 1, lastMessageAt: -1 }`, `{ threadId: 1
 `NotificationCategory = 'attendance' | 'fees' | 'exams' | 'homework' | 'announcements' | 'messages' | 'transport' | 'library' | 'approvals' | 'system'`
 Indexes: `{ schoolId: 1, userId: 1, readAt: 1, createdAt: -1 }`, `{ dedupeKey: 1 } unique sparse`, a TTL on `createdAt` of 180 days.
 
-### pushSubscriptions
+### deviceTokens (Android push, ADR-031)
+`token` (the FCM registration token, unique), `userId`, `activeSchoolId` (the school signed in to when it registered; the sweep reads a school's phones by it), `platform: 'android'`, `lastSeenAt`. Platform-level like `sessions`: a person's phone across their schools. Deleted on sign-out and when FCM reports the token gone.
+Indexes: `{ token: 1 } unique`, `{ userId: 1 }`, `{ activeSchoolId: 1 }`. `notifications.deliveries` gains a `push` entry (`queued`, then `sent` or `failed`) once a notification is claimed for push.
+
+### pushSubscriptions (web push, superseded by deviceTokens)
 `userId`, `endpoint` (unique), `keys: { p256dh, auth }`, `userAgent`, `createdAt`, `lastSuccessAt`, `failures`. Removed after 3 consecutive `410 Gone` responses.
 Indexes: `{ endpoint: 1 } unique`, `{ userId: 1 }`.
 
 ### ptmEvents and ptmSlots
-`ptmEvents`: `schoolId`, `title`, `date`, `sectionIds`, `slotMinutes` (5–30), `mode: 'in_person' | 'online'`, `status`.
-`ptmSlots`: `schoolId`, `ptmEventId`, `teacherId`, `start`, `end`, `bookedByGuardianId?`, `studentId?`, `meetingUrl?`, `notes`.
-Indexes: `{ schoolId: 1, ptmEventId: 1, teacherId: 1, start: 1 } unique`, and a partial unique `{ ptmEventId: 1, studentId: 1, teacherId: 1 }` (one booking per child per teacher).
+`ptmEvents`: `schoolId`, `title`, `date`, `sectionIds`, `slotMinutes` (5–30), `start`, `end` ('HH:mm', one window for every teacher), `mode: 'in_person' | 'online'`, `venue` (a room, or the meeting link when online; one for the event, not per slot), `status: 'open' | 'closed'`.
+`ptmSlots`: `schoolId`, `ptmEventId`, `teacherId` (Staff), `start`, `end` (instants in the school's time zone), `studentId?`, `bookedBy?` (the parent's User, in place of `bookedByGuardianId`), `reminded`.
+Indexes: `{ schoolId: 1, ptmEventId: 1, teacherId: 1, start: 1 } unique`, a partial unique `{ schoolId: 1, ptmEventId: 1, studentId: 1, teacherId: 1 }` where `studentId` is set (one booking per child per teacher), and `{ schoolId: 1, start: 1, reminded: 1 }` for the reminder.
+`announcements.emergency: boolean` (sent at once by text and push, even in quiet hours) and `notifications.urgent: boolean` (pushed at once with high priority).
 
 ## Operations
 
@@ -470,7 +495,7 @@ Indexes: `{ schoolId: 1, roomId: 1, bed: 1, to: 1 }`.
 ## Calendar
 
 ### events
-`schoolId`, `branchId?`, `title`, `type: 'academic' | 'exam' | 'ptm' | 'sports' | 'cultural' | 'holiday' | 'other'`, `start`, `end`, `allDay`, `audience` (same shape as announcements), `linked: { kind, id }?`.
+`schoolId`, `branchId?`, `title`, `type: 'academic' | 'exam' | 'ptm' | 'sports' | 'cultural' | 'holiday' | 'other'`, `start`, `end`, `allDay`, `audience` (same shape as announcements), `isPublic: boolean` (default false; shows the title and dates on the school's website), `linked: { kind, id }?`.
 
 ### holidays
 `schoolId`, `date`, `name`, `branchIds?` (default all).
@@ -486,10 +511,16 @@ Indexes: `{ schoolId: 1, date: 1 }`.
 Approval chain: staff → principal. Students → class teacher (the parent submits).
 Indexes: `{ schoolId: 1, status: 1, from: 1 }`, `{ schoolId: 1, requesterId: 1, from: -1 }`.
 
+### certificates
+Bonafide and character certificates (the TC stays on `students.tcNo`). `schoolId`, `studentId`, `type: 'bonafide' | 'character'`, `certificateNo` (`BON/2026/0001`, `CHR/2026/0001`, from `counters` per school, kind and calendar year), `issuedOn` (`YYYY-MM-DD`, school time), `purpose` (bonafide, ≤120), `conduct` (character, ≤60), `snapshot: { name, admissionNo, dob, gender, guardians, classSection, academicYear }` (what was true when issued, so the paper never changes), `issuedBy`, `issuerName`. A bonafide certificate is only for a student whose status is `active`. The PDF is drawn on request with a QR code to `/verify/certificate/{schoolId}/{id}?s=` (an HMAC, like receipts).
+Indexes: `{ schoolId: 1, certificateNo: 1 } unique`, `{ schoolId: 1, studentId: 1, createdAt: -1 }`, `{ schoolId: 1, createdAt: -1 }`.
+
 ### payrollRuns and payslips
-`payrollRuns`: `schoolId`, `branchId`, `month: 'YYYY-MM'`, `status: 'draft' | 'computed' | 'approved' | 'paid'`, `totals`, `approvedBy`.
-`payslips`: `schoolId`, `payrollRunId`, `staffId`, `workingDays`, `lopDays`, `earnings: { code, amountMinor }[]`, `deductions: { code, amountMinor }[]`, `netMinor`, `pdfKey`.
-Indexes: `{ schoolId: 1, branchId: 1, month: 1 } unique`, `{ schoolId: 1, staffId: 1, payrollRunId: 1 } unique`.
+`payrollRuns`: `schoolId`, `branchId`, `month: 'YYYY-MM'`, `status: 'computed' | 'approved' | 'paid'`, `totals: { staff, grossMinor, deductionsMinor, netMinor }`, `exceptions: { staffId, name, issue: 'noSalary' | 'noBank' }[]`, `approvedBy`, `approvedAt`, `paidBy`, `paidAt`.
+`payslips`: `schoolId`, `payrollRunId`, `staffId`, `month`, `name`, `employeeNo`, `designation`, `workingDays` (days in the month), `lopDays`, `paidDays`, `earnings: { code, name, amountMinor }[]`, `deductions: { code, name, amountMinor }[]`, `grossMinor`, `deductionsMinor`, `netMinor`, `released` (true once the run is paid; only then does the member of staff see it). Name, number and designation are copied in so a payslip keeps what was true that month. The PDF is drawn on request, not stored.
+Indexes: `{ schoolId: 1, branchId: 1, month: 1 } unique`, `{ schoolId: 1, staffId: 1, payrollRunId: 1 } unique`, `{ schoolId: 1, payrollRunId: 1 }`.
+
+**Pay rules.** Salary is for every calendar day, so Sundays and holidays are paid. A day is unpaid when the staff register marks it absent (a half day is half unpaid), when it falls in approved `LOP` leave, or when it is before `joinedOn`; a day with nothing marked counts as worked. Each earning is paid for `paidDays / workingDays` of its monthly amount, rounded to the paisa; deductions are fixed monthly amounts and never take pay below zero. A run can be computed again, replacing its payslips, until it is approved.
 
 ### appraisals
 `schoolId`, `staffId`, `cycle` ("2026–27"), `goals: { title, weight, selfRating, reviewerRating, comment }[]`, `status: 'goal_setting' | 'self_review' | 'manager_review' | 'closed'`, `reviewerId`.
@@ -503,6 +534,9 @@ Indexes: `{ schoolId: 1, at: -1 }`, `{ schoolId: 1, 'entity.type': 1, 'entity.id
 
 ### platformAuditLogs
 Append-only record of what platform staff do: sign-ins, creating a school, switching one on or pausing it, giving a school admin a new password. It belongs to no school, so it has no `schoolId` (the school it concerns is `targetSchoolId`). `actorId`, `action`, `entity: { type, id }`, `targetSchoolId?`, `before`, `after`, `reason?`, `ip`, `userAgent`, `at`. Indexes: `{ at: -1 }`, `{ targetSchoolId: 1, at: -1 }`.
+
+### blogPosts
+The platform's own blog, shown on the public site. It belongs to no school, so it has no `schoolId`. `slug` (unique, the address `/blog/{slug}`), `title`, `summary`, `topic: 'fees' | 'attendance' | 'admissions' | 'exams' | 'gettingStarted' | 'timetable'`, `cover` (a fallback picture from `public/banners`), `coverImage` (an uploaded picture's address, optional), `publishedOn` (`YYYY-MM-DD`), `status: 'draft' | 'published'`, `content` (the post as sanitised HTML), `tags[]`, `seoTitle`, `seoDescription`, `keywords[]`, `jsonLd` (a JSON text, optional), `sections: { heading, paragraphs[] }[]` (posts written before the editor; read as `content` until their next save, which removes them), `createdBy`, `updatedBy`, `createdAt`, `updatedAt`. The public site shows only `published` posts whose `publishedOn` is today (India) or earlier. Index: `{ status: 1, publishedOn: -1 }`.
 
 ### importJobs
 `schoolId`, `kind: 'students' | 'guardians' | 'staff' | 'fees_opening_balance' | 'marks' | 'books'`, `fileKey`, `status: 'uploaded' | 'validating' | 'validated' | 'importing' | 'done' | 'failed'`, `totalRows`, `validRows`, `errors: { row, field, message }[]` (the first 1,000; the rest go to an error file), `errorFileKey`, `dryRun`, `startedBy`.

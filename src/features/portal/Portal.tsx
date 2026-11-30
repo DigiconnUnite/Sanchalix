@@ -13,10 +13,11 @@ import Input from '@cloudscape-design/components/input';
 import Modal from '@cloudscape-design/components/modal';
 import Select from '@cloudscape-design/components/select';
 import SpaceBetween from '@cloudscape-design/components/space-between';
-import StatusIndicator from '@cloudscape-design/components/status-indicator';
-import Table from '@cloudscape-design/components/table';
+import StatusIndicator, { type StatusIndicatorProps } from '@cloudscape-design/components/status-indicator';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { AppLink } from '@/components/AppLink';
+import { DataTable } from '@/components/DataTable';
 import { EmptyState } from '@/components/EmptyState';
 import { Results } from '@/features/exams/Results';
 import { PayOnlineButton } from '@/features/fees/OnlinePayment';
@@ -25,24 +26,36 @@ import { TemporaryPassword } from '@/features/users/Users';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { formatMoney } from '@/lib/money';
 import { createPortalAccount } from '@/server/modules/portal/actions';
+import type { CertificateRow } from '@/server/modules/sis/certificates';
 import type { PortalAccountRow, PortalHome as Home } from '@/server/modules/portal/service';
 
 const NONE = '—';
 const date = new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 const day = (value: string) => date.format(new Date(`${value}T00:00:00Z`));
 
+const HOMEWORK_STATUS: Record<Home['homework'][number]['status'], StatusIndicatorProps.Type> = {
+  pending: 'pending',
+  missing: 'error',
+  submitted: 'success',
+  late: 'warning',
+  evaluated: 'success',
+};
+
 export function PortalHome({
   home,
   title,
   canPay,
+  certificates,
 }: {
   home: Home;
   title: string;
   canPay: boolean;
+  certificates: CertificateRow[];
 }) {
   const t = useTranslations('portal');
   const tInvoice = useTranslations('fees.invoices');
   const tEvent = useTranslations('calendar.events.type');
+  const tStatus = useTranslations('homework.detail.statuses');
   const router = useRouter();
   const pathname = usePathname();
   const { selected, attendance, fees } = home;
@@ -125,77 +138,119 @@ export function PortalHome({
           )}
         </Container>
 
-        <Table
-          variant="container"
-          trackBy="id"
+        {home.exams.length > 0 && (
+          <DataTable
+            id="portal-exams"
+            title={t('exams.title')}
+            items={home.exams}
+            columns={[
+              { id: 'date', header: t('exams.columns.date'), cell: (paper) => day(paper.date), sortBy: (paper) => paper.date },
+              { id: 'subject', header: t('exams.columns.subject'), isRowHeader: true, cell: (paper) => paper.subject, sortBy: (paper) => paper.subject },
+              { id: 'exam', header: t('exams.columns.exam'), cell: (paper) => paper.exam, sortBy: (paper) => paper.exam },
+              { id: 'maxMarks', header: t('exams.columns.maxMarks'), cell: (paper) => paper.maxMarks },
+            ]}
+            search={(paper) => `${paper.subject} ${paper.exam}`}
+            searchPlaceholder={t('exams.searchPlaceholder')}
+            empty={{ icon: 'exams', heading: '', body: '' }}
+          />
+        )}
+
+        <DataTable
+          id="portal-homework"
+          title={t('homework.title')}
           items={home.homework}
-          header={<Header variant="h2">{t('homework.title')}</Header>}
-          empty={<EmptyState icon="homework" heading={t('homework.empty.heading')} body={t('homework.empty.body')} />}
-          columnDefinitions={[
+          columns={[
             {
               id: 'title',
               header: t('homework.columns.title'),
               isRowHeader: true,
               cell: (item) => (
                 <>
-                  <Box fontWeight="bold">{item.title}</Box>
+                  <Box fontWeight="bold">
+                    <AppLink href={`/homework/${item.id}?student=${selected.id}`}>{item.title}</AppLink>
+                  </Box>
                   {item.instructions && <Box color="text-body-secondary">{item.instructions}</Box>}
                   <AttachmentLinks homeworkId={item.id} files={item.attachments} />
                 </>
               ),
+              sortBy: (item) => item.title,
             },
-            { id: 'subject', header: t('homework.columns.subject'), cell: (item) => item.subject },
-            { id: 'dueOn', header: t('homework.columns.dueOn'), cell: (item) => day(item.dueOn) },
+            { id: 'subject', header: t('homework.columns.subject'), cell: (item) => item.subject, sortBy: (item) => item.subject },
+            { id: 'dueOn', header: t('homework.columns.dueOn'), cell: (item) => day(item.dueOn), sortBy: (item) => item.dueOn },
+            {
+              id: 'status',
+              header: t('homework.columns.status'),
+              cell: (item) => (
+                <StatusIndicator type={HOMEWORK_STATUS[item.status]}>{tStatus(item.status)}</StatusIndicator>
+              ),
+            },
           ]}
+          search={(item) => `${item.title} ${item.subject} ${item.instructions ?? ''}`}
+          searchPlaceholder={t('homework.searchPlaceholder')}
+          empty={{ icon: 'homework', heading: t('homework.empty.heading'), body: t('homework.empty.body') }}
         />
 
-        <Table
-          variant="container"
-          trackBy="id"
+        <DataTable
+          id="portal-fees"
+          title={t('fees.title')}
+          actions={canPay && open.length > 0 && <PayOnlineButton studentId={selected.id} invoiceIds={open.map(({ id }) => id)} />}
           items={open}
-          header={
-            <Header
-              variant="h2"
-              actions={
-                canPay &&
-                open.length > 0 && <PayOnlineButton studentId={selected.id} invoiceIds={open.map(({ id }) => id)} />
-              }
-            >
-              {t('fees.title')}
-            </Header>
-          }
-          empty={<EmptyState icon="fees" heading={t('fees.empty.heading')} body={t('fees.empty.body')} />}
-          columnDefinitions={[
-            { id: 'installment', header: t('fees.installment'), cell: (invoice) => invoice.installment, isRowHeader: true },
-            { id: 'dueDate', header: tInvoice('columns.dueDate'), cell: (invoice) => day(invoice.dueDate) },
-            { id: 'balance', header: tInvoice('columns.balance'), cell: (invoice) => formatMoney(invoice.balanceMinor) },
+          columns={[
+            { id: 'installment', header: t('fees.installment'), cell: (invoice) => invoice.installment, isRowHeader: true, sortBy: (invoice) => invoice.installment },
+            { id: 'dueDate', header: tInvoice('columns.dueDate'), cell: (invoice) => day(invoice.dueDate), sortBy: (invoice) => invoice.dueDate },
+            { id: 'balance', header: tInvoice('columns.balance'), cell: (invoice) => formatMoney(invoice.balanceMinor), sortBy: (invoice) => invoice.balanceMinor },
           ]}
+          search={(invoice) => `${invoice.installment} ${invoice.dueDate}`}
+          searchPlaceholder={t('fees.searchPlaceholder')}
+          empty={{ icon: 'fees', heading: t('fees.empty.heading'), body: t('fees.empty.body') }}
         />
 
         {fees.payments.length > 0 && (
-          <Table
-            variant="container"
-            trackBy="id"
+          <DataTable
+            id="portal-receipts"
+            title={t('receipts.title')}
             items={fees.payments}
-            header={<Header variant="h2">{t('receipts.title')}</Header>}
-            columnDefinitions={[
+            columns={[
               {
                 id: 'receiptNo',
                 header: t('receipts.receiptNo'),
                 isRowHeader: true,
                 cell: (payment) => (
-                  <Link
-                    href={`/api/v1/payments/${payment.id}/receipt`}
-                    external
-                    externalIconAriaLabel={t('receipts.opens')}
-                  >
+                  <Link href={`/api/v1/payments/${payment.id}/receipt`} external externalIconAriaLabel={t('receipts.opens')}>
                     {payment.receiptNo}
                   </Link>
                 ),
+                sortBy: (payment) => payment.receiptNo,
               },
-              { id: 'date', header: t('receipts.date'), cell: (payment) => day(payment.collectedAt.slice(0, 10)) },
-              { id: 'amount', header: t('receipts.amount'), cell: (payment) => formatMoney(payment.amountMinor) },
+              { id: 'date', header: t('receipts.date'), cell: (payment) => day(payment.collectedAt.slice(0, 10)), sortBy: (payment) => payment.collectedAt },
+              { id: 'amount', header: t('receipts.amount'), cell: (payment) => formatMoney(payment.amountMinor), sortBy: (payment) => payment.amountMinor },
             ]}
+            search={(payment) => payment.receiptNo}
+            searchPlaceholder={t('receipts.searchPlaceholder')}
+            empty={{ icon: 'receipt', heading: t('receipts.empty.heading'), body: t('receipts.empty.body') }}
+          />
+        )}
+
+        {certificates.length > 0 && (
+          <DataTable
+            id="portal-certificates"
+            title={t('certificates.title')}
+            items={certificates}
+            columns={[
+              {
+                id: 'certificateNo',
+                header: t('certificates.certificateNo'),
+                isRowHeader: true,
+                cell: (row) => (
+                  <Link href={`/api/v1/certificates/${row.id}/pdf`} external externalIconAriaLabel={t('receipts.opens')}>
+                    {row.certificateNo}
+                  </Link>
+                ),
+              },
+              { id: 'type', header: t('certificates.type'), cell: (row) => t(`certificates.types.${row.type}`) },
+              { id: 'issuedOn', header: t('certificates.issuedOn'), cell: (row) => day(row.issuedOn) },
+            ]}
+            empty={null}
           />
         )}
 
@@ -269,12 +324,13 @@ export function PortalAccounts({ studentId, accounts }: { studentId: string; acc
   return (
     <SpaceBetween size="l">
       {created && <TemporaryPassword {...created} />}
-      <Table
-        trackBy={(row) => row.guardianId ?? 'student'}
-        items={accounts}
-        header={<Header variant="h2" description={t('description')}>{t('title')}</Header>}
-        columnDefinitions={[
-          { id: 'name', header: t('name'), cell: (row) => row.name, isRowHeader: true },
+      <DataTable
+        id="portal-accounts"
+        title={t('title')}
+        description={t('description')}
+        items={accounts.map((row) => ({ ...row, id: row.guardianId ?? 'student' }))}
+        columns={[
+          { id: 'name', header: t('name'), cell: (row) => row.name, isRowHeader: true, sortBy: (row) => row.name },
           { id: 'kind', header: t('kind'), cell: (row) => t(row.guardianId ? 'parent' : 'student') },
           {
             id: 'account',
@@ -305,6 +361,9 @@ export function PortalAccounts({ studentId, accounts }: { studentId: string; acc
               ),
           },
         ]}
+        search={(row) => `${row.name} ${row.accountEmail ?? ''}`}
+        searchPlaceholder={t('searchPlaceholder')}
+        empty={{ icon: 'users', heading: t('empty.heading'), body: t('empty.body') }}
       />
       <Modal
         visible={Boolean(target)}

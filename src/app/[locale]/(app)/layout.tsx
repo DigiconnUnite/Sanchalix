@@ -2,9 +2,10 @@ import { cookies } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { AppShell, type NavItem } from '@/components/AppShell';
+import { ViewAsBanner } from '@/features/platform/ViewAs';
 import { MODE_COOKIE, parseVisualMode } from '@/lib/visualMode';
 import { setVisualMode, signOut, switchRole, switchSchool } from '@/server/auth/actions';
-import { getPlatformContext, type PlatformContext } from '@/server/auth/context';
+import { allowed, getPlatformContext, type PlatformContext } from '@/server/auth/context';
 import { listOtherSchools } from '@/server/auth/service';
 import { User } from '@/server/models/user';
 import { can, type Permission } from '@/server/auth/permissions';
@@ -15,8 +16,11 @@ import { homeLabel, pageContext } from './pageContext';
 type ModuleKey =
   | 'students'
   | 'admissions'
+  | 'certificates'
   | 'staff'
   | 'leave'
+  | 'payroll'
+  | 'payslips'
   | 'staffAttendance'
   | 'academics'
   | 'subjects'
@@ -24,6 +28,7 @@ type ModuleKey =
   | 'attendance'
   | 'homework'
   | 'exams'
+  | 'gradingSchemes'
   | 'reportCards'
   | 'calendar'
   | 'feeCounter'
@@ -36,16 +41,26 @@ type ModuleKey =
   | 'attendanceReport'
   | 'reports'
   | 'announcements'
+  | 'messages'
+  | 'ptm'
   | 'calendarEvents'
   | 'promotion'
   | 'users'
   | 'settings'
+  | 'website'
   | 'outbox';
 type Group = 'people' | 'academics' | 'fees' | 'communication' | 'admin';
 
 const MODULES: (Omit<NavItem, 'text' | 'group' | 'banner'> & { key: ModuleKey; group: Group; permission: Permission })[] = [
   { key: 'students', group: 'people', href: '/students', icon: 'students', permission: 'sis.student.read' },
   { key: 'admissions', group: 'people', href: '/admissions', icon: 'admissions', permission: 'sis.admission.read' },
+  {
+    key: 'certificates',
+    group: 'people',
+    href: '/students/certificates',
+    icon: 'certificate',
+    permission: 'sis.certificate.create',
+  },
   { key: 'staff', group: 'people', href: '/staff', icon: 'staff', permission: 'hr.staff.read' },
   {
     key: 'staffAttendance',
@@ -55,6 +70,8 @@ const MODULES: (Omit<NavItem, 'text' | 'group' | 'banner'> & { key: ModuleKey; g
     permission: 'hr.attendance.read',
   },
   { key: 'leave', group: 'people', href: '/leave', icon: 'leave', permission: 'hr.leave.read' },
+  { key: 'payroll', group: 'people', href: '/staff/payroll', icon: 'payroll', permission: 'hr.payroll.read' },
+  { key: 'payslips', group: 'people', href: '/payslips', icon: 'payslip', permission: 'hr.payslip.read' },
   { key: 'academics', group: 'academics', href: '/academics/classes', icon: 'classes', permission: 'academics.class.read' },
   { key: 'subjects', group: 'academics', href: '/academics/subjects', icon: 'subjects', permission: 'academics.class.read' },
   {
@@ -73,6 +90,7 @@ const MODULES: (Omit<NavItem, 'text' | 'group' | 'banner'> & { key: ModuleKey; g
     permission: 'attendance.record.read',
   },
   { key: 'exams', group: 'academics', href: '/exams', icon: 'exams', permission: 'exams.exam.read' },
+  { key: 'gradingSchemes', group: 'academics', href: '/exams/grading', icon: 'grading', permission: 'exams.exam.read' },
   {
     key: 'reportCards',
     group: 'academics',
@@ -96,11 +114,14 @@ const MODULES: (Omit<NavItem, 'text' | 'group' | 'banner'> & { key: ModuleKey; g
     icon: 'announcements',
     permission: 'comms.announcement.read',
   },
+  { key: 'messages', group: 'communication', href: '/messages', icon: 'messages', permission: 'comms.message.create' },
+  { key: 'ptm', group: 'communication', href: '/ptm', icon: 'ptm', permission: 'comms.ptm.read' },
   { key: 'calendarEvents', group: 'communication', href: '/calendar/events', icon: 'calendar', permission: 'calendar.event.read' },
   { key: 'reports', group: 'admin', href: '/reports', icon: 'reports', permission: 'sis.admission.read' },
   { key: 'promotion', group: 'admin', href: '/promotion', icon: 'promote', permission: 'sis.enrollment.update' },
   { key: 'users', group: 'admin', href: '/users', icon: 'users', permission: 'users.user.read' },
   { key: 'outbox', group: 'admin', href: '/outbox', icon: 'sms', permission: 'messaging.outbox.read' },
+  { key: 'website', group: 'admin', href: '/website', icon: 'website', permission: 'website.manage' },
   { key: 'settings', group: 'admin', href: '/settings', icon: 'settings', permission: 'settings.school.update' },
 ];
 
@@ -116,6 +137,7 @@ const ILLUSTRATED = new Set<ModuleKey>([
   'timetable',
   'attendance',
   'exams',
+  'gradingSchemes',
   'reportCards',
   'homework',
   'calendar',
@@ -125,21 +147,48 @@ const ILLUSTRATED = new Set<ModuleKey>([
   'payments',
   'dues',
   'announcements',
+  'messages',
+  'ptm',
   'calendarEvents',
   'promotion',
   'users',
+  'attendanceReport',
+  'feeDiscounts',
+  'feeReports',
+  'reports',
+  'outbox',
+  'settings',
+  'website',
 ]);
+
+// Pages with no artwork of their own borrow the picture of a related page.
+const SHARED_BANNER: Partial<Record<ModuleKey, string>> = {
+  attendanceReport: 'attendance',
+  gradingSchemes: 'exams',
+  feeDiscounts: 'feeStructures',
+  feeReports: 'payments',
+  reports: 'dashboard',
+  outbox: 'announcements',
+  messages: 'announcements',
+  ptm: 'calendarEvents',
+  settings: 'users',
+  website: 'dashboard',
+  payroll: 'payments',
+  certificates: 'students',
+  payslips: 'leave',
+};
 
 async function PlatformLayout({ platform, children }: { platform: PlatformContext; children: ReactNode }) {
   const [t, cookieStore] = await Promise.all([getTranslations('shell'), cookies()]);
   const pages = [
-    { key: 'platformHome', href: '/platform', icon: 'dashboard' },
-    { key: 'platformSchools', href: '/platform/schools', icon: 'school' },
-    { key: 'platformAudit', href: '/platform/audit', icon: 'auditLog' },
+    { key: 'platformHome', href: '/console', icon: 'dashboard', image: 'platformHome' },
+    { key: 'platformSchools', href: '/console/schools', icon: 'school', image: 'academics' },
+    { key: 'platformBlog', href: '/console/blog', icon: 'blog', image: 'platformBlog' },
+    { key: 'platformAudit', href: '/console/audit', icon: 'auditLog', image: 'platformAudit' },
   ] as const;
-  const nav: NavItem[] = pages.map(({ key, href, icon }) => ({
+  const nav: NavItem[] = pages.map(({ key, href, icon, image }) => ({
     text: t(`nav.${key}`),
-    banner: { title: t(`banner.${key}.title`), description: t(`banner.${key}.description`) },
+    banner: { title: t(`banner.${key}.title`), description: t(`banner.${key}.description`), image: `/banners/${image}.svg` },
     href,
     icon,
   }));
@@ -194,12 +243,12 @@ export default async function AppGroupLayout({ children }: { children: ReactNode
       href: '/',
       icon: 'dashboard',
     },
-    ...MODULES.filter((item) => can(ctx.role, item.permission)).map(({ key, group, href, icon }) => ({
+    ...MODULES.filter((item) => allowed(ctx, item.permission)).map(({ key, group, href, icon }) => ({
       text: t(`nav.${key}`),
       banner: {
         title: t(`banner.${key}.title`),
         description: t(`banner.${key}.description`),
-        ...(ILLUSTRATED.has(key) && { image: `/banners/${key}.svg` }),
+        ...(ILLUSTRATED.has(key) && { image: `/banners/${SHARED_BANNER[key] ?? key}.svg` }),
       },
       group: t(`groups.${group}`),
       href,
@@ -211,7 +260,7 @@ export default async function AppGroupLayout({ children }: { children: ReactNode
     <AppShell
       nav={nav}
       schoolName={school.name}
-      schoolLogo={school.logoUrl}
+      schoolLogo={school.logoUrl ? `/api/v1/settings/logo?v=${school.logoUrl.split('/').pop()}` : null}
       userName={ctx.name}
       roleLabel={t(`roles.${ctx.role}`)}
       signOut={signOut}
@@ -224,6 +273,14 @@ export default async function AppGroupLayout({ children }: { children: ReactNode
       unread={unread}
       notifications={notifications}
     >
+      {ctx.viewAs && (
+        <ViewAsBanner
+          schoolName={school.name}
+          role={t(`roles.${ctx.role}`)}
+          until={ctx.viewAs.until.toISOString()}
+          breakGlass={ctx.viewAs.breakGlass}
+        />
+      )}
       {children}
     </AppShell>
   );

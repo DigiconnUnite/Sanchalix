@@ -123,6 +123,8 @@ it('lets a teacher set homework only for sections they teach, and delete only th
     subjectId: maths,
     sectionIds: [sectionId],
     dueOn: '2099-01-10',
+    graded: false,
+    allowLate: true,
   });
   await expect(createHomework(teacher, input(sections[2] ?? ''))).rejects.toMatchObject({ code: 'FORBIDDEN' });
   await expect(createHomework(admin, input(sections[1] ?? ''))).rejects.toMatchObject({ code: 'BUSINESS_RULE' });
@@ -146,6 +148,8 @@ it('keeps homework files to the teacher who set it, the office, and that section
     subjectId: maths,
     sectionIds: [sections[1] ?? ''],
     dueOn: '2099-02-01',
+    graded: false,
+    allowLate: true,
   });
   const id = String(homework.id);
   const attach = (ctx: RequestContext, bytes = pdf) => addAttachment(ctx, id, { fileName: 'sheet one.pdf', bytes });

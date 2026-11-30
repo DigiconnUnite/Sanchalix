@@ -30,6 +30,8 @@ export type Permission =
   | 'academics.timetable.update'
   | 'homework.assignment.read'
   | 'homework.assignment.create'
+  | 'homework.submission.create'
+  | 'homework.submission.update'
   | 'sis.admission.read'
   | 'sis.admission.update'
   | 'sis.student.import'
@@ -50,12 +52,18 @@ export type Permission =
   | 'fees.payment.create'
   | 'comms.announcement.read'
   | 'comms.announcement.create'
+  | 'comms.emergency.send'
+  | 'comms.message.create'
+  | 'comms.ptm.read'
+  | 'comms.ptm.manage'
+  | 'comms.ptm.book'
   | 'hr.staff.read'
   | 'hr.staff.create'
   | 'hr.staff.update'
   | 'exams.exam.read'
   | 'exams.exam.update'
   | 'exams.exam.publish'
+  | 'exams.gradingScheme.update'
   | 'exams.mark.update'
   | 'exams.mark.approve'
   | 'exams.reportCard.read'
@@ -68,6 +76,11 @@ export type Permission =
   | 'hr.leave.read'
   | 'hr.leave.create'
   | 'hr.leave.approve'
+  | 'hr.payroll.read'
+  | 'hr.payroll.create'
+  | 'hr.payroll.approve'
+  | 'hr.payroll.publish'
+  | 'hr.payslip.read'
   | 'users.user.read'
   | 'users.user.create'
   | 'users.user.update'
@@ -77,26 +90,38 @@ export type Permission =
   | 'portal.self.read'
   | 'settings.school.update'
   | 'settings.export'
+  | 'website.manage'
   | 'platform.school.read'
   | 'platform.school.create'
   | 'platform.school.update'
+  | 'platform.school.viewAs'
   | 'platform.audit.read'
+  | 'platform.blog.read'
+  | 'platform.blog.manage'
   | 'messaging.outbox.read'
   | 'audit.log.read';
 
 const EVERYONE: readonly Permission[] = ['comms.announcement.read', 'calendar.event.read'];
+// Messages between families and the school (Docs/02). Students and librarians don't message yet.
+const MESSAGES: readonly Permission[] = ['comms.message.create'];
+const PTM_MANAGE: readonly Permission[] = ['comms.ptm.read', 'comms.ptm.manage'];
 const OWN_LEAVE: readonly Permission[] = ['hr.leave.read', 'hr.leave.create'];
 // Staff mark themselves present by scanning the code at the entrance.
 const OWN_CHECKIN: readonly Permission[] = ['hr.checkin.create'];
+// Every member of staff can open their own payslips once a run is paid.
+const OWN_PAYSLIPS: readonly Permission[] = ['hr.payslip.read'];
 
 const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
-  super_admin: ['platform.school.read', 'platform.school.create', 'platform.school.update', 'platform.audit.read'],
+  super_admin: ['platform.school.read', 'platform.school.create', 'platform.school.update', 'platform.school.viewAs', 'platform.audit.read', 'platform.blog.read', 'platform.blog.manage'],
   school_admin: [
     ...EVERYONE,
+    ...MESSAGES,
+    ...PTM_MANAGE,
     'exams.reportCard.read',
     'exams.reportCard.create',
     'exams.exam.read',
     'exams.exam.update',
+    'exams.gradingScheme.update',
     'hr.staff.read',
     'hr.staff.create',
     'hr.staff.update',
@@ -105,8 +130,11 @@ const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     ...OWN_CHECKIN,
     'hr.leave.read',
     'hr.leave.approve',
+    'hr.payroll.read',
+    ...OWN_PAYSLIPS,
     'settings.school.update',
     'settings.export',
+    'website.manage',
     'messaging.outbox.read',
     'users.user.read',
     'users.user.create',
@@ -114,6 +142,7 @@ const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     'calendar.event.update',
     'sis.enrollment.update',
     'comms.announcement.create',
+    'comms.emergency.send',
     'sis.student.read',
     'sis.student.create',
     'sis.student.update',
@@ -139,6 +168,9 @@ const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
   ],
   principal: [
     ...EVERYONE,
+    ...MESSAGES,
+    ...PTM_MANAGE,
+    'website.manage',
     'exams.reportCard.read',
     'exams.reportCard.update',
     'exams.reportCard.publish',
@@ -154,7 +186,11 @@ const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     ...OWN_CHECKIN,
     'hr.leave.read',
     'hr.leave.approve',
+    'hr.payroll.read',
+    'hr.payroll.approve',
+    ...OWN_PAYSLIPS,
     'comms.announcement.create',
+    'comms.emergency.send',
     'sis.student.read',
     'sis.certificate.create',
     'sis.certificate.approve',
@@ -177,25 +213,34 @@ const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
   ],
   teacher: [
     ...EVERYONE,
+    ...MESSAGES,
+    'comms.ptm.read',
     'exams.reportCard.read',
     'exams.reportCard.update',
     'exams.exam.read',
     'exams.mark.update',
     ...OWN_LEAVE,
     ...OWN_CHECKIN,
+    ...OWN_PAYSLIPS,
     'sis.student.read',
     'attendance.record.read',
     'attendance.record.create',
     'academics.timetable.read',
     'homework.assignment.read',
     'homework.assignment.create',
+    'homework.submission.update',
   ],
-  student: [...EVERYONE, 'portal.self.read'],
-  parent: [...EVERYONE, 'portal.self.read'],
+  student: [...EVERYONE, 'portal.self.read', 'homework.submission.create'],
+  parent: [...EVERYONE, ...MESSAGES, 'portal.self.read', 'comms.ptm.read', 'comms.ptm.book'],
   accountant: [
     ...EVERYONE,
+    ...MESSAGES,
     ...OWN_LEAVE,
     ...OWN_CHECKIN,
+    ...OWN_PAYSLIPS,
+    'hr.payroll.read',
+    'hr.payroll.create',
+    'hr.payroll.publish',
     'fees.structure.read',
     'fees.structure.update',
     'fees.discount.read',
@@ -204,8 +249,8 @@ const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     'fees.payment.read',
     'fees.payment.create',
   ],
-  librarian: [...EVERYONE, ...OWN_LEAVE, ...OWN_CHECKIN],
-  transport_manager: [...EVERYONE, ...OWN_LEAVE, ...OWN_CHECKIN],
+  librarian: [...EVERYONE, ...OWN_LEAVE, ...OWN_CHECKIN, ...OWN_PAYSLIPS],
+  transport_manager: [...EVERYONE, ...OWN_LEAVE, ...OWN_CHECKIN, ...OWN_PAYSLIPS],
 };
 
 export const can = (role: RoleKey, permission: Permission) => ROLE_PERMISSIONS[role].includes(permission);

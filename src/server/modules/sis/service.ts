@@ -1,8 +1,7 @@
 import 'server-only';
 import { type ClientSession, Types } from 'mongoose';
 import { AppError } from '@/lib/appError';
-import type { RequestContext } from '@/server/auth/context';
-import { can } from '@/server/auth/permissions';
+import { allowed, type RequestContext } from '@/server/auth/context';
 import { withTransaction } from '@/server/db/transaction';
 import { AcademicYear } from '@/server/models/academicYear';
 import { Counter } from '@/server/models/counter';
@@ -236,7 +235,7 @@ export async function setOptionalSubjects(ctx: RequestContext, studentId: string
 
 export async function withdrawStudent(ctx: RequestContext, id: string, reason: string, transferOut = false) {
   const scope = officeScope(ctx);
-  if (transferOut && !can(ctx.role, 'sis.certificate.approve')) {
+  if (transferOut && !allowed(ctx, 'sis.certificate.approve')) {
     const unpaid = { schoolId: ctx.schoolId, studentId: id, status: { $ne: 'void' as const }, balanceMinor: { $gt: 0 } };
     if (await Invoice.exists(unpaid)) throw new AppError('BUSINESS_RULE', 'sis.students.errors.duesUnpaid');
   }

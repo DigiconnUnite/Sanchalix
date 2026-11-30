@@ -297,6 +297,9 @@ export function svg(key: IconKey, filled = false) {
 
 `.vw-icon` in `src/styles/global.css` is `display: block; inline-size: 100%; block-size: 100%;`. That is the only icon CSS in the app.
 
+### The Android app (ADR-031)
+The app uses the same glyph for each concept as the website. `mobile/scripts/icons.mjs` reads `src/components/icons.tsx` and the Reicon glyph data and writes `mobile/src/icons.ts` (Outline and Filled markup per key) for the keys in its `APP_KEYS` list; `mobile/src/Icon.tsx` draws them with `react-native-svg` in the surrounding colour, and React Native Paper takes the same keys (`icon="homework"`). Adding an icon to the app means adding its key to `APP_KEYS` and running `npm run icons` in `mobile/`; a key that isn't in the web map fails the script. Filled is used for the selected tab, an unread notification and a checked status.
+
 ## 3. Usage patterns
 
 ### Button (with text)
@@ -411,7 +414,7 @@ Key = the key in `icons.tsx`. Component = the Reicon component. Default size is 
 | Mode toggle | `themeToggle` | `DarkLight` | Top nav mode toggle (same icon in both modes, turned 180° in dark mode; the label says which mode it switches to) |
 | Dark / light mode | `darkMode` / `lightMode` | `Moon` / `Sun2` | Profile menu → Appearance segmented control |
 | Density | `density` | `Layout` | Profile menu → Density (comfortable/compact) |
-| Menu | `menu` | `Menu` | Mobile nav toggle (through IconProvider) |
+| Menu | `menu` | `Menu` | Mobile nav toggle (through IconProvider), public site header menu on phones |
 | More actions | `more` | `MoreH` | Icon-only row action menus in tables and cards |
 | Offline | `offline` | `WifiOff` | PWA offline banner, "Saved on this device" status |
 
@@ -548,9 +551,15 @@ Key = the key in `icons.tsx`. Component = the Reicon component. Default size is 
 | Concept | Key | Component | Where it is used |
 |---|---|---|---|
 | Settings | `settings` | `Settings2` | Side nav: Settings |
+| School website | `website` | `Globe` | Side nav: Website; the website editor |
+| Move up / Move down | `moveUp` / `moveDown` | `ArrowUp` / `ArrowDown` | Website editor: reorder the sections, always with an `ariaLabel` naming the section |
+| Gallery | `gallery` | `Gallery` | Website editor: Gallery tab, the gallery section |
 | Users | `users` | `Users` | Settings → Users |
 | Roles and permissions | `roles` | `ShieldCheck` | Settings → Roles; the permission matrix view |
 | Audit log | `auditLog` | `History` | Settings → Audit log; the "History" tab on records |
+| Blog | `blog` | `Document` | Platform panel: Blog |
+| Blog editor toolbar | `bold` `italic` `underline` `strikethrough` `bulletList` `numberedList` `quote` `link` `unlink` `image` `table` `alignLeft` `alignCenter` `alignRight` `undo` `redo` `clearFormatting` | `Bold` `Italic` `Underline` `UnderlineX` `List` `List3` `QuoteDown` `Link` `LinkOff` `Image` `Grid` `TextalignLeft` `TextalignCenter` `TextalignRight` `Undo` `Redo` `Eraser` | Platform blog editor: formatting buttons, always with an `ariaLabel` |
+| Save / Hide | `save` / `hide` | `Save` / `EyeOff` | Platform blog editor: "Save", "Unpublish" |
 | Import / Export | `import` / `export` | `Import` / `Export` | Settings → Data import; the "Export" button on every table |
 | Download / Upload | `download` / `upload` | `Download` / `Upload` | File downloads (PDF, CSV) and uploads |
 | Backups | `backups` | `Database` | Super Admin → Backups |

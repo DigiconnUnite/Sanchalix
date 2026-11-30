@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { svg } from '@/components/icons';
 import { useIsDark } from '@/lib/useIsDark';
+import { useIsMobile } from '@/lib/useIsMobile';
 import { MODE_COOKIE, type VisualMode } from '@/lib/visualMode';
 import { setVisualMode } from '@/server/auth/actions';
 
@@ -22,10 +23,11 @@ export function PublicHeader({
   enter: { href: string; text: string };
   visualMode: VisualMode;
 }) {
-  const t = useTranslations('shell.theme');
+  const t = useTranslations('shell');
   const [mode, setMode] = useState(visualMode);
   const isDark = useIsDark(mode);
-  const label = t(isDark ? 'toLight' : 'toDark');
+  const isMobile = useIsMobile();
+  const label = t(isDark ? 'theme.toLight' : 'theme.toDark');
 
   function toggle() {
     const next = isDark ? 'light' : 'dark';
@@ -46,7 +48,22 @@ export function PublicHeader({
       />
       <TopNavigation
         identity={{ href: '/welcome', title: brand }}
-        utilities={[
+        utilities={isMobile ? [
+          {
+            type: 'menu-dropdown',
+            iconSvg: svg('menu'),
+            ariaLabel: t('menu'),
+            title: t('menu'),
+            items: [
+              ...links.map(({ href, text }) => ({ id: href, href, text })),
+              { id: 'theme', text: label },
+              { id: 'enter', href: enter.href, text: enter.text },
+            ],
+            onItemClick: ({ detail }) => {
+              if (detail.id === 'theme') toggle();
+            },
+          },
+        ] : [
           ...links.map((link) => ({ type: 'button' as const, ...link })),
           {
             type: 'button',

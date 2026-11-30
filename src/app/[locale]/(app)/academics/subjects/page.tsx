@@ -1,10 +1,10 @@
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import { getTranslations } from 'next-intl/server';
 import { ClassSubjects, SubjectsTable } from '@/features/academics/Timetable';
-import { can } from '@/server/auth/permissions';
 import { listClasses } from '@/server/modules/academics/queries';
 import { listSubjects } from '@/server/modules/timetable/service';
 import { pageContext } from '../../pageContext';
+import { allowed } from '@/server/auth/context';
 
 export async function generateMetadata() {
   const t = await getTranslations('academics.subjects');
@@ -14,7 +14,7 @@ export async function generateMetadata() {
 export default async function SubjectsPage() {
   const ctx = await pageContext('academics.class.read');
   const [subjects, classes] = await Promise.all([listSubjects(ctx), listClasses(ctx)]);
-  const canCreate = can(ctx.role, 'academics.class.create');
+  const canCreate = allowed(ctx, 'academics.class.create');
   return (
     <SpaceBetween size="l">
       <SubjectsTable subjects={subjects} canCreate={canCreate} />

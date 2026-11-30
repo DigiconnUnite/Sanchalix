@@ -3,14 +3,12 @@
 import Alert from '@cloudscape-design/components/alert';
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
-import Header from '@cloudscape-design/components/header';
 import Modal from '@cloudscape-design/components/modal';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import StatusIndicator, { type StatusIndicatorProps } from '@cloudscape-design/components/status-indicator';
-import Table from '@cloudscape-design/components/table';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { EmptyState } from '@/components/EmptyState';
+import { type Column, DataTable } from '@/components/DataTable';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { formatMoney } from '@/lib/money';
 import { approveFeeStructure, deleteFeeStructure } from '@/server/modules/fees/actions';
@@ -99,109 +97,86 @@ export function FeeStructuresTable({
     router.refresh();
   }
 
+  const columns: Column<FeeStructureRow>[] = [
+    { id: 'name', header: t('structures.columns.name'), cell: (row) => row.name, isRowHeader: true, sortBy: (row) => row.name },
+    { id: 'classes', header: t('structures.columns.classes'), cell: (row) => row.classes },
+    { id: 'total', header: t('structures.columns.total'), cell: (row) => formatMoney(row.totalMinor), sortBy: (row) => row.totalMinor },
+    { id: 'installments', header: t('structures.columns.installments'), cell: (row) => row.installments },
+    {
+      id: 'status',
+      header: t('structures.columns.status'),
+      cell: (row) => <StatusIndicator type={STATUS_TYPE[row.status]}>{t(`structures.status.${row.status}`)}</StatusIndicator>,
+    },
+    ...(canApprove || canEdit
+      ? [
+          {
+            id: 'actions',
+            header: t('structures.columns.actions'),
+            cell: (row: FeeStructureRow) =>
+              row.status === 'draft' && (
+                <SpaceBetween direction="horizontal" size="s">
+                  {canApprove && (
+                    <Button variant="inline-link" ariaLabel={t('structures.approveLabel', { name: row.name })} onClick={() => setPending(row)}>
+                      {t('structures.approve')}
+                    </Button>
+                  )}
+                  {canEdit && (
+                    <Button
+                      variant="inline-link"
+                      ariaLabel={t('structures.editLabel', { name: row.name })}
+                      href={`/fees/structures/${row.id}/edit`}
+                      onFollow={(event) => {
+                        event.preventDefault();
+                        router.push(`/fees/structures/${row.id}/edit`);
+                      }}
+                    >
+                      {t('structures.edit')}
+                    </Button>
+                  )}
+                  {canEdit && (
+                    <Button variant="inline-link" ariaLabel={t('structures.deleteLabel', { name: row.name })} onClick={() => setRemoving(row)}>
+                      {t('structures.delete')}
+                    </Button>
+                  )}
+                </SpaceBetween>
+              ),
+          },
+        ]
+      : []),
+  ];
+
   return (
     <>
-      <Table
-        variant="container"
-        stickyHeader
-        enableKeyboardNavigation
-        trackBy="id"
-        items={structures}
-        header={
-          <SpaceBetween size="m">
-            <Header
-              variant="h2"
-              counter={`(${structures.length})`}
-              actions={
-                <SpaceBetween direction="horizontal" size="xs">
-                  {link(HEADS, t('structures.feeHeads'))}
-                  {canEdit && link('/fees/invoices/import', t('openingBalances.action'))}
-                  {canEdit && link(NEW, t('structures.add'), true)}
-                </SpaceBetween>
-              }
-            >
-              {t('structures.title')}
-            </Header>
-            {feedback && (
-              <Alert
-                type={feedback.type}
-                dismissible
-                dismissAriaLabel={t('dismiss')}
-                onDismiss={() => {
-                  setResult(null);
-                  router.replace(pathname);
-                }}
-              >
-                {feedback.text}
-              </Alert>
-            )}
+      <DataTable
+        id="fees-structures"
+        title={t('structures.title')}
+        actions={
+          <SpaceBetween direction="horizontal" size="xs">
+            {link(HEADS, t('structures.feeHeads'))}
+            {canEdit && link('/fees/invoices/import', t('openingBalances.action'))}
+            {canEdit && link(NEW, t('structures.add'), true)}
           </SpaceBetween>
         }
-        empty={
-          <EmptyState
-            icon="fees"
-            heading={t('structures.empty.heading')}
-            body={t('structures.empty.body')}
-            action={canEdit && link(NEW, t('structures.add'))}
-          />
+        above={
+          feedback && (
+            <Alert
+              type={feedback.type}
+              dismissible
+              dismissAriaLabel={t('dismiss')}
+              onDismiss={() => {
+                setResult(null);
+                router.replace(pathname);
+              }}
+            >
+              {feedback.text}
+            </Alert>
+          )
         }
-        columnDefinitions={[
-          { id: 'name', header: t('structures.columns.name'), cell: (row) => row.name, isRowHeader: true },
-          { id: 'classes', header: t('structures.columns.classes'), cell: (row) => row.classes },
-          { id: 'total', header: t('structures.columns.total'), cell: (row) => formatMoney(row.totalMinor) },
-          { id: 'installments', header: t('structures.columns.installments'), cell: (row) => row.installments },
-          {
-            id: 'status',
-            header: t('structures.columns.status'),
-            cell: (row) => (
-              <StatusIndicator type={STATUS_TYPE[row.status]}>{t(`structures.status.${row.status}`)}</StatusIndicator>
-            ),
-          },
-          ...(canApprove || canEdit
-            ? [
-                {
-                  id: 'actions',
-                  header: t('structures.columns.actions'),
-                  cell: (row: FeeStructureRow) =>
-                    row.status === 'draft' && (
-                      <SpaceBetween direction="horizontal" size="s">
-                        {canApprove && (
-                          <Button
-                            variant="inline-link"
-                            ariaLabel={t('structures.approveLabel', { name: row.name })}
-                            onClick={() => setPending(row)}
-                          >
-                            {t('structures.approve')}
-                          </Button>
-                        )}
-                        {canEdit && (
-                          <Button
-                            variant="inline-link"
-                            ariaLabel={t('structures.editLabel', { name: row.name })}
-                            href={`/fees/structures/${row.id}/edit`}
-                            onFollow={(event) => {
-                              event.preventDefault();
-                              router.push(`/fees/structures/${row.id}/edit`);
-                            }}
-                          >
-                            {t('structures.edit')}
-                          </Button>
-                        )}
-                        {canEdit && (
-                          <Button
-                            variant="inline-link"
-                            ariaLabel={t('structures.deleteLabel', { name: row.name })}
-                            onClick={() => setRemoving(row)}
-                          >
-                            {t('structures.delete')}
-                          </Button>
-                        )}
-                      </SpaceBetween>
-                    ),
-                },
-              ]
-            : []),
-        ]}
+        items={structures}
+        columns={columns}
+        search={(structure) => `${structure.name} ${structure.classes}`}
+        searchPlaceholder={t('structures.searchPlaceholder')}
+        empty={{ icon: 'fees', heading: t('structures.empty.heading'), body: t('structures.empty.body'), action: canEdit && link(NEW, t('structures.add')) }}
       />
       <Modal
         visible={Boolean(pending)}

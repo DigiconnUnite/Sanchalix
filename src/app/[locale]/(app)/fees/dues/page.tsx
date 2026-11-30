@@ -1,8 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { DuesTable } from '@/features/fees/DuesTable';
-import type { RequestContext } from '@/server/auth/context';
-import { can } from '@/server/auth/permissions';
+import { allowed, type RequestContext } from '@/server/auth/context';
 import { listDues } from '@/server/modules/fees/queries';
 import { ListDues } from '@/server/modules/fees/schemas';
 import { pageContext } from '../../pageContext';
@@ -19,11 +18,11 @@ export default async function DuesPage({
 }) {
   const ctx = await pageContext('fees.invoice.read');
   const query = ListDues.parse(await searchParams);
-  const canCollect = can(ctx.role, 'fees.payment.create');
+  const canCollect = allowed(ctx, 'fees.payment.create');
   return (
     <Suspense
       key={JSON.stringify(query)}
-      fallback={<DuesTable ageing={query.ageing} pageSize={query.pageSize} canCollect={canCollect} data={null} />}
+      fallback={<DuesTable ageing={query.ageing} canCollect={canCollect} data={null} />}
     >
       <Dues ctx={ctx} query={query} canCollect={canCollect} />
     </Suspense>
@@ -34,7 +33,7 @@ async function Dues({ ctx, query, canCollect }: { ctx: RequestContext; query: Li
   return (
     <DuesTable
       ageing={query.ageing}
-      pageSize={query.pageSize}
+     
       canCollect={canCollect}
       data={await listDues(ctx, query)}
     />

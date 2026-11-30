@@ -11,6 +11,18 @@ const schema = new Schema(
     activeSchoolId: { type: Schema.Types.ObjectId, ref: 'School' },
     expires: { type: Date, required: true },
     totpPending: { type: Boolean, default: false },
+    // Platform support viewing a school as one of its roles: read-only and time-boxed (ADR-032).
+    viewAs: {
+      _id: false,
+      type: {
+        schoolId: { type: Schema.Types.ObjectId, ref: 'School' },
+        role: { type: String, enum: ROLE_KEYS },
+        until: Date,
+        breakGlass: Boolean,
+        reason: String,
+      },
+      default: null,
+    },
     ip: String,
     userAgent: String,
   },

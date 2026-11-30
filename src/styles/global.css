@@ -65,6 +65,11 @@
   transform: scale(1.25);
 }
 
+/* ADR-020: the header's icon-only buttons (notifications, theme) get the same 20px glyph as the menu toggle. */
+.vw-top-nav [class*='awsui_button-no-text_'] [class*='awsui_icon_'] {
+  transform: scale(1.25);
+}
+
 /* ADR-020: navigation icons stay 20px when the navigation collapses. Cloudscape centres a 16px icon in the
    rail's 30px circle, so the inset is recalculated for 20px to keep the icon in the middle. */
 [class*='awsui_link--collapsed_']:has([class*='awsui_item-icon_']) {
@@ -186,6 +191,21 @@ body {
   }
 }
 
+/* The two logo boxes together span the navigation panel's 240px width (navigationWidth in AppShell), so the divider under the header
+   lines up with the panel's edge. */
+@media (min-width: 689px) {
+  .vw-top-nav:not(.vw-public-nav) > .vw-platform-logo:not(.vw-maker-logo) {
+    inline-size: 184px;
+    padding-inline: 22px;
+  }
+}
+
+/* On a phone the marketing header folds its links into one menu button; at Cloudscape's 16px its glyph is too
+   small to spot beside the 54px logo, so it is drawn at 24px. */
+.vw-public-nav [data-utility-special='menu-trigger'] [class*='awsui_icon_'] {
+  transform: scale(1.5);
+}
+
 .vw-public-nav [class*='awsui_identity_'] [class*='awsui_title_']::before {
   content: '';
   display: inline-block;
@@ -212,6 +232,10 @@ body {
   }
 }
 
+body:has(.vw-hero-art) {
+  overflow-x: clip;
+}
+
 /* The home page footer carries awsui-context-top-navigation, so it takes the header's palette and the page
    closes with the same band that opens it. Its content lines up with the 1040px page column above. */
 .vw-public-footer {
@@ -227,18 +251,66 @@ body {
   background: var(--vw-blog-cover-image) center bottom / auto 88% no-repeat #ffedd5;
 }
 
-.vw-public-footer-inner {
-  max-inline-size: 1040px;
-  margin-inline: auto;
+.vw-public-footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-xl-gtl6hi, 32px) var(--space-xxxl-pjngik, 40px);
+}
+
+.vw-public-footer-brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-xl-gtl6hi, 32px);
+}
+
+.vw-public-footer-about {
+  max-inline-size: 38ch;
+}
+
+@media (max-width: 900px) {
+  .vw-public-footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .vw-public-footer-grid > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 480px) {
+  .vw-public-footer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.vw-public-footer-logo {
+  inline-size: 160px;
+  block-size: 48px;
+  background: url('/logo/sanchalix-white.svg') left center / contain no-repeat;
 }
 
 .vw-public-footer-legal {
+  align-items: flex-start;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--space-xs-m9b7jf, 8px) var(--space-m-dsumyt, 16px);
-  padding-block-start: var(--space-m-dsumyt, 16px);
+  padding-block-start: var(--space-l-01uow3, 20px);
   border-block-start: var(--border-divider-section-width-dlkb8v, 1px) solid var(--color-border-divider-default-diwd4w);
+}
+
+.vw-public-footer-legal-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-xs-m9b7jf, 8px);
+}
+
+@media (max-width: 480px) {
+  .vw-public-footer-legal-end {
+    align-items: flex-start;
+  }
 }
 
 .vw-auth-page {
@@ -433,6 +505,19 @@ body {
   background-size: 60%;
 }
 
+/* Card and table titles (h2) are drawn one step smaller, at the h3 size, so they do not outweigh the data under them. */
+[class*='awsui_heading-text-variant-h2_'] {
+  font-size: var(--font-size-heading-m-cqvsuv, 18px) !important;
+  line-height: var(--line-height-heading-m-d6lkzb, 22px) !important;
+  letter-spacing: var(--letter-spacing-heading-m-iab0ug, -0.01em) !important;
+}
+
+[class*='awsui_header_'] [class*='awsui_heading-text-variant-h2_'] {
+  font-size: var(--font-size-heading-s-hm1hv8, 16px) !important;
+  line-height: var(--line-height-heading-s-3z7qjv, 20px) !important;
+  letter-spacing: var(--letter-spacing-heading-s-kfu48f, -0.005em) !important;
+}
+
 /* ADR-020: a line divides the title row of every card and table from what is under it. Cloudscape draws this
    border itself but fixes it at 0px and transparent, with no option. A header with nothing under it gets no line.
    The padding on both sides of the line is evened out, so the title is not pressed against it. */
@@ -467,6 +552,46 @@ body {
 
 [class*='awsui_content-inner_'][class*='awsui_with-paddings_'][class*='awsui_with-header_'] {
   padding-block-start: var(--space-scaled-m-lfeh3i, 16px) !important;
+}
+
+[class*='awsui_content-wrapper_'] > [class*='awsui_header_']:has(.vw-blog-topic) {
+  padding-block: var(--space-xs-m9b7jf, 8px) !important;
+}
+
+.vw-blog-card {
+  cursor: pointer !important;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+/* The title link stretches over the whole card, so the card is one target and one tab stop. */
+.vw-blog-card a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.vw-blog-card:hover,
+.vw-blog-card:focus-within {
+  background-color: var(--color-background-dropdown-item-hover-pvfsrg, #f3f3f7) !important;
+  border-color: var(--color-border-item-focused-sewkzn, currentColor) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vw-blog-card {
+    transition: none;
+  }
+}
+
+.vw-blog-topic {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs-m9b7jf, 8px);
+}
+
+.vw-blog-topic > * {
+  font-size: var(--font-size-body-s-89y7qg, 12px) !important;
+  line-height: var(--line-height-body-s-gako33, 16px) !important;
 }
 
 /* ADR-020: on desktop only the content area scrolls, so the scrollbar starts under the breadcrumb row instead of
@@ -519,4 +644,541 @@ body {
   [class*='awsui_toolbar-container_'] {
     display: none !important;
   }
+}
+
+/* ADR-028: the month view of the school calendar. A week is a row of seven square days, joined by hairlines. */
+.vw-month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--border-divider-section-width-dlkb8v, 1px);
+  max-inline-size: 1240px;
+  margin-inline: auto;
+  overflow: hidden;
+  background: var(--color-border-divider-default-diwd4w);
+  border: var(--border-divider-section-width-dlkb8v, 1px) solid var(--color-border-divider-default-diwd4w);
+  border-radius: var(--border-radius-container-33hhdh, 16px);
+}
+
+.vw-month-row {
+  display: contents;
+}
+
+.vw-month-head,
+.vw-month-day {
+  min-inline-size: 0;
+  padding: var(--space-xs-m9b7jf, 8px);
+  overflow-wrap: anywhere;
+  background: var(--color-background-container-content-mjfil9);
+}
+
+.vw-month-head {
+  background: var(--color-background-input-disabled-pyvhb1);
+}
+
+.vw-month-day {
+  aspect-ratio: 1;
+}
+
+.vw-month-day[data-weekend],
+.vw-month-day[data-blank] {
+  background: var(--color-background-input-disabled-pyvhb1);
+}
+
+.vw-month-day[data-today] {
+  background: color-mix(in srgb, var(--color-border-item-focused-sewkzn) 14%, var(--color-background-container-content-mjfil9));
+}
+
+@media (max-width: 800px) {
+  .vw-month-day {
+    aspect-ratio: auto;
+    min-block-size: 72px;
+    padding: var(--space-xxs, 4px);
+  }
+}
+
+/* A blog post's body, in the editor and on the public page. */
+.vw-prose {
+  color: var(--color-text-body-default-b2us04, inherit);
+  font-size: var(--font-size-heading-s-hm1hv8, 16px);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.vw-prose > * + * {
+  margin-block-start: var(--space-m-n8iq8o, 16px);
+}
+
+.vw-prose h2,
+.vw-prose h3,
+.vw-prose h4 {
+  line-height: 1.3;
+  margin-block-start: var(--space-xl-gtl6hi, 32px);
+}
+
+.vw-prose h2 {
+  font-size: var(--font-size-heading-l-cax9xk, 24px);
+}
+
+.vw-prose h3 {
+  font-size: var(--font-size-heading-m-cqvsuv, 20px);
+}
+
+.vw-prose h4 {
+  font-size: var(--font-size-heading-s-hm1hv8, 18px);
+}
+
+.vw-prose ul,
+.vw-prose ol {
+  padding-inline-start: var(--space-xl-gtl6hi, 32px);
+}
+
+.vw-prose a {
+  color: var(--color-text-link-default-qabnuk, inherit);
+  text-decoration: underline;
+}
+
+.vw-prose blockquote {
+  margin-inline: 0;
+  padding-inline-start: var(--space-m-n8iq8o, 16px);
+  border-inline-start: 4px solid var(--color-border-divider-default-diwd4w);
+  color: var(--color-text-body-secondary-66ygbb);
+}
+
+.vw-prose img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--border-radius-container-33hhdh, 8px);
+}
+
+.vw-prose img.ProseMirror-selectednode {
+  outline: 2px solid var(--color-border-item-focused-sewkzn);
+}
+
+.vw-prose table {
+  border-collapse: collapse;
+  inline-size: 100%;
+  table-layout: fixed;
+}
+
+.vw-prose th,
+.vw-prose td {
+  border: 1px solid var(--color-border-divider-default-diwd4w);
+  padding: var(--space-xs-m9b7jf, 8px);
+  vertical-align: top;
+}
+
+.vw-prose th {
+  background: var(--color-background-container-header-irktp5);
+  text-align: start;
+}
+
+/* The blog editor fills the console's content area edge to edge (the shell drops its padding there), so the three columns scroll on their own. */
+.vw-composer {
+  display: flex;
+  flex-direction: column;
+  block-size: calc(100vh - 5.75rem);
+  min-block-size: 480px;
+  background: var(--color-background-layout-main-y4565g);
+}
+
+.vw-composer-toolbar {
+  display: flex;
+  align-items: center;
+  padding: var(--space-xs-m9b7jf, 8px) var(--space-l-dpyxli, 20px);
+  border-block-end: 1px solid var(--color-border-divider-default-diwd4w);
+}
+
+.vw-composer-toolbar {
+  position: relative;
+  z-index: 2;
+  justify-content: center;
+}
+
+.vw-composer-body {
+  flex: 1;
+  min-block-size: 0;
+  display: grid;
+  grid-template-columns: minmax(260px, 300px) minmax(0, 1fr) minmax(280px, 320px);
+}
+
+.vw-composer-body > * {
+  overflow-y: auto;
+}
+
+.vw-pane {
+  scrollbar-width: none;
+  padding: var(--space-l-dpyxli, 20px);
+  background: var(--color-background-container-content-mjfil9);
+}
+
+.vw-pane::-webkit-scrollbar {
+  display: none;
+}
+
+.vw-composer-main {
+  border-inline: 1px solid var(--color-border-divider-default-diwd4w);
+  display: flex;
+  flex-direction: column;
+  overflow-y: hidden;
+}
+
+.vw-composer-scroll {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  padding-inline: var(--space-l-dpyxli, 20px);
+}
+
+.vw-composer-scroll > * {
+  max-inline-size: 760px;
+  margin-inline: auto;
+}
+
+@media (max-width: 1000px) {
+  .vw-composer-body {
+    display: block;
+    overflow-y: auto;
+  }
+
+}
+
+.vw-editor .ProseMirror {
+  min-block-size: 60vh;
+  padding: var(--space-l-dpyxli, 20px) 0;
+  outline: none;
+}
+
+.vw-editor .ProseMirror:focus-visible {
+  outline: 2px solid var(--color-border-item-focused-sewkzn);
+  outline-offset: 4px;
+}
+
+/* The guide's menu is docked to the left edge under the 57px sticky header, like the app's navigation panel. */
+.vw-guide {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  align-items: start;
+}
+
+.vw-guide-nav {
+  position: sticky;
+  inset-block-start: 57px;
+  block-size: calc(100svh - 57px);
+  box-sizing: border-box;
+  overflow-y: auto;
+  padding: var(--space-m-dsumyt, 16px) var(--space-s-kll7oj, 12px);
+  background: var(--color-background-container-content-mjfil9);
+  border-inline-end: var(--border-divider-section-width-dlkb8v, 1px) solid var(--color-border-divider-default-diwd4w);
+}
+
+.vw-guide-nav-narrow {
+  display: none;
+}
+
+.vw-guide-content {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: calc(760px + 2 * var(--space-xxxl-pjngik, 40px));
+  margin-inline: auto;
+  padding: var(--space-xl-6jh0ay, 24px) var(--space-xxxl-pjngik, 40px);
+}
+
+/* A guide diagram. It carries its own warm backdrop in both modes, like the blog covers, because the shapes are
+   drawn for a light ground. */
+.vw-guide-figure {
+  aspect-ratio: 8 / 3;
+  background: var(--vw-guide-image) center / contain no-repeat #ffedd5;
+  border-radius: var(--border-radius-container-33hhdh, 16px);
+}
+
+.vw-guide-list {
+  margin: 0;
+  padding-inline-start: var(--space-l-dpyxli, 20px);
+  display: grid;
+  gap: var(--space-xs-m9b7jf, 8px);
+}
+
+@media (max-width: 900px) {
+  .vw-guide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vw-guide-nav {
+    position: static;
+    block-size: auto;
+    overflow-y: visible;
+    border-inline-end: 0;
+  }
+
+  .vw-guide-content {
+    padding: var(--space-l-dpyxli, 20px);
+  }
+
+  .vw-guide-nav-wide {
+    display: none;
+  }
+
+  .vw-guide-nav-narrow {
+    display: block;
+  }
+}
+
+.vw-article-column {
+  max-inline-size: 760px;
+  margin-inline: auto;
+}
+
+.vw-article-cover {
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+  border-radius: var(--border-radius-container-33hhdh, 16px);
+  border: var(--border-divider-section-width-dlkb8v, 1px) solid var(--color-border-divider-default-diwd4w);
+}
+
+.vw-blog-photo {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* The brand orange outlines the setup wizard's modal so it reads as its own surface over the dimmed page. The
+   dialog's direct container is the modal's own box; containers inside it are deeper and keep their look. */
+[class*='awsui_dialog_']:has([data-onboarding]) > [class*='awsui_container_'] {
+  border: 1px solid var(--color-border-button-normal-default-5u0s6m);
+  /* The modal's own rule sets the top border to zero width with a more specific selector. */
+  border-block-start: 1px solid var(--color-border-button-normal-default-5u0s6m) !important;
+}
+
+/* ADR-029 (amended): the setup modal is a step rail beside the step. Its title moves into the rail, so the
+   modal header is hidden; it still names the dialog for screen readers, and Escape and Finish later close it. */
+[class*="awsui_dialog_"]:has([data-onboarding]) > [class*="awsui_container_"] > [class*="awsui_header_"] {
+  display: none;
+}
+
+[class*="awsui_dialog_"]:has([data-onboarding]) > [class*="awsui_container_"] {
+  overflow: hidden;
+}
+
+.vw-setup {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  block-size: min(680px, calc(100svh - 96px));
+}
+
+/* The rail is the Sanchalix accent scale (providers.tsx) from its darkest step, 1000, down to 800, the same in
+   light and dark mode, so its text is fixed white rather than a mode token. The glow at its foot is step 400, as
+   on the page banners, and lights the step illustration standing on the bottom edge. */
+.vw-setup-rail {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  overflow: hidden auto;
+  color: #fff;
+  background:
+    radial-gradient(ellipse 120% 45% at 50% 100%, rgb(251 146 60 / 55%) 0%, rgb(251 146 60 / 18%) 50%, transparent 100%),
+    linear-gradient(180deg, #2a0c03 0%, #431407 55%, #7c2d12 100%);
+}
+
+.vw-setup-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s-kll7oj, 12px);
+  padding: var(--space-l-dpyxli, 20px);
+  border-block-end: 1px solid rgb(255 255 255 / 15%);
+  font-size: var(--font-size-heading-m-cqvsuv, 18px);
+  font-weight: var(--font-weight-heading-m-f9aiaz, 700);
+  line-height: var(--line-height-heading-m-d6lkzb, 22px);
+}
+
+.vw-setup-brand img {
+  inline-size: 32px;
+  block-size: 32px;
+}
+
+.vw-setup-rail ol {
+  margin: 0;
+  padding: var(--space-m-n8iq8o, 16px) var(--space-s-kll7oj, 12px);
+  list-style: none;
+}
+
+.vw-setup-rail button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s-kll7oj, 12px);
+  inline-size: 100%;
+  min-block-size: 36px;
+  padding: var(--space-xs-m9b7jf, 8px);
+  border: 0;
+  border-radius: var(--border-radius-item-mitz8h, 8px);
+  background: none;
+  color: rgb(255 255 255 / 75%);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.vw-setup-rail button:hover:not(:disabled) {
+  background: rgb(255 255 255 / 8%);
+}
+
+.vw-setup-rail button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+
+.vw-setup-rail button:disabled {
+  color: rgb(255 255 255 / 50%);
+  cursor: default;
+}
+
+.vw-setup-rail button[aria-current="step"] {
+  color: #fff;
+  font-weight: 700;
+}
+
+.vw-setup-number {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+  font-size: 12px;
+}
+
+.vw-setup-rail [aria-current="step"] .vw-setup-number {
+  border-color: var(--color-background-button-primary-default-x6ecit);
+  background: var(--color-background-button-primary-default-x6ecit);
+  color: var(--color-text-button-primary-default-twcxgo);
+}
+
+.vw-setup-optional {
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.vw-setup-main {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.vw-setup-head {
+  padding: var(--space-m-n8iq8o, 16px) var(--space-l-dpyxli, 20px);
+  border-block-end: 1px solid var(--color-border-divider-default-diwd4w);
+  text-align: center;
+}
+
+.vw-setup-head:focus-visible {
+  outline: 2px solid var(--color-border-item-focused-sewkzn);
+  outline-offset: -2px;
+}
+
+.vw-setup-body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  padding: var(--space-l-dpyxli, 20px);
+}
+
+.vw-setup-art {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 0;
+  max-block-size: 200px;
+  margin-block-start: auto;
+  padding: var(--space-m-n8iq8o, 16px) var(--space-m-n8iq8o, 16px) 0;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.vw-setup-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-xs-m9b7jf, 8px);
+  padding: var(--space-m-n8iq8o, 16px) var(--space-l-dpyxli, 20px);
+  border-block-start: 1px solid var(--color-border-divider-default-diwd4w);
+}
+
+/* On a phone the rail shrinks to the title bar; the step count above the heading tells where the admin is. */
+@media (max-width: 688px) {
+  .vw-setup {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    block-size: calc(100svh - 48px);
+  }
+
+  .vw-setup-rail ol,
+  .vw-setup-art {
+    display: none;
+  }
+}
+
+/* ADR-030 (amended): a school's website is built from Cloudscape like the rest of the platform. These few rules
+   cover what Cloudscape has no component for: a picture that fills its frame, and text that keeps its line breaks. */
+.vw-site-cover {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.vw-site-hero-photo {
+  aspect-ratio: 4 / 3;
+  block-size: auto;
+  border-radius: 8px;
+}
+
+.vw-site-initials {
+  display: grid;
+  place-items: center;
+  block-size: 100%;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  font-size: 2.5rem;
+  font-weight: 700;
+}
+
+/* The draft notice is the first thing on the page: light in the middle, where the words are, and dark at both ends.
+   The colours are steps of the accent scale in providers.tsx, fixed in both modes so the dark text stays readable. */
+.vw-site-preview {
+  margin: 0;
+  padding: 8px 16px;
+  background: linear-gradient(90deg, #7c2d12 0%, #fed7aa 30%, #fed7aa 70%, #7c2d12 100%);
+  color: #431407;
+  font: 700 14px/20px 'Open Sans', 'Helvetica Neue', Roboto, Arial, sans-serif;
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .vw-site-preview {
+    background: linear-gradient(90deg, #7c2d12 0%, #fed7aa 12%, #fed7aa 88%, #7c2d12 100%);
+  }
+}
+
+.vw-site-quote {
+  margin: 0;
+}
+
+.vw-site-quote blockquote {
+  margin: 0 0 12px;
+}
+
+.vw-site-prose {
+  max-inline-size: 70ch;
+  white-space: pre-line;
+}
+
+/* Off screen, not display:none, because some bots skip fields that are hidden that way. */
+.vw-site-honey {
+  position: absolute;
+  inset-inline-start: -10000px;
+}
+
+.vw-gallery-thumb {
+  object-fit: cover;
+  border-radius: 8px;
 }

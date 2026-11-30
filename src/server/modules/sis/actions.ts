@@ -5,7 +5,9 @@ import { withAction } from '@/server/action';
 import { audit } from '@/server/audit';
 import { requirePermission } from '@/server/auth/context';
 import { getTranslations } from 'next-intl/server';
+import { Types } from 'mongoose';
 import { z } from 'zod';
+import { IssueCertificate, issueCertificate as issue } from './certificates';
 import { removeDocument, verifyDocument } from './documents';
 import { importStudents as importService } from './importService';
 import { GuardianUpdate, ImportStudents, OptionalSubjects, StudentInput, StudentUpdate, TransferStudent, WithdrawStudent } from './schemas';
@@ -153,5 +155,17 @@ export async function withdrawStudent(input: unknown) {
       reason,
     });
     return { name: student.name };
+  });
+}
+
+export async function issueCertificate(input: unknown) {
+  return withAction('sis.certificate.create', async () => {
+    const ctx = await requirePermission('sis.certificate.create');
+    const data = IssueCertificate.parse(input);
+    const certificate = await issue(ctx, data);
+    await audit(ctx, 'sis.certificate.create', { type: 'student', id: new Types.ObjectId(certificate.studentId) }, {
+      after: { type: data.type, certificateNo: certificate.certificateNo },
+    });
+    return { id: certificate.id, certificateNo: certificate.certificateNo };
   });
 }

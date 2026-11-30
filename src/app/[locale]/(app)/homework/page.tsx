@@ -1,8 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { HomeworkTable } from '@/features/homework/Homework';
-import type { RequestContext } from '@/server/auth/context';
-import { can } from '@/server/auth/permissions';
+import { allowed, type RequestContext } from '@/server/auth/context';
 import { ListHomework } from '@/server/modules/homework/schemas';
 import { listHomework } from '@/server/modules/homework/service';
 import { pageContext } from '../pageContext';
@@ -23,7 +22,7 @@ export default async function HomeworkPage({
   const params = await searchParams;
   const query = ListHomework.parse(params);
   const shared: Shared = {
-    canCreate: can(ctx.role, 'homework.assignment.create'),
+    canCreate: allowed(ctx, 'homework.assignment.create'),
     created: typeof params.created === 'string' ? params.created.slice(0, 120) : null,
   };
   return (

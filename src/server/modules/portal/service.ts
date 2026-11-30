@@ -2,11 +2,13 @@ import 'server-only';
 import { Types } from 'mongoose';
 import { z } from 'zod';
 import { AppError } from '@/lib/appError';
-import { todayIn, weekdayOf } from '@/lib/dates';
+import { daysBefore, todayIn, weekdayOf } from '@/lib/dates';
 import type { RequestContext } from '@/server/auth/context';
 import { Enrollment } from '@/server/models/enrollment';
 import { Guardian } from '@/server/models/guardian';
 import { Homework } from '@/server/models/homework';
+import { Submission } from '@/server/models/submission';
+import type { RosterStatus } from '@/server/modules/homework/submissions';
 import { School } from '@/server/models/school';
 import { Section } from '@/server/models/section';
 import { Student } from '@/server/models/student';
@@ -14,7 +16,7 @@ import { Subject } from '@/server/models/subject';
 import { User } from '@/server/models/user';
 import { listUpcoming } from '@/server/modules/calendar/events';
 import { latestPublishedCardId } from '@/server/modules/exams/reportCards';
-import { getStudentResults, type StudentResult } from '@/server/modules/exams/service';
+import { getStudentResults, type StudentResult, type UpcomingPaper, upcomingPapers } from '@/server/modules/exams/service';
 import { getStudentAttendance, getStudentFees } from '@/server/modules/sis/queries';
 import { getTimetable } from '@/server/modules/timetable/service';
 import { createAccount } from '@/server/modules/users/service';
@@ -107,6 +109,7 @@ export type PortalHome = {
     instructions: string;
     dueOn: string;
     attachments: { id: string; fileName: string }[];
+    status: RosterStatus;
   }[];
   attendance: Awaited<ReturnType<typeof getStudentAttendance>>;
   fees: Awaited<ReturnType<typeof getStudentFees>>;
@@ -114,6 +117,7 @@ export type PortalHome = {
   /** Published results only: marks still being entered or checked are not shown to families. */
   results: StudentResult[];
   reportCardId: string | null;
+  exams: UpcomingPaper[];
 };
 
 export async function getPortalHome(ctx: RequestContext, requestedId?: string): Promise<PortalHome | null> {
@@ -129,7 +133,7 @@ export async function getPortalHome(ctx: RequestContext, requestedId?: string): 
     schoolId,
     _id: { $in: students.map((candidate) => candidate.currentEnrollmentId) },
   })
-    .select('sectionId')
+    .select('sectionId classId')
     .lean();
   const sections = await Section.find({ schoolId, _id: { $in: enrollments.map((enrollment) => enrollment.sectionId) } })
     .select('displayName')
@@ -146,26 +150,38 @@ export async function getPortalHome(ctx: RequestContext, requestedId?: string): 
   const sectionId = sectionIdOf.get(String(student.currentEnrollmentId)) ?? '';
   const school = await School.findById(schoolId).select('timezone').lean();
   const today = todayIn(school?.timezone ?? 'Asia/Kolkata');
-  const [reportCardId, results, timetable, homework, attendance, fees, upcoming] = await Promise.all([
+  const classId = enrollments.find((enrollment) => enrollment._id.equals(student.currentEnrollmentId))?.classId;
+  const [reportCardId, results, timetable, homework, attendance, fees, upcoming, exams] = await Promise.all([
     latestPublishedCardId(ctx, id),
     getStudentResults(ctx, id, true),
     getTimetable(ctx, sectionId),
     Types.ObjectId.isValid(sectionId)
-      ? Homework.find({ schoolId, sectionIds: sectionId, status: 'published', dueOn: { $gte: today } })
+      ? // The last week's homework stays on the list, so work that is overdue isn't forgotten.
+        Homework.find({ schoolId, sectionIds: sectionId, status: 'published', dueOn: { $gte: daysBefore(today, 7) } })
           .sort({ dueOn: 1 })
-          .limit(10)
+          .limit(15)
           .select('title subjectId instructions dueOn attachments')
           .lean()
       : [],
     getStudentAttendance(ctx, id),
     getStudentFees(ctx, id),
     listUpcoming(ctx),
+    upcomingPapers(ctx, classId, today),
   ]);
   const subjects = await Subject.find({ schoolId, _id: { $in: homework.map((item) => item.subjectId) } })
     .setOptions({ withDeleted: true })
     .select('name')
     .lean();
   const subjectOf = new Map(subjects.map((subject) => [String(subject._id), subject.name]));
+  const handedIn = await Submission.find({ schoolId, studentId: id, homeworkId: { $in: homework.map((item) => item._id) } })
+    .select('homeworkId status isLate')
+    .lean();
+  const submissionOf = new Map(handedIn.map((submission) => [String(submission.homeworkId), submission]));
+  const statusOf = (item: { _id: unknown; dueOn: string }): RosterStatus => {
+    const submission = submissionOf.get(String(item._id));
+    if (!submission) return item.dueOn < today ? 'missing' : 'pending';
+    return submission.status === 'evaluated' ? 'evaluated' : submission.isLate ? 'late' : 'submitted';
+  };
   const weekday = weekdayOf(today);
 
   return {
@@ -184,11 +200,15 @@ export async function getPortalHome(ctx: RequestContext, requestedId?: string): 
       instructions: item.instructions,
       dueOn: item.dueOn,
       attachments: (item.attachments ?? []).map((file) => ({ id: String(file._id), fileName: file.fileName })),
-    })),
+      status: statusOf(item),
+    }))
+      // A missing piece of work comes first, then what is due soonest.
+      .sort((a, b) => Number(b.status === 'missing') - Number(a.status === 'missing') || a.dueOn.localeCompare(b.dueOn)),
     attendance,
     fees,
     upcoming,
     results,
     reportCardId,
+    exams,
   };
 }
