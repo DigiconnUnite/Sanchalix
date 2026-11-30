@@ -76,6 +76,11 @@ export type Permission =
   | 'hr.leave.read'
   | 'hr.leave.create'
   | 'hr.leave.approve'
+  | 'hr.payroll.read'
+  | 'hr.payroll.create'
+  | 'hr.payroll.approve'
+  | 'hr.payroll.publish'
+  | 'hr.payslip.read'
   | 'users.user.read'
   | 'users.user.create'
   | 'users.user.update'
@@ -102,6 +107,8 @@ const PTM_MANAGE: readonly Permission[] = ['comms.ptm.read', 'comms.ptm.manage']
 const OWN_LEAVE: readonly Permission[] = ['hr.leave.read', 'hr.leave.create'];
 // Staff mark themselves present by scanning the code at the entrance.
 const OWN_CHECKIN: readonly Permission[] = ['hr.checkin.create'];
+// Every member of staff can open their own payslips once a run is paid.
+const OWN_PAYSLIPS: readonly Permission[] = ['hr.payslip.read'];
 
 const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
   super_admin: ['platform.school.read', 'platform.school.create', 'platform.school.update', 'platform.audit.read', 'platform.blog.read', 'platform.blog.manage'],
@@ -122,6 +129,8 @@ const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     ...OWN_CHECKIN,
     'hr.leave.read',
     'hr.leave.approve',
+    'hr.payroll.read',
+    ...OWN_PAYSLIPS,
     'settings.school.update',
     'settings.export',
     'website.manage',
@@ -176,6 +185,9 @@ const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     ...OWN_CHECKIN,
     'hr.leave.read',
     'hr.leave.approve',
+    'hr.payroll.read',
+    'hr.payroll.approve',
+    ...OWN_PAYSLIPS,
     'comms.announcement.create',
     'comms.emergency.send',
     'sis.student.read',
@@ -208,6 +220,7 @@ const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     'exams.mark.update',
     ...OWN_LEAVE,
     ...OWN_CHECKIN,
+    ...OWN_PAYSLIPS,
     'sis.student.read',
     'attendance.record.read',
     'attendance.record.create',
@@ -223,6 +236,10 @@ const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     ...MESSAGES,
     ...OWN_LEAVE,
     ...OWN_CHECKIN,
+    ...OWN_PAYSLIPS,
+    'hr.payroll.read',
+    'hr.payroll.create',
+    'hr.payroll.publish',
     'fees.structure.read',
     'fees.structure.update',
     'fees.discount.read',
@@ -231,8 +248,8 @@ const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     'fees.payment.read',
     'fees.payment.create',
   ],
-  librarian: [...EVERYONE, ...OWN_LEAVE, ...OWN_CHECKIN],
-  transport_manager: [...EVERYONE, ...OWN_LEAVE, ...OWN_CHECKIN],
+  librarian: [...EVERYONE, ...OWN_LEAVE, ...OWN_CHECKIN, ...OWN_PAYSLIPS],
+  transport_manager: [...EVERYONE, ...OWN_LEAVE, ...OWN_CHECKIN, ...OWN_PAYSLIPS],
 };
 
 export const can = (role: RoleKey, permission: Permission) => ROLE_PERMISSIONS[role].includes(permission);

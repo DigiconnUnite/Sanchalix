@@ -9,7 +9,7 @@ import SpaceBetween from '@cloudscape-design/components/space-between';
 import { getTranslations } from 'next-intl/server';
 import { type IconKey, svg } from '@/components/icons';
 import { getEntry, PublicPage } from '@/features/marketing/PublicPage';
-
+import { Hero } from '@/features/marketing/Hero';
 export async function generateMetadata() {
   const t = await getTranslations('marketing');
   // The tagline already carries the product name, so the usual "· Sanchalix" suffix is left off.
@@ -42,49 +42,26 @@ export default async function WelcomePage() {
         disableOverlap
         maxContentWidth={1040}
         headerVariant="high-contrast"
-        header={
-          <div className="vw-hero">
-            <Box padding={{ top: 'xxxl' }} textAlign="center">
-              <SpaceBetween size="l" alignItems="center">
-                <SpaceBetween size="xs" alignItems="center">
-                  <Box variant="awsui-key-label" color="text-status-warning">
-                    {t('tagline')}
-                  </Box>
-                  <Box variant="h1" fontSize="display-l" fontWeight="bold">
-                    {t('hero.title')}
-                  </Box>
-                </SpaceBetween>
-                <div className="vw-hero-lede">
-                  <Box variant="p" fontSize="heading-s" fontWeight="normal" color="text-body-secondary">
-                    {t('hero.body')}
-                  </Box>
-                </div>
-                <SpaceBetween direction="horizontal" size="xs">
-                  <Button variant="primary" href={enter.href} iconSvg={svg('signIn')}>
-                    {enter.text}
-                  </Button>
-                  <Button href="#features">{t('hero.seeFeatures')}</Button>
-                </SpaceBetween>
-              </SpaceBetween>
-            </Box>
-            <img className="vw-hero-art" src="/hero/sanchalix-hero-banner-dark-animated.svg" alt="" />
-          </div>
-        }
+        header={<Hero enter={enter} />}
       >
-        <Box padding={{ vertical: 'xl' }}>
+        <Box padding={{ vertical: "xl" }}>
           <SpaceBetween size="xxl">
             <section id="features" aria-labelledby="features-heading">
               <SpaceBetween size="l">
-                <Header variant="h2" description={t('features.description')}>
-                  <span id="features-heading">{t('features.title')}</span>
+                <Header variant="h2" description={t("features.description")}>
+                  <span id="features-heading">{t("features.title")}</span>
                 </Header>
                 <ColumnLayout columns={3} minColumnWidth={260}>
                   {FEATURES.map(({ key, icon }) => (
                     <Container key={key} fitHeight>
                       <SpaceBetween size="xs">
                         <Icon size="big" svg={svg(icon)} />
-                        <Box variant="h3">{t(`features.items.${key}.title`)}</Box>
-                        <Box color="text-body-secondary">{t(`features.items.${key}.body`)}</Box>
+                        <Box variant="h3">
+                          {t(`features.items.${key}.title`)}
+                        </Box>
+                        <Box color="text-body-secondary">
+                          {t(`features.items.${key}.body`)}
+                        </Box>
                       </SpaceBetween>
                     </Container>
                   ))}
@@ -94,8 +71,8 @@ export default async function WelcomePage() {
 
             <section id="roles" aria-labelledby="roles-heading">
               <SpaceBetween size="l">
-                <Header variant="h2" description={t('roles.description')}>
-                  <span id="roles-heading">{t('roles.title')}</span>
+                <Header variant="h2" description={t("roles.description")}>
+                  <span id="roles-heading">{t("roles.title")}</span>
                 </Header>
                 <ColumnLayout columns={4} minColumnWidth={220}>
                   {ROLES.map(({ key, icon }) => (
@@ -103,7 +80,9 @@ export default async function WelcomePage() {
                       <SpaceBetween size="xs">
                         <Icon size="medium" svg={svg(icon)} />
                         <Box variant="h3">{t(`roles.items.${key}.title`)}</Box>
-                        <Box color="text-body-secondary">{t(`roles.items.${key}.body`)}</Box>
+                        <Box color="text-body-secondary">
+                          {t(`roles.items.${key}.body`)}
+                        </Box>
                       </SpaceBetween>
                     </Container>
                   ))}
@@ -115,16 +94,24 @@ export default async function WelcomePage() {
               <Container
                 header={
                   <Header variant="h2">
-                    <span id="steps-heading">{t('steps.title')}</span>
+                    <span id="steps-heading">{t("steps.title")}</span>
                   </Header>
                 }
               >
-                <ColumnLayout columns={3} variant="text-grid" minColumnWidth={220}>
+                <ColumnLayout
+                  columns={3}
+                  variant="text-grid"
+                  minColumnWidth={220}
+                >
                   {STEPS.map((key, index) => (
                     <div key={key}>
-                      <Box variant="awsui-key-label">{t('steps.step', { number: index + 1 })}</Box>
+                      <Box variant="awsui-key-label">
+                        {t("steps.step", { number: index + 1 })}
+                      </Box>
                       <Box variant="h3">{t(`steps.items.${key}.title`)}</Box>
-                      <Box color="text-body-secondary">{t(`steps.items.${key}.body`)}</Box>
+                      <Box color="text-body-secondary">
+                        {t(`steps.items.${key}.body`)}
+                      </Box>
                     </div>
                   ))}
                 </ColumnLayout>
@@ -134,10 +121,10 @@ export default async function WelcomePage() {
             <Container>
               <SpaceBetween size="m" alignItems="center">
                 <Box variant="h2" textAlign="center">
-                  {t('cta.title')}
+                  {t("cta.title")}
                 </Box>
                 <Box color="text-body-secondary" textAlign="center">
-                  {t('cta.body')}
+                  {t("cta.body")}
                 </Box>
                 <Button variant="primary" href={enter.href}>
                   {enter.text}

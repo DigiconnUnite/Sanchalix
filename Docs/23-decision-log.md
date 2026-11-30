@@ -387,6 +387,8 @@ Architecture and design decisions for Sanchalix, in a lightweight ADR format. A 
 - Schools created before this change show the wizard once until the admin finishes or it is completed for them.
 - ⚠️ Board and contact details are not edited in the wizard: the board is set by the platform at creation and the school has no contact field yet.
 
+**Amendment, 2026-11-30 (layout).** At the owner's request the modal is a two-panel layout instead of the Cloudscape `Wizard`: a rail on the left in the Sanchalix accent gradient, the same in both modes (logo, title, numbered steps, each a button once reached, and the step's illustration at its foot), and on the right the step heading, a scrolling body, and a footer with Finish later, Back and the one primary action. Cloudscape has no wizard with a full-height side rail, so the rail is custom CSS in `global.css`; the `Modal` header is hidden but still names the dialog. Focus moves to the step heading on each step change. On a phone the step list collapses and a step count sits above the heading.
+
 ## ADR-030: A public website for every school, from predesigned templates
 
 **Status.** Accepted for the MVP on 2026-11-18, at the project owner's request.

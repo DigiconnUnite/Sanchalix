@@ -33,6 +33,7 @@ import { StaffInput } from '@/server/modules/hr/schemas';
 import { createStaff } from '@/server/modules/hr/service';
 import { addDocument, verifyDocument } from '@/server/modules/sis/documents';
 import { createSubject } from '@/server/modules/timetable/service';
+import { seedGreenValleyPayroll } from './seedPayroll';
 import { seedGreenValleyWebsite } from './seedWebsite';
 
 const ADDRESS = { line1: '12 School Road', city: 'Bhopal', state: 'Madhya Pradesh', pincode: '462001' };
@@ -479,6 +480,7 @@ export async function seedGreenValleyDemo(schoolId: Types.ObjectId, domain: stri
   }
 
   await seedGreenValleyWebsite(schoolId, domain);
+  await seedGreenValleyPayroll(schoolId);
 
   return {
     staff: staff.length,

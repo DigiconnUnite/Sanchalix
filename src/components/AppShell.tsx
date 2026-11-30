@@ -111,7 +111,8 @@ export function AppShell({
     ...deeper.flatMap((segment, index) => {
       const href = `${base}/${deeper.slice(0, index + 1).join('/')}`;
       if (NO_PAGE.some((pattern) => pattern.test(href))) return [];
-      const isRecord = /^[0-9a-f]{24}$/.test(segment);
+      // A record id, or a month (a payroll run), is named by the page through useCrumb.
+      const isRecord = /^[0-9a-f]{24}$|^\d{4}-\d{2}$/.test(segment);
       const key = `crumbs.${segment}`;
       return [{ text: isRecord ? recordLabel || t('crumbs.details') : t.has(key) ? t(key) : segment, href }];
     }),

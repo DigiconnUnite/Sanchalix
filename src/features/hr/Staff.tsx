@@ -267,16 +267,23 @@ export function StaffProfileView({
   member,
   history,
   canEdit,
+  canEditSalary,
 }: {
   member: StaffProfile;
   history: HistoryEntry[] | null;
   canEdit: boolean;
+  canEditSalary: boolean;
 }) {
   const t = useTranslations('hr');
   const tLeave = useTranslations('hr.leave');
   const router = useRouter();
   useCrumb(member.name);
   const editHref = `${LIST}/${member.id}/edit`;
+  const salaryHref = `${LIST}/${member.id}/salary`;
+  const go = (href: string) => (event: CustomEvent) => {
+    event.preventDefault();
+    router.push(href);
+  };
 
   return (
     <ContentLayout
@@ -285,18 +292,18 @@ export function StaffProfileView({
           variant="h1"
           description={`${member.designation} · ${member.employeeNo}`}
           actions={
-            canEdit && (
-              <Button
-                iconSvg={svg('edit')}
-                href={editHref}
-                onFollow={(event) => {
-                  event.preventDefault();
-                  router.push(editHref);
-                }}
-              >
-                {t('profile.edit')}
-              </Button>
-            )
+            <SpaceBetween direction="horizontal" size="xs">
+              {canEditSalary && (
+                <Button iconSvg={svg('payroll')} href={salaryHref} onFollow={go(salaryHref)}>
+                  {t('profile.salary')}
+                </Button>
+              )}
+              {canEdit && (
+                <Button iconSvg={svg('edit')} href={editHref} onFollow={go(editHref)}>
+                  {t('profile.edit')}
+                </Button>
+              )}
+            </SpaceBetween>
           }
         >
           {member.name}

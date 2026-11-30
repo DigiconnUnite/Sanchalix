@@ -17,6 +17,8 @@ type ModuleKey =
   | 'admissions'
   | 'staff'
   | 'leave'
+  | 'payroll'
+  | 'payslips'
   | 'staffAttendance'
   | 'academics'
   | 'subjects'
@@ -59,6 +61,8 @@ const MODULES: (Omit<NavItem, 'text' | 'group' | 'banner'> & { key: ModuleKey; g
     permission: 'hr.attendance.read',
   },
   { key: 'leave', group: 'people', href: '/leave', icon: 'leave', permission: 'hr.leave.read' },
+  { key: 'payroll', group: 'people', href: '/staff/payroll', icon: 'payroll', permission: 'hr.payroll.read' },
+  { key: 'payslips', group: 'people', href: '/payslips', icon: 'payslip', permission: 'hr.payslip.read' },
   { key: 'academics', group: 'academics', href: '/academics/classes', icon: 'classes', permission: 'academics.class.read' },
   { key: 'subjects', group: 'academics', href: '/academics/subjects', icon: 'subjects', permission: 'academics.class.read' },
   {
@@ -160,6 +164,8 @@ const SHARED_BANNER: Partial<Record<ModuleKey, string>> = {
   ptm: 'calendarEvents',
   settings: 'users',
   website: 'dashboard',
+  payroll: 'payments',
+  payslips: 'leave',
 };
 
 async function PlatformLayout({ platform, children }: { platform: PlatformContext; children: ReactNode }) {

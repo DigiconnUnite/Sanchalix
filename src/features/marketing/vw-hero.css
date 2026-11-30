@@ -1,0 +1,135 @@
+/* Replace your existing .vw-hero* rules with this file. */
+
+.vw-hero {
+  --vw-art-h: min(max(28.4vw, 210px), 58svh); /* full width at ratio 7400:2100, but never taller than 58% of the screen */
+  position: relative;
+  isolation: isolate;
+  display: block !important;
+  padding: 0 !important; /* no leftover padding: the text is positioned from the very top below */
+  --vw-nav-h: 56px; /* height of your top navigation bar */
+  /* fallback until HeroFrame measures: exactly one screen under the nav */
+  height: max(34rem, calc(100svh - var(--vw-nav-h)));
+  /* clip only the bottom edge: the text can't spill into the next section,
+     while the full-bleed artwork can still extend past the 1040px content column */
+  clip-path: inset(-100vw -100vw 0 -100vw);
+}
+
+/* ---------- artwork: full width, pinned to the bottom ---------- */
+.vw-hero-art {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  max-width: none;
+  height: var(--vw-art-h);
+  margin-left: -50vw;
+  object-fit: cover; /* phones crop the sides instead of shrinking the scene */
+  object-position: center bottom;
+  pointer-events: none;
+  user-select: none;
+}
+/* a full-width strip is too short on a phone; a taller crop of the centre fills the band under the text */
+@media (max-width: 688px) {
+  .vw-hero { --vw-art-h: max(34svh, 210px); }
+}
+
+.vw-hero-sky { z-index: 0; }   /* clouds, birds, stars: behind the text */
+.vw-hero-front { z-index: 2; } /* buildings, people: in front of the text */
+
+/* ---------- text ---------- */
+.vw-hero .vw-hero-copy {
+  position: absolute !important; /* pinned to the top edge of the hero, so nothing can centre it */
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 1;
+  display: block !important;
+  width: 100%;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  will-change: translate, opacity;
+}
+.vw-hero .vw-hero-box {
+  max-width: 62rem; /* the text box: wide enough for two big lines, never wider */
+  margin-inline: auto;
+  padding: clamp(1.25rem, 5svh, 3rem) 1rem 0 !important; /* small, balanced top space (about 45px on a 900px-tall screen) */
+  text-align: center;
+}
+
+/* !important is needed: Cloudscape's Box sets its font size with very high-specificity selectors */
+.vw-hero .vw-hero-title {
+  font-size: clamp(2.25rem, min(1.1rem + 5.6vw, 10.5svh), 5.25rem) !important; /* also shrinks on short screens */
+  font-weight: 800 !important;
+  line-height: 1.04 !important;
+  letter-spacing: -0.03em !important;
+  text-wrap: balance;
+}
+.vw-hero-line {
+  display: block;
+}
+@media (min-width: 760px) {
+  .vw-hero-line {
+    white-space: nowrap; /* exactly two lines on tablet and desktop */
+  }
+}
+
+/* keeps text readable when a cloud drifts behind it */
+.vw-hero-copy {
+  text-shadow: 0 1px 14px rgba(5, 10, 20, 0.85);
+}
+
+.vw-hero .vw-hero-lede {
+  max-width: 40rem;
+  margin-inline: auto;
+  text-wrap: balance;
+}
+
+/* ---------- one load-in sequence ---------- */
+@keyframes vw-hero-rise {
+  from { opacity: 0; transform: translateY(14px); }
+}
+.vw-hero-layer {
+  animation: vw-hero-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--vw-delay, 0s);
+}
+.vw-hero-layer-2 { --vw-delay: 0.08s; --vw-depth: 0.03; }
+.vw-hero-layer-3 { --vw-delay: 0.16s; --vw-depth: 0.06; }
+.vw-hero-layer-4 { --vw-delay: 0.24s; --vw-depth: 0.09; }
+
+/* ---------- scroll parallax, driven by the compositor ---------- */
+@keyframes vw-hero-sink {
+  0% { translate: 0 0; opacity: 1; }
+  55% { opacity: 1; }
+  85%, 100% { opacity: 0; }
+  100% { translate: 0 calc(var(--vw-hero-h, 100svh) * 0.85); }
+}
+/* lower lines stay pinned a little longer, so the block fans out as it sinks behind the skyline */
+@keyframes vw-hero-spread {
+  to { translate: 0 calc(var(--vw-hero-h, 100svh) * var(--vw-depth, 0)); }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .vw-hero { view-timeline: --vw-hero block; }
+    .vw-hero .vw-hero-copy {
+      animation: vw-hero-sink linear both;
+      animation-timeline: --vw-hero;
+      animation-range: exit-crossing 0% exit-crossing 100%;
+    }
+    .vw-hero-layer {
+      animation:
+        vw-hero-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both,
+        vw-hero-spread linear both;
+      animation-delay: var(--vw-delay, 0s), 0s;
+      animation-timeline: auto, --vw-hero;
+      animation-range: normal, exit-crossing 0% exit-crossing 100%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vw-hero-layer { animation: none; }
+  .vw-hero-copy { will-change: auto; }
+}

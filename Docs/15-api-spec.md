@@ -156,9 +156,11 @@ const StudentInput = z.object({
 | `applyLeave` | Action | `hr.leave.create` (self) | `{ leaveTypeCode, from, to, halfDay?, reason, attachmentKey? }` | `{ id, status: 'pending' }` · `BUSINESS_RULE` for insufficient balance |
 | `decideLeave` | Action | `hr.leave.approve` | `{ id, decision: 'approved' \| 'rejected', comment?, substitutions?: { timetableSlotId, date, substituteTeacherId }[] }` | `{}` |
 | `GET /api/v1/timetable/free-teachers?date=&period=` | Route | `academics.timetable.read` | — | `{ data: { teacherId, name, sameSubject: boolean }[] }` |
-| `computePayroll` | Action | `hr.payroll.create` | `{ branchId, month: 'YYYY-MM' }` | `{ payrollRunId, exceptions: { staffId, issue }[] }` (the job runs async; the status is polled) |
-| `approvePayroll` / `markPayrollPaid` | Action | `hr.payroll.approve` / `hr.payroll.publish` | `{ payrollRunId }` | `{ bankFileUrl? }` |
-| `GET /api/v1/payslips/{id}/pdf` | Route | self or `hr.payroll.read` | — | `302` → a presigned S3 URL (60 s) |
+| `saveSalary` | Action | `hr.payroll.create` | `{ id, effectiveFrom, components: { name, type: 'earning' | 'deduction', amount (rupees) }[] (1 earning or more, up to 20, names unique), bank: { name, accountNo (9–18 digits or ''), ifsc (or '') } }` | `{ saved }`; the audit log records counts, not amounts or account numbers |
+| `computePayroll` | Action | `hr.payroll.create` | `'YYYY-MM'` (this month or earlier; the branch is the user's, else the school's default) | `{ id, month, staff, exceptions }`; runs in the request. `BUSINESS_RULE` for a future month or a run already approved |
+| `approvePayroll` / `markPayrollPaid` | Action | `hr.payroll.approve` / `hr.payroll.publish` | `payrollRunId` | `{ month }`; `BUSINESS_RULE` unless the run is `computed` / `approved`. Paid releases the payslips to staff |
+| `GET /api/v1/payroll/{id}/bank` | Route | `hr.payroll.read` | — | CSV for the bank (employee no., account name, account number, IFSC, amount) of an approved or paid run, only people with pay and an account; each download is audited |
+| `GET /api/v1/payslips/{id}/pdf` | Route | `hr.payroll.read`, or the member of staff once released | — | A4 PDF, drawn on request; anything else answers `404` |
 
 ## 4. Academics
 

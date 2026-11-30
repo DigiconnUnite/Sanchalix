@@ -17,5 +17,7 @@ export default async function StaffProfilePage({ params }: { params: Promise<{ i
   const member = await getStaffProfile(ctx, id);
   if (!member) notFound();
   const history = can(ctx.role, 'audit.log.read') ? await listHistory(ctx, 'staff', id) : null;
-  return <StaffProfileView member={member} history={history} canEdit={can(ctx.role, 'hr.staff.update')} />;
+  return <StaffProfileView member={member} history={history} canEdit={can(ctx.role, 'hr.staff.update')}
+      canEditSalary={can(ctx.role, 'hr.payroll.create')}
+    />;
 }

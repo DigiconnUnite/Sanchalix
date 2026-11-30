@@ -23,6 +23,8 @@
       "timetable": "Timetable",
       "homework": "Homework",
       "leave": "Leave",
+      "payroll": "Payroll",
+      "payslips": "Payslips",
       "users": "Users",
       "calendarEvents": "Calendar",
       "promotion": "Promotion",
@@ -50,6 +52,7 @@
       "toDark": "Switch to dark mode",
       "toLight": "Switch to light mode"
     },
+    "menu": "Menu",
     "roles": {
       "super_admin": "Super admin",
       "school_admin": "School admin",
@@ -74,6 +77,8 @@
       "details": "Details",
       "new": "Add",
       "edit": "Edit",
+      "payroll": "Payroll",
+      "salary": "Salary",
       "import": "Import",
       "marks": "Marks",
       "register": "Register",
@@ -148,6 +153,14 @@
       "leave": {
         "title": "Leave desk",
         "description": "Apply for leave, decide requests and see the days each person has left."
+      },
+      "payroll": {
+        "title": "Payroll",
+        "description": "Work out the month’s pay from attendance, get it approved, then pay and release payslips."
+      },
+      "payslips": {
+        "title": "My payslips",
+        "description": "Your pay for each month the school has paid, with a payslip to download."
       },
       "academics": {
         "title": "Classes and sections",
@@ -2241,6 +2254,172 @@
     }
   },
   "hr": {
+    "payroll": {
+      "title": "Payroll",
+      "runsTitle": "Payroll runs",
+      "runsDescription": "One run a month. The accountant computes it, the principal approves it, and the accountant marks it paid.",
+      "salariesTitle": "Salaries",
+      "salariesDescription": "The monthly pay each person is set up with. Payroll pays only people with a salary here.",
+      "run": "Run payroll",
+      "runHint": "Pay is worked out from each person’s salary and the month’s staff attendance. You can run it again until it is approved.",
+      "month": "Month",
+      "compute": "Compute payroll",
+      "cancel": "Cancel",
+      "recompute": "Compute again",
+      "approve": "Approve",
+      "markPaid": "Mark as paid",
+      "bankFile": "Download bank file",
+      "backToPayroll": "Back to payroll",
+      "fix": "Fix",
+      "view": "View",
+      "download": "Download",
+      "none": "None",
+      "totals": "Totals",
+      "payslipsTitle": "Payslips",
+      "mineTitle": "My payslips",
+      "searchStaff": "Search by employee no. or name",
+      "noSalary": "No salary set",
+      "bankSet": "Added",
+      "bankMissing": "Missing",
+      "editSalary": "Edit salary",
+      "editSalaryLabel": "Edit salary of {name}",
+      "payslipLabel": "View payslip of {name}",
+      "myPayslipLabel": "Download payslip for {month}",
+      "runTitle": "Payroll for {month}",
+      "exceptionCount": "{count, plural, one {# person needs attention} other {# people need attention}}",
+      "issues": {
+        "noSalary": "{name} has no salary set, so has no payslip.",
+        "noBank": "{name} has no bank account, so is left out of the bank file."
+      },
+      "next": {
+        "computed": "Check the payslips. The principal approves the run; until then you can fix salaries and compute again.",
+        "approved": "Approved. Download the bank file, pay the salaries, then mark the run as paid.",
+        "paid": "Paid. Staff can now see and download their payslips."
+      },
+      "done": {
+        "compute": "Payroll for {month} computed again.",
+        "approve": "Payroll for {month} approved.",
+        "paid": "Payroll for {month} marked as paid. Payslips are now with staff."
+      },
+      "confirmPaid": {
+        "title": "Mark payroll for {month} as paid?",
+        "body": "Do this only after the bank has paid the salaries. {count, plural, one {# payslip} other {# payslips}} totalling {net} will be released to staff, and the run can no longer be changed."
+      },
+      "status": {
+        "computed": "Waiting for approval",
+        "approved": "Approved, not paid",
+        "paid": "Paid"
+      },
+      "columns": {
+        "month": "Month",
+        "status": "Status",
+        "staff": "Staff paid",
+        "net": "Net pay",
+        "exceptions": "Needs attention",
+        "name": "Name",
+        "employeeNo": "Employee no.",
+        "designation": "Designation",
+        "monthlyGross": "Monthly pay",
+        "bank": "Bank account",
+        "actions": "Actions",
+        "paidDays": "Paid days",
+        "paidDaysOnly": "Paid days",
+        "lopDays": "Unpaid days",
+        "gross": "Gross pay",
+        "deductions": "Deductions",
+        "payslip": "Payslip"
+      },
+      "emptyRuns": {
+        "heading": "No payroll runs yet",
+        "body": "Run payroll for a month to work out everyone’s pay."
+      },
+      "emptySalaries": {
+        "heading": "No staff to pay",
+        "body": "Add staff first, then set each person’s salary here."
+      },
+      "emptyPayslips": {
+        "heading": "No payslips",
+        "body": "Nobody in this run has a salary set. Set salaries, then compute again."
+      },
+      "emptyMine": {
+        "heading": "No payslips yet",
+        "body": "Your payslip appears here once the school has paid a month’s salaries."
+      },
+      "noStaffRecord": {
+        "heading": "No staff record",
+        "body": "Payslips are for school staff. Ask the office to link your account to your staff record."
+      },
+      "salary": {
+        "pageTitle": "Salary",
+        "title": "Salary of {name}",
+        "components": "Monthly pay",
+        "componentsHint": "Earnings are paid for the days worked; deductions such as PF are taken in full each month.",
+        "effectiveFrom": "Applies from",
+        "name": "Name",
+        "type": "Type",
+        "amount": "Amount a month (₹)",
+        "remove": "Remove",
+        "removeLabel": "Remove {name}",
+        "line": "this line",
+        "addLine": "Add a line",
+        "types": {
+          "earning": "Earning",
+          "deduction": "Deduction"
+        },
+        "defaults": {
+          "basic": "Basic",
+          "hra": "HRA",
+          "pf": "PF"
+        },
+        "bank": "Bank account",
+        "bankHint": "Where salary is paid. Only the accountant and school leaders can see this.",
+        "accountName": "Name on the account",
+        "accountNo": "Account number",
+        "ifsc": "IFSC",
+        "ifscHint": "11 characters, for example SBIN0001234.",
+        "save": "Save salary",
+        "saved": "Salary of {name} saved. It is used the next time payroll is computed."
+      },
+      "pdf": {
+        "title": "Payslip",
+        "employee": "Name",
+        "employeeNo": "Employee no.",
+        "designation": "Designation",
+        "workingDays": "Days in the month",
+        "lopDays": "Unpaid days",
+        "paidDays": "Paid days",
+        "earnings": "Earnings",
+        "deductions": "Deductions",
+        "gross": "Gross pay",
+        "totalDeductions": "Total deductions",
+        "net": "Net pay",
+        "computer": "This is a computer-generated payslip and needs no signature."
+      },
+      "bank": {
+        "employeeNo": "Employee no.",
+        "accountName": "Account name",
+        "accountNo": "Account number",
+        "ifsc": "IFSC",
+        "amount": "Amount"
+      },
+      "errors": {
+        "notFound": "This record no longer exists.",
+        "month": "Choose a month.",
+        "future": "Payroll can be run only for this month or an earlier one.",
+        "locked": "Payroll for this month is already approved, so it can no longer be computed again.",
+        "wrongStatus": "This payroll run has moved on. Refresh the page to see where it is.",
+        "componentName": "Enter a name of up to 40 characters.",
+        "componentType": "Choose earning or deduction.",
+        "amount": "Enter an amount in rupees, such as 25000 or 25000.50.",
+        "tooManyComponents": "A salary can have up to 20 lines.",
+        "noEarning": "Add at least one earning, such as Basic.",
+        "duplicateComponent": "Each line needs a different name.",
+        "effectiveFrom": "Choose the date this salary applies from.",
+        "bankName": "Enter a name of up to 80 characters.",
+        "accountNo": "Enter 9 to 18 digits.",
+        "ifsc": "Enter an 11-character IFSC, such as SBIN0001234."
+      }
+    },
     "title": "Staff",
     "searchPlaceholder": "Search by name, employee no., designation or phone",
     "add": "Add staff member",
@@ -2457,6 +2636,7 @@
     },
     "profile": {
       "edit": "Edit",
+      "salary": "Salary and bank",
       "details": "Details",
       "account": "Sign-in account",
       "hasAccount": "Has a sign-in",

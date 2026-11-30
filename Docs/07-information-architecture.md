@@ -179,7 +179,8 @@ Pattern: `/{locale}/{module}/{resource}/{id?}/{subview?}?{query}`
 | `/admissions`, `/admissions/new`, `/admissions/{id}` | The admission pipeline and a single application | school_admin, principal |
 | `/students/promotions` | The promotion wizard | school_admin |
 | `/staff`, `/staff/{id}` | Staff directory and profile | school_admin, principal |
-| `/staff/leave`, `/staff/payroll/{month}`, `/staff/appraisals` | HR | per matrix |
+| `/staff/leave`, `/staff/payroll`, `/staff/payroll/{month}`, `/staff/{id}/salary`, `/staff/appraisals` | HR | per matrix |
+| `/payslips` | A member of staff's own released payslips | `hr.payslip.read` (every staff role) |
 | `/academics/classes`, `/academics/sections/{id}` | Classes and a section overview | school_admin, teacher |
 | `/academics/subjects/{id}` | Subject with curriculum | school_admin, teacher |
 | `/academics/timetable?section={id}` or `?teacher={id}` | Timetable view and editor | all (view), school_admin (edit) |

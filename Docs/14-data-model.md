@@ -512,9 +512,11 @@ Approval chain: staff → principal. Students → class teacher (the parent subm
 Indexes: `{ schoolId: 1, status: 1, from: 1 }`, `{ schoolId: 1, requesterId: 1, from: -1 }`.
 
 ### payrollRuns and payslips
-`payrollRuns`: `schoolId`, `branchId`, `month: 'YYYY-MM'`, `status: 'draft' | 'computed' | 'approved' | 'paid'`, `totals`, `approvedBy`.
-`payslips`: `schoolId`, `payrollRunId`, `staffId`, `workingDays`, `lopDays`, `earnings: { code, amountMinor }[]`, `deductions: { code, amountMinor }[]`, `netMinor`, `pdfKey`.
-Indexes: `{ schoolId: 1, branchId: 1, month: 1 } unique`, `{ schoolId: 1, staffId: 1, payrollRunId: 1 } unique`.
+`payrollRuns`: `schoolId`, `branchId`, `month: 'YYYY-MM'`, `status: 'computed' | 'approved' | 'paid'`, `totals: { staff, grossMinor, deductionsMinor, netMinor }`, `exceptions: { staffId, name, issue: 'noSalary' | 'noBank' }[]`, `approvedBy`, `approvedAt`, `paidBy`, `paidAt`.
+`payslips`: `schoolId`, `payrollRunId`, `staffId`, `month`, `name`, `employeeNo`, `designation`, `workingDays` (days in the month), `lopDays`, `paidDays`, `earnings: { code, name, amountMinor }[]`, `deductions: { code, name, amountMinor }[]`, `grossMinor`, `deductionsMinor`, `netMinor`, `released` (true once the run is paid; only then does the member of staff see it). Name, number and designation are copied in so a payslip keeps what was true that month. The PDF is drawn on request, not stored.
+Indexes: `{ schoolId: 1, branchId: 1, month: 1 } unique`, `{ schoolId: 1, staffId: 1, payrollRunId: 1 } unique`, `{ schoolId: 1, payrollRunId: 1 }`.
+
+**Pay rules.** Salary is for every calendar day, so Sundays and holidays are paid. A day is unpaid when the staff register marks it absent (a half day is half unpaid), when it falls in approved `LOP` leave, or when it is before `joinedOn`; a day with nothing marked counts as worked. Each earning is paid for `paidDays / workingDays` of its monthly amount, rounded to the paisa; deductions are fixed monthly amounts and never take pay below zero. A run can be computed again, replacing its payslips, until it is approved.
 
 ### appraisals
 `schoolId`, `staffId`, `cycle` ("2026–27"), `goals: { title, weight, selfRating, reviewerRating, comment }[]`, `status: 'goal_setting' | 'self_review' | 'manager_review' | 'closed'`, `reviewerId`.

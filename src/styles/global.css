@@ -200,6 +200,12 @@ body {
   }
 }
 
+/* On a phone the marketing header folds its links into one menu button; at Cloudscape's 16px its glyph is too
+   small to spot beside the 54px logo, so it is drawn at 24px. */
+.vw-public-nav [data-utility-special='menu-trigger'] [class*='awsui_icon_'] {
+  transform: scale(1.5);
+}
+
 .vw-public-nav [class*='awsui_identity_'] [class*='awsui_title_']::before {
   content: '';
   display: inline-block;
@@ -224,45 +230,6 @@ body {
   html {
     scroll-behavior: smooth;
   }
-}
-
-/* The hero is exactly the screen under the sticky header (56px plus its 1px divider), less the gap ContentLayout
-   keeps above its header. The header band's own bottom padding is cancelled by the art's negative margin, so it is
-   not subtracted here. The art is never cropped: it sits
-   on the bottom at full width, and on a short, wide screen it shrinks instead. */
-.vw-hero {
-  display: flex;
-  flex-direction: column;
-  block-size: calc(100svh - 57px - var(--awsui-content-layout-main-gap-66120l, 16px));
-}
-
-/* The art bleeds past the 1040px column to both edges of the hero band, so its sky never shows as a box. */
-.vw-hero-art {
-  display: block;
-  flex: 1 1 0;
-  min-block-size: 0;
-  inline-size: 100vw;
-  max-inline-size: none;
-  object-fit: contain;
-  object-position: center bottom;
-  margin-block: var(--space-xl-6jh0ay, 24px) calc(-1 * var(--space-content-header-padding-bottom-yv2yex, 16px));
-  margin-inline-start: calc(50% - 50vw);
-}
-
-/* On a phone the full-width art is short, so a full-screen hero would be mostly empty band. */
-@media (max-width: 688px) {
-  .vw-hero {
-    block-size: auto;
-  }
-
-  .vw-hero-art {
-    flex: none;
-  }
-}
-
-/* About 70 characters a line, the comfortable reading width. */
-.vw-hero-lede {
-  max-inline-size: 42rem;
 }
 
 body:has(.vw-hero-art) {
@@ -984,11 +951,171 @@ body:has(.vw-hero-art) {
   border-block-start: 1px solid var(--color-border-button-normal-default-5u0s6m) !important;
 }
 
-/* "Finish later" is the wizard's cancel action, which Cloudscape draws as a bare link. Here it is the secondary
-   action beside "Save and continue", so it gets the outline of a normal button. */
-[data-onboarding] [class*='awsui_cancel-button_'] {
-  border: var(--border-width-button-lffd4t, 2px) solid var(--color-border-button-normal-default-5u0s6m) !important;
-  border-radius: var(--border-radius-button-9k0hrl, 20px) !important;
+/* ADR-029 (amended): the setup modal is a step rail beside the step. Its title moves into the rail, so the
+   modal header is hidden; it still names the dialog for screen readers, and Escape and Finish later close it. */
+[class*="awsui_dialog_"]:has([data-onboarding]) > [class*="awsui_container_"] > [class*="awsui_header_"] {
+  display: none;
+}
+
+[class*="awsui_dialog_"]:has([data-onboarding]) > [class*="awsui_container_"] {
+  overflow: hidden;
+}
+
+.vw-setup {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  block-size: min(680px, calc(100svh - 96px));
+}
+
+/* The rail is the Sanchalix accent scale (providers.tsx) from its darkest step, 1000, down to 800, the same in
+   light and dark mode, so its text is fixed white rather than a mode token. The glow at its foot is step 400, as
+   on the page banners, and lights the step illustration standing on the bottom edge. */
+.vw-setup-rail {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  overflow: hidden auto;
+  color: #fff;
+  background:
+    radial-gradient(ellipse 120% 45% at 50% 100%, rgb(251 146 60 / 55%) 0%, rgb(251 146 60 / 18%) 50%, transparent 100%),
+    linear-gradient(180deg, #2a0c03 0%, #431407 55%, #7c2d12 100%);
+}
+
+.vw-setup-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s-kll7oj, 12px);
+  padding: var(--space-l-dpyxli, 20px);
+  border-block-end: 1px solid rgb(255 255 255 / 15%);
+  font-size: var(--font-size-heading-m-cqvsuv, 18px);
+  font-weight: var(--font-weight-heading-m-f9aiaz, 700);
+  line-height: var(--line-height-heading-m-d6lkzb, 22px);
+}
+
+.vw-setup-brand img {
+  inline-size: 32px;
+  block-size: 32px;
+}
+
+.vw-setup-rail ol {
+  margin: 0;
+  padding: var(--space-m-n8iq8o, 16px) var(--space-s-kll7oj, 12px);
+  list-style: none;
+}
+
+.vw-setup-rail button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s-kll7oj, 12px);
+  inline-size: 100%;
+  min-block-size: 36px;
+  padding: var(--space-xs-m9b7jf, 8px);
+  border: 0;
+  border-radius: var(--border-radius-item-mitz8h, 8px);
+  background: none;
+  color: rgb(255 255 255 / 75%);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.vw-setup-rail button:hover:not(:disabled) {
+  background: rgb(255 255 255 / 8%);
+}
+
+.vw-setup-rail button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+
+.vw-setup-rail button:disabled {
+  color: rgb(255 255 255 / 50%);
+  cursor: default;
+}
+
+.vw-setup-rail button[aria-current="step"] {
+  color: #fff;
+  font-weight: 700;
+}
+
+.vw-setup-number {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+  font-size: 12px;
+}
+
+.vw-setup-rail [aria-current="step"] .vw-setup-number {
+  border-color: var(--color-background-button-primary-default-x6ecit);
+  background: var(--color-background-button-primary-default-x6ecit);
+  color: var(--color-text-button-primary-default-twcxgo);
+}
+
+.vw-setup-optional {
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.vw-setup-main {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.vw-setup-head {
+  padding: var(--space-m-n8iq8o, 16px) var(--space-l-dpyxli, 20px);
+  border-block-end: 1px solid var(--color-border-divider-default-diwd4w);
+  text-align: center;
+}
+
+.vw-setup-head:focus-visible {
+  outline: 2px solid var(--color-border-item-focused-sewkzn);
+  outline-offset: -2px;
+}
+
+.vw-setup-body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  padding: var(--space-l-dpyxli, 20px);
+}
+
+.vw-setup-art {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 0;
+  max-block-size: 200px;
+  margin-block-start: auto;
+  padding: var(--space-m-n8iq8o, 16px) var(--space-m-n8iq8o, 16px) 0;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.vw-setup-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-xs-m9b7jf, 8px);
+  padding: var(--space-m-n8iq8o, 16px) var(--space-l-dpyxli, 20px);
+  border-block-start: 1px solid var(--color-border-divider-default-diwd4w);
+}
+
+/* On a phone the rail shrinks to the title bar; the step count above the heading tells where the admin is. */
+@media (max-width: 688px) {
+  .vw-setup {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    block-size: calc(100svh - 48px);
+  }
+
+  .vw-setup-rail ol,
+  .vw-setup-art {
+    display: none;
+  }
 }
 
 /* ADR-030 (amended): a school's website is built from Cloudscape like the rest of the platform. These few rules

@@ -414,7 +414,7 @@ Key = the key in `icons.tsx`. Component = the Reicon component. Default size is 
 | Mode toggle | `themeToggle` | `DarkLight` | Top nav mode toggle (same icon in both modes, turned 180° in dark mode; the label says which mode it switches to) |
 | Dark / light mode | `darkMode` / `lightMode` | `Moon` / `Sun2` | Profile menu → Appearance segmented control |
 | Density | `density` | `Layout` | Profile menu → Density (comfortable/compact) |
-| Menu | `menu` | `Menu` | Mobile nav toggle (through IconProvider) |
+| Menu | `menu` | `Menu` | Mobile nav toggle (through IconProvider), public site header menu on phones |
 | More actions | `more` | `MoreH` | Icon-only row action menus in tables and cards |
 | Offline | `offline` | `WifiOff` | PWA offline banner, "Saved on this device" status |
 
