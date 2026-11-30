@@ -7,11 +7,12 @@ import { getContext } from "@/server/auth/context";
 import { can } from "@/server/auth/permissions";
 import { recordVisit } from "@/server/modules/website/analytics";
 import { getPublicPage, getPublicSite } from "@/server/modules/website/public";
+import { allowed } from '@/server/auth/context';
 
 async function load(params: Promise<{ slug: string; page: string }>) {
   const [{ slug, page }, ctx] = await Promise.all([params, getContext()]);
   const preview =
-    ctx && can(ctx.role, "website.manage") ? ctx.schoolId : undefined;
+    ctx && allowed(ctx, "website.manage") ? ctx.schoolId : undefined;
   const [site, content] = await Promise.all([
     getPublicSite(slug, preview),
     getPublicPage(slug, page, preview),

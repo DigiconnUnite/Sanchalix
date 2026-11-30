@@ -4,8 +4,7 @@ import { AppError } from '@/lib/appError';
 import { todayIn } from '@/lib/dates';
 import { randomUUID } from 'node:crypto';
 import { Types } from 'mongoose';
-import type { RequestContext } from '@/server/auth/context';
-import { can } from '@/server/auth/permissions';
+import { allowed, type RequestContext } from '@/server/auth/context';
 import { Enrollment } from '@/server/models/enrollment';
 import { ownStudentIds } from '@/server/modules/portal/own';
 import { detectFileKind, getFile, putFile, safeFileName } from '@/server/storage/store';
@@ -159,12 +158,12 @@ export async function readAttachment(ctx: RequestContext, homeworkId: string, at
   const file = homework?.attachments.find((candidate) => String(candidate._id) === attachmentId);
   if (!homework || !file) throw new AppError('NOT_FOUND', 'homework.errors.notFound');
 
-  let allowed = false;
-  if (can(ctx.role, 'homework.assignment.read')) {
-    allowed = ctx.scope !== 'assigned' || String(homework.teacherId) === String(ctx.staffId);
+  let permitted = false;
+  if (allowed(ctx, 'homework.assignment.read')) {
+    permitted = ctx.scope !== 'assigned' || String(homework.teacherId) === String(ctx.staffId);
   } else {
     const students = await ownStudentIds(ctx);
-    allowed =
+    permitted =
       students.length > 0 &&
       Boolean(
         await Enrollment.exists({
@@ -175,7 +174,7 @@ export async function readAttachment(ctx: RequestContext, homeworkId: string, at
         }),
       );
   }
-  if (!allowed) throw new AppError('NOT_FOUND', 'homework.errors.notFound');
+  if (!permitted) throw new AppError('NOT_FOUND', 'homework.errors.notFound');
   return { fileName: file.fileName, mime: file.mime, bytes: await getFile(file.key) };
 }
 

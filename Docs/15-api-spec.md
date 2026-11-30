@@ -114,7 +114,10 @@ type Page<T> = { data: T[]; nextCursor: string | null };
 | `transferSection` | Action | `sis.enrollment.update` | `{ studentId, toSectionId, effectiveDate }` | `{}` |
 | `promoteStudents` | Action | `sis.enrollment.update` | `{ fromAcademicYearId, toAcademicYearId, decisions: { studentId, action: 'promote' \| 'detain' \| 'graduate' \| 'leave', toSectionId?, reason? }[] }` | `{ promoted, detained, graduated }` |
 | `transferOut` | Action | `sis.student.update` + `sis.certificate.approve` (principal) | `{ studentId, leavingDate, reason, duesOverrideReason? }` | `{ tcDocumentId }` · `BUSINESS_RULE` for dues without an override |
-| `issueCertificate` | Action | `sis.certificate.create` | `{ studentId, type: 'bonafide' \| 'character' }` | `{ documentId, verifyUrl }` |
+| `issueCertificate` | Action | `sis.certificate.create` | `{ studentId, type: 'bonafide' \| 'character', purpose (bonafide, 3–120), conduct (character, 2–60) }` | `{ id, certificateNo }`; `BUSINESS_RULE` for a bonafide certificate of a student who has left; audited as `sis.certificate.create` |
+| `GET /api/v1/certificates/{id}/pdf` | Route | office staff who can see the student, or the student and their parents | — | A4 PDF with a QR code; anything else `404` |
+| `GET /api/v1/students/id-cards?sectionId=` or `?studentId=` | Route | `sis.student.read` (within scope) | — | PDF of CR80 cards, 8 per A4, in roll order, current students only (up to 400); each card has the photo (JPEG or PNG) or initials, and a QR code of the admission number |
+| `startViewAs` / `endViewAs` | Action | `platform.school.viewAs` (super_admin) | `{ schoolId, role: 'school_admin' \| 'principal' \| 'accountant', breakGlass, reason (10–300) }` / — | `{ name }` / `{ ended }`; see ADR-032 |
 
 ```ts
 const StudentInput = z.object({

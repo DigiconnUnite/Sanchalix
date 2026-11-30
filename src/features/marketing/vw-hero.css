@@ -49,7 +49,7 @@
   min-height: 0 !important;
   margin: 0 !important;
   padding: 0 !important;
-  will-change: translate, opacity;
+  will-change: translate;
 }
 .vw-hero .vw-hero-box {
   max-width: 62rem; /* the text box: wide enough for two big lines, never wider */
@@ -100,9 +100,7 @@
 
 /* ---------- scroll parallax, driven by the compositor ---------- */
 @keyframes vw-hero-sink {
-  0% { translate: 0 0; opacity: 1; }
-  55% { opacity: 1; }
-  85%, 100% { opacity: 0; }
+  0% { translate: 0 0; }
   100% { translate: 0 calc(var(--vw-hero-h, 100svh) * 0.85); }
 }
 /* lower lines stay pinned a little longer, so the block fans out as it sinks behind the skyline */

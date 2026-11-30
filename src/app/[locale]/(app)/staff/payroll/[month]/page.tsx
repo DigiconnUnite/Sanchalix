@@ -1,9 +1,9 @@
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { PayrollRunView } from '@/features/hr/Payroll';
-import { can } from '@/server/auth/permissions';
 import { getPayrollRun } from '@/server/modules/hr/payroll';
 import { pageContext } from '../../../pageContext';
+import { allowed } from '@/server/auth/context';
 
 export async function generateMetadata() {
   const t = await getTranslations('hr.payroll');
@@ -17,9 +17,9 @@ export default async function PayrollRunPage({ params }: { params: Promise<{ mon
   return (
     <PayrollRunView
       run={run}
-      canCompute={can(ctx.role, 'hr.payroll.create')}
-      canApprove={can(ctx.role, 'hr.payroll.approve')}
-      canPay={can(ctx.role, 'hr.payroll.publish')}
+      canCompute={allowed(ctx, 'hr.payroll.create')}
+      canApprove={allowed(ctx, 'hr.payroll.approve')}
+      canPay={allowed(ctx, 'hr.payroll.publish')}
     />
   );
 }

@@ -5,6 +5,7 @@ import {
   readSiteDownload,
   readSiteImage,
 } from "@/server/modules/website/public";
+import { allowed } from '@/server/auth/context';
 
 const SAFE = {
   "X-Content-Type-Options": "nosniff",
@@ -19,7 +20,7 @@ export async function GET(
 ) {
   const [{ slug, which }, ctx] = await Promise.all([params, getContext()]);
   const previewFor =
-    ctx && can(ctx.role, "website.manage") ? ctx.schoolId : undefined;
+    ctx && allowed(ctx, "website.manage") ? ctx.schoolId : undefined;
   try {
     if (which.startsWith("dl-")) {
       const file = await readSiteDownload(slug, which.slice(3), previewFor);

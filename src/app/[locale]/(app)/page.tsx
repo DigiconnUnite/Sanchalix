@@ -16,8 +16,7 @@ import { KpiTile } from '@/components/KpiTile';
 import { AgeingChart, AttendanceTrendChart, CollectionChart, MethodChart } from '@/features/dashboard/DashboardCharts';
 import { daysBefore } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
-import type { RequestContext } from '@/server/auth/context';
-import { can } from '@/server/auth/permissions';
+import { allowed, type RequestContext } from '@/server/auth/context';
 import { listUpcoming } from '@/server/modules/calendar/events';
 import { listAnnouncements } from '@/server/modules/comms/service';
 import { getLeaveBalances } from '@/server/modules/hr/leave';
@@ -34,6 +33,7 @@ import { getCollectionReport } from '@/server/modules/fees/reports';
 import { countStudents } from '@/server/modules/sis/queries';
 import { OnboardingWizard } from '@/features/onboarding/OnboardingWizard';
 import { PortalHome } from '@/features/portal/Portal';
+import { listOwnCertificates } from '@/server/modules/sis/certificates';
 import { getOnboarding } from '@/server/modules/onboarding/service';
 import { getPortalHome } from '@/server/modules/portal/service';
 import { getTeacherDay } from '@/server/modules/timetable/service';
@@ -68,7 +68,7 @@ export default async function DashboardPage({
   const ctx = await pageContext();
   const [t, tNav] = await Promise.all([getTranslations('dashboard'), getTranslations('shell.nav')]);
 
-  if (can(ctx.role, 'portal.self.read')) {
+  if (allowed(ctx, 'portal.self.read')) {
     const { student } = await searchParams;
     const [tPortal, home] = await Promise.all([
       getTranslations('portal'),
@@ -88,6 +88,7 @@ export default async function DashboardPage({
         home={home}
         title={title}
         canPay={ctx.role === 'parent'}
+        certificates={(await listOwnCertificates(ctx)).filter((row) => row.studentId === home.selected.id)}
       />
     );
   }
@@ -101,11 +102,11 @@ export default async function DashboardPage({
   );
   const widget = (title: string, content: ReactNode) => <Suspense fallback={loading(title)}>{content}</Suspense>;
   const sees = {
-    attendance: can(ctx.role, 'attendance.record.read'),
-    students: can(ctx.role, 'sis.student.read') && ctx.scope !== 'assigned',
-    fees: can(ctx.role, 'fees.invoice.read'),
-    collection: can(ctx.role, 'fees.payment.read'),
-    admissions: can(ctx.role, 'sis.admission.read'),
+    attendance: allowed(ctx, 'attendance.record.read'),
+    students: allowed(ctx, 'sis.student.read') && ctx.scope !== 'assigned',
+    fees: allowed(ctx, 'fees.invoice.read'),
+    collection: allowed(ctx, 'fees.payment.read'),
+    admissions: allowed(ctx, 'sis.admission.read'),
   };
 
   return (
@@ -114,12 +115,12 @@ export default async function DashboardPage({
         <Header
           variant="h2"
           actions={
-            can(ctx.role, 'fees.payment.create') ? (
+            allowed(ctx, 'fees.payment.create') ? (
               <Button variant="primary" href="/fees/counter" iconSvg={svg('collectPayment')}>
                 {t('actions.counter')}
               </Button>
             ) : (
-              can(ctx.role, 'attendance.record.create') &&
+              allowed(ctx, 'attendance.record.create') &&
               ctx.scope === 'assigned' && (
                 <Button variant="primary" href="/attendance/take" iconSvg={svg('attendance')}>
                   {t('actions.attendance')}
@@ -142,7 +143,7 @@ export default async function DashboardPage({
             {sees.fees && widget(t('fees.overdue'), <OverdueTile ctx={ctx} />)}
           </ColumnLayout>
         )}
-        {ctx.staffId && can(ctx.role, 'academics.timetable.read') && widget(t('classes.title'), <TodayClasses ctx={ctx} />)}
+        {ctx.staffId && allowed(ctx, 'academics.timetable.read') && widget(t('classes.title'), <TodayClasses ctx={ctx} />)}
         <Grid
           gridDefinition={[
             { colspan: { default: 12, m: 8 } },
@@ -167,7 +168,7 @@ export default async function DashboardPage({
         <ColumnLayout columns={2}>
           {widget(t('announcements.title'), <LatestAnnouncements ctx={ctx} />)}
           {sees.collection && widget(t('charts.methods.title'), <Methods ctx={ctx} />)}
-          {ctx.staffId && can(ctx.role, 'hr.leave.create') && widget(t('myLeave.title'), <MyLeave ctx={ctx} />)}
+          {ctx.staffId && allowed(ctx, 'hr.leave.create') && widget(t('myLeave.title'), <MyLeave ctx={ctx} />)}
         </ColumnLayout>
       </SpaceBetween>
     </ContentLayout>
@@ -251,7 +252,7 @@ async function Attention({ ctx, attendance, fees }: { ctx: RequestContext; atten
     fees ? feesSummary(ctx) : null,
   ]);
   const pending = today?.state === 'open' ? today.sections - today.submitted : 0;
-  const drafts = can(ctx.role, 'fees.structure.read') ? (summary?.draftStructures ?? 0) : 0;
+  const drafts = allowed(ctx, 'fees.structure.read') ? (summary?.draftStructures ?? 0) : 0;
   const items = [
     ...(pending > 0
       ? [
@@ -273,7 +274,7 @@ async function Attention({ ctx, attendance, fees }: { ctx: RequestContext; atten
       ? [
           {
             href: '/fees/structures',
-            text: t(can(ctx.role, 'fees.structure.approve') ? 'approve' : 'waiting', { count: drafts }),
+            text: t(allowed(ctx, 'fees.structure.approve') ? 'approve' : 'waiting', { count: drafts }),
           },
         ]
       : []),

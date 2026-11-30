@@ -9,12 +9,13 @@ import { can } from "@/server/auth/permissions";
 import { recordVisit } from "@/server/modules/website/analytics";
 import { sectionOfPath, visibleSections } from "@/server/modules/website/nav";
 import { getPublicSite } from "@/server/modules/website/public";
+import { allowed } from '@/server/auth/context';
 
 async function load(params: Promise<{ slug: string; section: string }>) {
   const [{ slug, section }, ctx] = await Promise.all([params, getContext()]);
   const site = await getPublicSite(
     slug,
-    ctx && can(ctx.role, "website.manage") ? ctx.schoolId : undefined,
+    ctx && allowed(ctx, "website.manage") ? ctx.schoolId : undefined,
   );
   const key = sectionOfPath(section);
   return { slug, section, site, key };

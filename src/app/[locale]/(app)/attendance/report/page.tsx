@@ -1,8 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 import { AttendanceReport } from '@/features/attendance/AttendanceReport';
-import { can } from '@/server/auth/permissions';
 import { ELIGIBILITY_PERCENT, getAttendanceReport } from '@/server/modules/attendance/reports';
 import { pageContext } from '../../pageContext';
+import { allowed } from '@/server/auth/context';
 
 export async function generateMetadata() {
   const t = await getTranslations('attendance.report');
@@ -26,7 +26,7 @@ export default async function AttendanceReportPage({
       key={`${report.from}:${report.to}`}
       report={report}
       line={ELIGIBILITY_PERCENT}
-      canOpenStudents={can(ctx.role, 'sis.student.read')}
+      canOpenStudents={allowed(ctx, 'sis.student.read')}
     />
   );
 }

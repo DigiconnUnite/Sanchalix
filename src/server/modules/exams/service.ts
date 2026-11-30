@@ -3,8 +3,7 @@ import { Types } from 'mongoose';
 import { z } from 'zod';
 import { AppError } from '@/lib/appError';
 import { AcademicYear } from '@/server/models/academicYear';
-import type { RequestContext } from '@/server/auth/context';
-import { can } from '@/server/auth/permissions';
+import { allowed, type RequestContext } from '@/server/auth/context';
 import { Class } from '@/server/models/class';
 import { Enrollment } from '@/server/models/enrollment';
 import { Exam, EXAM_TYPES, ExamSchedule, Mark } from '@/server/models/exam';
@@ -295,7 +294,7 @@ export async function getMarksSheet(ctx: RequestContext, scheduleId: string, sec
   const locked = schedule.status === 'locked';
   const published = exam.status === 'results_published';
   const submitted = Boolean(section && schedule.submittedSectionIds.some((id) => id.equals(section._id)));
-  const open = can(ctx.role, 'exams.mark.update') && Boolean(section) && !locked && !published;
+  const open = allowed(ctx, 'exams.mark.update') && Boolean(section) && !locked && !published;
   const option = (target: { _id: unknown; displayName: string }) => ({ id: String(target._id), name: target.displayName });
   return {
     exam: { id: String(exam._id), name: exam.name, published },
@@ -312,7 +311,7 @@ export async function getMarksSheet(ctx: RequestContext, scheduleId: string, sec
     section: section && option(section),
     submitted,
     // The principal moderates submitted marks; the teacher who sent them can't change them any more.
-    canEdit: open && (!submitted || can(ctx.role, 'exams.mark.approve')),
+    canEdit: open && (!submitted || allowed(ctx, 'exams.mark.approve')),
     canSubmit: open && !submitted,
     students: takers.map((enrollment) => {
       const id = String(enrollment.studentId);
@@ -337,7 +336,7 @@ export async function saveMarks(ctx: RequestContext, { examScheduleId, sectionId
   if (schedule.status === 'locked' || exam.status === 'results_published') {
     throw new AppError('BUSINESS_RULE', `${E}.locked`);
   }
-  if (schedule.submittedSectionIds.some((id) => id.equals(section._id)) && !can(ctx.role, 'exams.mark.approve')) {
+  if (schedule.submittedSectionIds.some((id) => id.equals(section._id)) && !allowed(ctx, 'exams.mark.approve')) {
     throw new AppError('BUSINESS_RULE', `${E}.submitted`);
   }
   const optional = (await Subject.findOne({ schoolId, _id: schedule.subjectId }).select('isOptional').lean())?.isOptional;

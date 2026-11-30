@@ -4,8 +4,7 @@ import { z } from 'zod';
 import { AppError } from '@/lib/appError';
 import { todayIn } from '@/lib/dates';
 import { toMinor } from '@/lib/money';
-import type { RequestContext } from '@/server/auth/context';
-import { can } from '@/server/auth/permissions';
+import { allowed, type RequestContext } from '@/server/auth/context';
 import { Branch } from '@/server/models/branch';
 import { LeaveRequest } from '@/server/models/leaveRequest';
 import { MONTH, PayrollRun, Payslip } from '@/server/models/payroll';
@@ -346,7 +345,7 @@ export async function getPayslip(ctx: RequestContext, id: string) {
   if (!Types.ObjectId.isValid(id)) return null;
   const slip = await Payslip.findOne({ schoolId: ctx.schoolId, _id: id }).lean();
   if (!slip) return null;
-  const office = can(ctx.role, 'hr.payroll.read');
+  const office = allowed(ctx, 'hr.payroll.read');
   const own = slip.released && ctx.staffId?.equals(slip.staffId);
   return office || own ? slip : null;
 }

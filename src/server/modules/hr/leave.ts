@@ -2,8 +2,7 @@ import 'server-only';
 import { z } from 'zod';
 import { DEFAULT_PAGE_SIZE, TableQuery } from '@/lib/tableQuery';
 import { AppError } from '@/lib/appError';
-import type { RequestContext } from '@/server/auth/context';
-import { can } from '@/server/auth/permissions';
+import { allowed, type RequestContext } from '@/server/auth/context';
 import { paginate, textMatch } from '@/server/db/paginate';
 import { AcademicYear } from '@/server/models/academicYear';
 import { LEAVE_STATUSES, LEAVE_TYPES, LeaveRequest } from '@/server/models/leaveRequest';
@@ -118,7 +117,7 @@ export async function applyLeave(ctx: RequestContext, input: LeaveInput) {
 /** Approvers see every staff request of the school; everyone else sees only their own. */
 export async function listLeave(ctx: RequestContext, query: ListLeave) {
   const { schoolId } = ctx;
-  const approver = can(ctx.role, 'hr.leave.approve');
+  const approver = allowed(ctx, 'hr.leave.approve');
   const named = query.q
     ? await Staff.find({ schoolId, ...textMatch(query.q, ['name']) })
         .setOptions({ withDeleted: true })

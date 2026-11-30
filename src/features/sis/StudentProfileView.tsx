@@ -23,6 +23,7 @@ import Textarea from '@cloudscape-design/components/textarea';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { AppLink } from '@/components/AppLink';
+import { IssueCertificateModal } from './Certificates';
 import { useCrumb } from '@/components/Crumb';
 import { EmptyState } from '@/components/EmptyState';
 import { svg } from '@/components/icons';
@@ -99,6 +100,7 @@ export function StudentProfileView({
   const [savingSubjects, setSavingSubjects] = useState(false);
   const [subjectsSaved, setSubjectsSaved] = useState<string | null>(null);
   const [leaving, setLeaving] = useState<'withdraw' | 'transferOut' | null>(null);
+  const [issuing, setIssuing] = useState(false);
   const leave = leaving ?? 'withdraw';
   const [moving, setMoving] = useState(false);
   const [sectionId, setSectionId] = useState('');
@@ -165,7 +167,18 @@ export function StudentProfileView({
             t('profile.description', { classSection: student.classSection, rollNo: student.rollNo ?? NONE })
           }
           actions={
-            (canEdit || canCertify) && (
+            <SpaceBetween direction="horizontal" size="xs">
+              {student.status === 'active' && (
+                <Button iconSvg={svg('idCard')} href={`/api/v1/students/id-cards?studentId=${student.id}`} target="_blank">
+                  {t('profile.idCard')}
+                </Button>
+              )}
+              {canCertify && (
+                <Button iconSvg={svg('certificate')} onClick={() => setIssuing(true)}>
+                  {t('profile.issueCertificate')}
+                </Button>
+              )}
+              {(canEdit || canCertify) && (
               <SpaceBetween direction="horizontal" size="xs">
                 {canCertify && student.tcNo && (
                   <Button
@@ -212,13 +225,21 @@ export function StudentProfileView({
                   </Button>
                 )}
               </SpaceBetween>
-            )
+              )}
+            </SpaceBetween>
           }
         >
           {student.name}
         </Header>
       }
     >
+      <IssueCertificateModal
+        studentId={student.id}
+        studentName={student.name}
+        isCurrent={student.status === 'active'}
+        visible={issuing}
+        onDismiss={() => setIssuing(false)}
+      />
       <SpaceBetween size="l">
         {notice && (
           <Alert

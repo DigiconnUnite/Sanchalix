@@ -1,7 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { AppError } from '@/lib/appError';
-import { getContext } from '@/server/auth/context';
-import { can } from '@/server/auth/permissions';
+import { allowed, getContext } from '@/server/auth/context';
 import { ownStudentIds } from '@/server/modules/portal/own';
 import { getReceipt } from '@/server/modules/fees/queries';
 import { renderReceiptPdf } from '@/server/modules/fees/receiptPdf';
@@ -12,8 +11,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   try {
     const ctx = await getContext();
     if (!ctx) throw new AppError('UNAUTHENTICATED', 'errors.unauthenticated');
-    const office = can(ctx.role, 'fees.payment.read');
-    if (!office && !can(ctx.role, 'portal.self.read')) throw new AppError('FORBIDDEN', 'errors.forbidden');
+    const office = allowed(ctx, 'fees.payment.read');
+    if (!office && !allowed(ctx, 'portal.self.read')) throw new AppError('FORBIDDEN', 'errors.forbidden');
     const receipt = await getReceipt(ctx, (await params).id);
     // A parent or student gets only their own receipts; anyone else's is as good as missing.
     const own = office || (receipt && (await ownStudentIds(ctx)).some((id) => String(id) === receipt.studentId));

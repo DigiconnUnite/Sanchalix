@@ -26,15 +26,11 @@ export function HeroParallax({
       frame = 0;
       if (reduce.matches) {
         el.style.translate = "";
-        el.style.opacity = "";
         return;
       }
       const rect = hero.getBoundingClientRect();
       const travelled = Math.min(Math.max(0, -rect.top), rect.height);
-      const p = travelled / rect.height;
-      const fade = Math.min(1, Math.max(0, 1 - (p - 0.55) / 0.3));
       el.style.translate = `0 ${(travelled * SINK).toFixed(1)}px`;
-      el.style.opacity = fade.toFixed(3);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);

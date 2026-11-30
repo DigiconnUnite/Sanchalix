@@ -29,7 +29,8 @@ import type {
 
 const COUNT_CAP = 10_001;
 
-async function scopeFilter(ctx: RequestContext) {
+/** The students a staff member may see: the whole school, their branch, or the sections they are class teacher of. */
+export async function scopeFilter(ctx: RequestContext) {
   const { schoolId } = ctx;
   if (ctx.scope === 'school') return { schoolId };
   if (ctx.scope === 'branch' && ctx.branchId) return { schoolId, branchId: ctx.branchId };

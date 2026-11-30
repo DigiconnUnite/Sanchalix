@@ -8,7 +8,10 @@ import { can, type Permission } from '@/server/auth/permissions';
 export async function platformContext(permission: Permission) {
   const ctx = await getPlatformContext();
   if (!ctx) {
-    if (await getContext()) forbidden();
+    // While viewing a school, the console waits until the view ends: the school's pages carry the way out.
+    const school = await getContext();
+    if (school?.viewAs) return redirect({ href: '/', locale: await getLocale() });
+    if (school) forbidden();
     return redirect({ href: '/signin', locale: await getLocale() });
   }
   if (!can(ctx.role, permission)) forbidden();

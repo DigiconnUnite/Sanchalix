@@ -133,7 +133,7 @@ One login identity, which can hold several roles.
 Indexes: `{ email: 1 } unique sparse`, `{ phone: 1 } unique sparse`, `{ 'roles.schoolId': 1, 'roles.role': 1 }`.
 
 ### sessions
-Database sessions ([ADR-017](23-decision-log.md#adr-017-password-sign-in-writes-sessions-directly-without-authjs)): `sessionToken` (SHA-256 of the cookie token, unique), `userId`, `activeRole`, `activeSchoolId`, `expires` (the sliding idle expiry), `totpPending` (true between the password and the 2FA code; such a session grants no access and expires in 10 minutes), `ip`, `userAgent`. `createdAt` bounds the absolute lifetime. A TTL index on `expires`.
+Database sessions ([ADR-017](23-decision-log.md#adr-017-password-sign-in-writes-sessions-directly-without-authjs)): `sessionToken` (SHA-256 of the cookie token, unique), `userId`, `activeRole`, `activeSchoolId`, `expires` (the sliding idle expiry), `totpPending` (true between the password and the 2FA code; such a session grants no access and expires in 10 minutes), `ip`, `userAgent`, `viewAs: { schoolId, role, until, breakGlass, reason } | null` (only on a `super_admin` session: platform support viewing a school, [ADR-032](23-decision-log.md#adr-032-view-as-and-emergency-access-for-platform-support)). `createdAt` bounds the absolute lifetime. A TTL index on `expires`.
 
 ### flags
 Feature flags ([20-devops-and-deployment.md](20-devops-and-deployment.md#cicd-pipeline)). `{ key, schoolId? , enabled, updatedBy }`. A document without `schoolId` is the platform default. A school-level document overrides it.
@@ -510,6 +510,10 @@ Indexes: `{ schoolId: 1, date: 1 }`.
 `schoolId`, `requesterType: 'staff' | 'student'`, `requesterId`, `leaveTypeCode`, `from`, `to`, `halfDay`, `reason`, `attachmentKey`, `status: 'pending' | 'approved' | 'rejected' | 'cancelled'`, `approvals: { level, approverId, decision, comment, at }[]`.
 Approval chain: staff → principal. Students → class teacher (the parent submits).
 Indexes: `{ schoolId: 1, status: 1, from: 1 }`, `{ schoolId: 1, requesterId: 1, from: -1 }`.
+
+### certificates
+Bonafide and character certificates (the TC stays on `students.tcNo`). `schoolId`, `studentId`, `type: 'bonafide' | 'character'`, `certificateNo` (`BON/2026/0001`, `CHR/2026/0001`, from `counters` per school, kind and calendar year), `issuedOn` (`YYYY-MM-DD`, school time), `purpose` (bonafide, ≤120), `conduct` (character, ≤60), `snapshot: { name, admissionNo, dob, gender, guardians, classSection, academicYear }` (what was true when issued, so the paper never changes), `issuedBy`, `issuerName`. A bonafide certificate is only for a student whose status is `active`. The PDF is drawn on request with a QR code to `/verify/certificate/{schoolId}/{id}?s=` (an HMAC, like receipts).
+Indexes: `{ schoolId: 1, certificateNo: 1 } unique`, `{ schoolId: 1, studentId: 1, createdAt: -1 }`, `{ schoolId: 1, createdAt: -1 }`.
 
 ### payrollRuns and payslips
 `payrollRuns`: `schoolId`, `branchId`, `month: 'YYYY-MM'`, `status: 'computed' | 'approved' | 'paid'`, `totals: { staff, grossMinor, deductionsMinor, netMinor }`, `exceptions: { staffId, name, issue: 'noSalary' | 'noBank' }[]`, `approvedBy`, `approvedAt`, `paidBy`, `paidAt`.

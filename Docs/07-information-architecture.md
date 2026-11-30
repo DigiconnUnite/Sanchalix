@@ -178,6 +178,8 @@ Pattern: `/{locale}/{module}/{resource}/{id?}/{subview?}?{query}`
 | `/students/{id}?tab=fees` | Student profile, fees tab | same |
 | `/admissions`, `/admissions/new`, `/admissions/{id}` | The admission pipeline and a single application | school_admin, principal |
 | `/students/promotions` | The promotion wizard | school_admin |
+| `/students/certificates`, `/students/certificates/{id}` | Issued bonafide and character certificates, and one certificate | school_admin, principal (`sis.certificate.create`); one certificate also anyone who can see the student |
+| `/verify/certificate/{schoolId}/{id}?s=` | Public check of a certificate from its QR code | anyone |
 | `/staff`, `/staff/{id}` | Staff directory and profile | school_admin, principal |
 | `/staff/leave`, `/staff/payroll`, `/staff/payroll/{month}`, `/staff/{id}/salary`, `/staff/appraisals` | HR | per matrix |
 | `/payslips` | A member of staff's own released payslips | `hr.payslip.read` (every staff role) |

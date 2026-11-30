@@ -3,8 +3,7 @@ import { Types } from 'mongoose';
 import { z } from 'zod';
 import { AppError } from '@/lib/appError';
 import { todayIn } from '@/lib/dates';
-import type { RequestContext } from '@/server/auth/context';
-import { can } from '@/server/auth/permissions';
+import { allowed, type RequestContext } from '@/server/auth/context';
 import { atTime } from '@/server/messaging/quietHours';
 import { Enrollment } from '@/server/models/enrollment';
 import { Notification } from '@/server/models/notification';
@@ -108,10 +107,10 @@ async function familySections(ctx: RequestContext) {
 export async function listPtms(ctx: RequestContext): Promise<PtmRow[]> {
   const { schoolId } = ctx;
   let filter: Record<string, unknown> = { schoolId };
-  if (can(ctx.role, 'comms.ptm.book')) {
+  if (allowed(ctx, 'comms.ptm.book')) {
     const { sectionOf } = await familySections(ctx);
     filter = { schoolId, sectionIds: { $in: [...sectionOf.values()] }, status: 'open' };
-  } else if (!can(ctx.role, 'comms.ptm.manage')) {
+  } else if (!allowed(ctx, 'comms.ptm.manage')) {
     filter = { schoolId, _id: { $in: ctx.staffId ? await PtmSlot.distinct('ptmEventId', { schoolId, teacherId: ctx.staffId }) : [] } };
   }
   const events = await PtmEvent.find(filter).sort({ date: -1 }).limit(50).lean();
@@ -141,8 +140,8 @@ export async function getPtm(ctx: RequestContext, id: string, requestedStudent?:
   if (!Types.ObjectId.isValid(id)) return null;
   const event = await PtmEvent.findOne({ schoolId, _id: id }).lean();
   if (!event) return null;
-  const family = can(ctx.role, 'comms.ptm.book');
-  const manage = can(ctx.role, 'comms.ptm.manage');
+  const family = allowed(ctx, 'comms.ptm.book');
+  const manage = allowed(ctx, 'comms.ptm.manage');
 
   let children: { id: string; name: string }[] = [];
   let student: { id: string; name: string } | null = null;

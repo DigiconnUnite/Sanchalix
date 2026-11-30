@@ -1,6 +1,5 @@
 import { AppError } from '@/lib/appError';
-import { getContext } from '@/server/auth/context';
-import { can } from '@/server/auth/permissions';
+import { allowed, getContext } from '@/server/auth/context';
 import { submitAttendance } from '@/server/modules/attendance/actions';
 import { listAttendanceSections } from '@/server/modules/attendance/queries';
 import { jsonRoute, toResponse } from '@/server/route';
@@ -10,7 +9,7 @@ export async function GET() {
   return jsonRoute('mobile.attendance.sections', async () => {
     const ctx = await getContext();
     if (!ctx) throw new AppError('UNAUTHENTICATED', 'errors.unauthenticated');
-    if (!can(ctx.role, 'attendance.record.create')) throw new AppError('FORBIDDEN', 'errors.forbidden');
+    if (!allowed(ctx, 'attendance.record.create')) throw new AppError('FORBIDDEN', 'errors.forbidden');
     return listAttendanceSections(ctx, 'any');
   });
 }

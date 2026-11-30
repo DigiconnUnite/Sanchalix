@@ -13,6 +13,7 @@ import {
   getPublicSite,
 } from "@/server/modules/website/public";
 import { siteBase } from "@/server/modules/website/slug";
+import { allowed } from '@/server/auth/context';
 
 const date = new Intl.DateTimeFormat("en-IN", {
   dateStyle: "medium",
@@ -35,7 +36,7 @@ export default async function NewsPage({
     getTranslations("site"),
   ]);
   const preview =
-    ctx && can(ctx.role, "website.manage") ? ctx.schoolId : undefined;
+    ctx && allowed(ctx, "website.manage") ? ctx.schoolId : undefined;
   const [site, notices] = await Promise.all([
     getPublicSite(slug, preview),
     getPublicNotices(slug, preview),

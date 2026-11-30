@@ -26,6 +26,7 @@ import { TemporaryPassword } from '@/features/users/Users';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { formatMoney } from '@/lib/money';
 import { createPortalAccount } from '@/server/modules/portal/actions';
+import type { CertificateRow } from '@/server/modules/sis/certificates';
 import type { PortalAccountRow, PortalHome as Home } from '@/server/modules/portal/service';
 
 const NONE = '—';
@@ -44,10 +45,12 @@ export function PortalHome({
   home,
   title,
   canPay,
+  certificates,
 }: {
   home: Home;
   title: string;
   canPay: boolean;
+  certificates: CertificateRow[];
 }) {
   const t = useTranslations('portal');
   const tInvoice = useTranslations('fees.invoices');
@@ -225,6 +228,29 @@ export function PortalHome({
             search={(payment) => payment.receiptNo}
             searchPlaceholder={t('receipts.searchPlaceholder')}
             empty={{ icon: 'receipt', heading: t('receipts.empty.heading'), body: t('receipts.empty.body') }}
+          />
+        )}
+
+        {certificates.length > 0 && (
+          <DataTable
+            id="portal-certificates"
+            title={t('certificates.title')}
+            items={certificates}
+            columns={[
+              {
+                id: 'certificateNo',
+                header: t('certificates.certificateNo'),
+                isRowHeader: true,
+                cell: (row) => (
+                  <Link href={`/api/v1/certificates/${row.id}/pdf`} external externalIconAriaLabel={t('receipts.opens')}>
+                    {row.certificateNo}
+                  </Link>
+                ),
+              },
+              { id: 'type', header: t('certificates.type'), cell: (row) => t(`certificates.types.${row.type}`) },
+              { id: 'issuedOn', header: t('certificates.issuedOn'), cell: (row) => day(row.issuedOn) },
+            ]}
+            empty={null}
           />
         )}
 

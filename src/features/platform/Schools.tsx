@@ -21,6 +21,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { AppLink } from '@/components/AppLink';
 import { useCrumb } from '@/components/Crumb';
+import { ViewAsButton } from './ViewAs';
 import { type Column, DataTable } from '@/components/DataTable';
 import { EmptyState } from '@/components/EmptyState';
 import { svg } from '@/components/icons';
@@ -294,7 +295,12 @@ export function SchoolView({ school }: { school: SchoolDetail }) {
         <Header
           variant="h1"
           description={`${school.code} · ${school.board} · ${school.city}, ${school.state}`}
-          actions={statusAction}
+          actions={
+            <SpaceBetween direction="horizontal" size="xs">
+              {school.status !== 'suspended' && <ViewAsButton schoolId={school.id} schoolName={school.name} />}
+              {statusAction}
+            </SpaceBetween>
+          }
         >
           {school.name}
         </Header>

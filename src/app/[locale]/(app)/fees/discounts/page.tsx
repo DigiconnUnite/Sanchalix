@@ -1,8 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 import { FeeDiscounts } from '@/features/fees/FeeDiscounts';
-import { can } from '@/server/auth/permissions';
 import { getDiscountRules } from '@/server/modules/fees/discounts';
 import { pageContext } from '../../pageContext';
+import { allowed } from '@/server/auth/context';
 
 export async function generateMetadata() {
   const t = await getTranslations('fees.discounts');
@@ -14,8 +14,8 @@ export default async function FeeDiscountsPage() {
   return (
     <FeeDiscounts
       rules={await getDiscountRules(ctx)}
-      canEdit={can(ctx.role, 'fees.discount.update')}
-      canApprove={can(ctx.role, 'fees.discount.approve')}
+      canEdit={allowed(ctx, 'fees.discount.update')}
+      canApprove={allowed(ctx, 'fees.discount.approve')}
     />
   );
 }

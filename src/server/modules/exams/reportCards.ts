@@ -2,8 +2,7 @@ import 'server-only';
 import { Types } from 'mongoose';
 import { z } from 'zod';
 import { AppError } from '@/lib/appError';
-import type { RequestContext } from '@/server/auth/context';
-import { can } from '@/server/auth/permissions';
+import { allowed, type RequestContext } from '@/server/auth/context';
 import { Enrollment } from '@/server/models/enrollment';
 import { ReportCard } from '@/server/models/reportCard';
 import { School } from '@/server/models/school';
@@ -229,7 +228,7 @@ export async function saveRemarks(ctx: RequestContext, { id, classTeacherRemark,
   if (!card) throw new AppError('NOT_FOUND', `${E}.notFound`);
   if (card.status === 'published') throw new AppError('BUSINESS_RULE', `${E}.published`);
   // A teacher writes the class teacher's remark for their own section only. The principal may write either.
-  const isPrincipal = can(ctx.role, 'exams.reportCard.publish');
+  const isPrincipal = allowed(ctx, 'exams.reportCard.publish');
   if (!isPrincipal) {
     const own = ctx.staffId && (await Section.exists({ schoolId, _id: card.sectionId, classTeacherId: ctx.staffId }));
     if (!own || principalRemark !== undefined) throw new AppError('FORBIDDEN', 'errors.forbidden');
@@ -260,7 +259,7 @@ export async function getReportCard(ctx: RequestContext, id: string): Promise<Re
   const { schoolId } = ctx;
   const card = Types.ObjectId.isValid(id) ? await ReportCard.findOne({ schoolId, _id: id }).lean() : null;
   if (!card) return null;
-  if (can(ctx.role, 'exams.reportCard.read')) {
+  if (allowed(ctx, 'exams.reportCard.read')) {
     const { sections } = await sectionsFor(ctx);
     if (!sections.some((section) => section._id.equals(card.sectionId))) return null;
   } else {

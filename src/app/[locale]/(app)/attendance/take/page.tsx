@@ -3,9 +3,9 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { EmptyState } from '@/components/EmptyState';
 import { TakeAttendance } from '@/features/attendance/TakeAttendance';
-import { can } from '@/server/auth/permissions';
 import { getAttendanceSheet, listAttendanceSections } from '@/server/modules/attendance/queries';
 import { pageContext } from '../../pageContext';
+import { allowed } from '@/server/auth/context';
 
 export async function generateMetadata() {
   const t = await getTranslations('attendance.take');
@@ -46,7 +46,7 @@ export default async function TakeAttendancePage({
       key={`${sheet.section.id}:${sheet.date}:${sheet.period}:${sheet.submitted}`}
       sections={sections}
       sheet={sheet}
-      canSubmit={can(ctx.role, 'attendance.record.create')}
+      canSubmit={allowed(ctx, 'attendance.record.create')}
     />
   );
 }

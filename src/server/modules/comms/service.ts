@@ -4,8 +4,8 @@ import { Types } from 'mongoose';
 import { AppError } from '@/lib/appError';
 import { env } from '@/lib/env';
 import { startOfDayIn, todayIn } from '@/lib/dates';
-import type { RequestContext } from '@/server/auth/context';
-import { can, type RoleKey } from '@/server/auth/permissions';
+import { allowed, type RequestContext } from '@/server/auth/context';
+import type { RoleKey } from '@/server/auth/permissions';
 import { Announcement } from '@/server/models/announcement';
 import { Enrollment } from '@/server/models/enrollment';
 import { Guardian } from '@/server/models/guardian';
@@ -164,7 +164,7 @@ export async function publishAnnouncement(
   },
 ) {
   const { schoolId } = ctx;
-  if (input.emergency && !can(ctx.role, 'comms.emergency.send')) throw new AppError('FORBIDDEN', 'errors.forbidden');
+  if (input.emergency && !allowed(ctx, 'comms.emergency.send')) throw new AppError('FORBIDDEN', 'errors.forbidden');
   const school = await School.findById(schoolId).select('timezone').lean();
   const timezone = school?.timezone ?? 'Asia/Kolkata';
   const today = todayIn(timezone);
@@ -216,7 +216,7 @@ async function ownSectionIds(ctx: RequestContext) {
 
 async function visibleTo(ctx: RequestContext) {
   // People who publish announcements see all of them; everyone else sees what was addressed to them.
-  const everything = can(ctx.role, 'comms.announcement.create');
+  const everything = allowed(ctx, 'comms.announcement.create');
   return {
     schoolId: ctx.schoolId,
     // A scheduled or expired announcement is the publishers' business only.

@@ -1,6 +1,5 @@
 import { AppError } from '@/lib/appError';
-import { getContext } from '@/server/auth/context';
-import { can } from '@/server/auth/permissions';
+import { allowed, getContext } from '@/server/auth/context';
 import { getAttendanceSheet } from '@/server/modules/attendance/queries';
 import { jsonRoute } from '@/server/route';
 
@@ -9,7 +8,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ sect
   return jsonRoute('mobile.attendance.sheet', async () => {
     const ctx = await getContext();
     if (!ctx) throw new AppError('UNAUTHENTICATED', 'errors.unauthenticated');
-    if (!can(ctx.role, 'attendance.record.create')) throw new AppError('FORBIDDEN', 'errors.forbidden');
+    if (!allowed(ctx, 'attendance.record.create')) throw new AppError('FORBIDDEN', 'errors.forbidden');
     const query = new URL(request.url).searchParams;
     const period = Number(query.get('period')) || undefined;
     const sheet = await getAttendanceSheet(ctx, (await params).sectionId, query.get('date') ?? undefined, period);

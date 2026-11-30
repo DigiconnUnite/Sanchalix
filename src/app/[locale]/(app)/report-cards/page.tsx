@@ -1,8 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 import { ReportCardsTable } from '@/features/exams/ReportCards';
-import { can } from '@/server/auth/permissions';
 import { listReportCards } from '@/server/modules/exams/reportCards';
 import { pageContext } from '../pageContext';
+import { allowed } from '@/server/auth/context';
 
 export async function generateMetadata() {
   const t = await getTranslations('exams.reportCards');
@@ -21,9 +21,9 @@ export default async function ReportCardsPage({
     <ReportCardsTable
       key={list.section?.id}
       list={list}
-      canGenerate={can(ctx.role, 'exams.reportCard.create')}
-      canPublish={can(ctx.role, 'exams.reportCard.publish')}
-      canRemark={can(ctx.role, 'exams.reportCard.update')}
+      canGenerate={allowed(ctx, 'exams.reportCard.create')}
+      canPublish={allowed(ctx, 'exams.reportCard.publish')}
+      canRemark={allowed(ctx, 'exams.reportCard.update')}
     />
   );
 }

@@ -2,9 +2,10 @@ import { cookies } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { AppShell, type NavItem } from '@/components/AppShell';
+import { ViewAsBanner } from '@/features/platform/ViewAs';
 import { MODE_COOKIE, parseVisualMode } from '@/lib/visualMode';
 import { setVisualMode, signOut, switchRole, switchSchool } from '@/server/auth/actions';
-import { getPlatformContext, type PlatformContext } from '@/server/auth/context';
+import { allowed, getPlatformContext, type PlatformContext } from '@/server/auth/context';
 import { listOtherSchools } from '@/server/auth/service';
 import { User } from '@/server/models/user';
 import { can, type Permission } from '@/server/auth/permissions';
@@ -15,6 +16,7 @@ import { homeLabel, pageContext } from './pageContext';
 type ModuleKey =
   | 'students'
   | 'admissions'
+  | 'certificates'
   | 'staff'
   | 'leave'
   | 'payroll'
@@ -52,6 +54,13 @@ type Group = 'people' | 'academics' | 'fees' | 'communication' | 'admin';
 const MODULES: (Omit<NavItem, 'text' | 'group' | 'banner'> & { key: ModuleKey; group: Group; permission: Permission })[] = [
   { key: 'students', group: 'people', href: '/students', icon: 'students', permission: 'sis.student.read' },
   { key: 'admissions', group: 'people', href: '/admissions', icon: 'admissions', permission: 'sis.admission.read' },
+  {
+    key: 'certificates',
+    group: 'people',
+    href: '/students/certificates',
+    icon: 'certificate',
+    permission: 'sis.certificate.create',
+  },
   { key: 'staff', group: 'people', href: '/staff', icon: 'staff', permission: 'hr.staff.read' },
   {
     key: 'staffAttendance',
@@ -165,6 +174,7 @@ const SHARED_BANNER: Partial<Record<ModuleKey, string>> = {
   settings: 'users',
   website: 'dashboard',
   payroll: 'payments',
+  certificates: 'students',
   payslips: 'leave',
 };
 
@@ -233,7 +243,7 @@ export default async function AppGroupLayout({ children }: { children: ReactNode
       href: '/',
       icon: 'dashboard',
     },
-    ...MODULES.filter((item) => can(ctx.role, item.permission)).map(({ key, group, href, icon }) => ({
+    ...MODULES.filter((item) => allowed(ctx, item.permission)).map(({ key, group, href, icon }) => ({
       text: t(`nav.${key}`),
       banner: {
         title: t(`banner.${key}.title`),
@@ -263,6 +273,14 @@ export default async function AppGroupLayout({ children }: { children: ReactNode
       unread={unread}
       notifications={notifications}
     >
+      {ctx.viewAs && (
+        <ViewAsBanner
+          schoolName={school.name}
+          role={t(`roles.${ctx.role}`)}
+          until={ctx.viewAs.until.toISOString()}
+          breakGlass={ctx.viewAs.breakGlass}
+        />
+      )}
       {children}
     </AppShell>
   );

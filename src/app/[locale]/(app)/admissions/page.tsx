@@ -1,8 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { AdmissionsTable } from '@/features/admissions/Admissions';
-import type { RequestContext } from '@/server/auth/context';
-import { can } from '@/server/auth/permissions';
+import { allowed, type RequestContext } from '@/server/auth/context';
 import { ListAdmissions } from '@/server/modules/admissions/schemas';
 import { listAdmissions } from '@/server/modules/admissions/service';
 import { pageContext } from '../pageContext';
@@ -24,7 +23,7 @@ export default async function AdmissionsPage({
   const query = ListAdmissions.parse(params);
   const shared: Shared = {
     status: query.status,
-    canEdit: can(ctx.role, 'sis.admission.update'),
+    canEdit: allowed(ctx, 'sis.admission.update'),
     created: typeof params.created === 'string' ? params.created.slice(0, 30) : null,
   };
   return (

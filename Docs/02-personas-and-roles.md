@@ -115,7 +115,7 @@ Legend: **R** read · **C** create · **U** update · **D** delete (soft) · **A
 | Student profile | R (break-glass) | CRUD + E | R + E | R[assigned] | R[self] | R[ward], U (contact fields) | R (name, class, fees) | R (name, class) | R (name, class, stop) |
 | Student documents | — | CRUD | R | — | R[self] | C + R[ward] | — | — | — |
 | Enrollment, promotion, transfer | — | CRU | A | R[assigned] | R[self] | R[ward] | R | — | — |
-| Certificates (bonafide, TC) | — | C + P | A | — | R[self] | R[ward] + request | — | — | — |
+| Certificates (bonafide, character, TC) (`sis.certificate.create`) | — | C + P | C + A | — | R[self] | R[ward] | — | — | — |
 | Alumni | — | RU | R | — | — | — | — | — | — |
 
 ### Staff and HR

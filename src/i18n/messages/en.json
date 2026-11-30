@@ -19,6 +19,7 @@
       "announcements": "Announcements",
       "staff": "Staff",
       "admissions": "Admissions",
+      "certificates": "Certificates",
       "subjects": "Subjects",
       "timetable": "Timetable",
       "homework": "Homework",
@@ -75,6 +76,7 @@
     },
     "crumbs": {
       "details": "Details",
+      "certificates": "Certificates",
       "new": "Add",
       "edit": "Edit",
       "payroll": "Payroll",
@@ -137,6 +139,10 @@
       "students": {
         "title": "Student directory",
         "description": "Find any student, open their record, or admit someone new."
+      },
+      "certificates": {
+        "title": "Certificates",
+        "description": "Bonafide and character certificates the school has issued, each with a QR code to check it."
       },
       "admissions": {
         "title": "Admissions desk",
@@ -596,6 +602,100 @@
     }
   },
   "sis": {
+    "certificates": {
+      "title": "Certificates",
+      "description": "Every bonafide and character certificate issued. To issue one, open the student and choose Issue certificate.",
+      "searchPlaceholder": "Search by certificate no., name or admission no.",
+      "filterLabel": "Kind of certificate",
+      "filterAll": "All certificates",
+      "types": {
+        "bonafide": "Bonafide certificate",
+        "character": "Character certificate"
+      },
+      "typeHints": {
+        "bonafide": "Says the child studies here now. Asked for by banks, passport offices and scholarships.",
+        "character": "Speaks to the child’s conduct. Often given when a child leaves."
+      },
+      "columns": {
+        "certificateNo": "Certificate no.",
+        "type": "Certificate",
+        "name": "Student",
+        "admissionNo": "Admission no.",
+        "classSection": "Class",
+        "issuedOn": "Issued on"
+      },
+      "empty": {
+        "heading": "No certificates yet",
+        "body": "Open a student’s profile and choose Issue certificate."
+      },
+      "issueTitle": "Issue a certificate for {name}",
+      "issue": "Issue certificate",
+      "cancel": "Cancel",
+      "purpose": "Purpose",
+      "purposeHint": "Printed on the certificate, after “This certificate is issued for”.",
+      "purposePlaceholder": "opening a bank account",
+      "conduct": "Conduct",
+      "conductHint": "Printed on the certificate, for example Good or Very good.",
+      "defaultConduct": "Good",
+      "download": "Download PDF",
+      "statement": "What it says",
+      "details": "Details",
+      "issuedBy": "Issued by {name} on {date}",
+      "verifyLabel": "Check it online",
+      "verifyLink": "Verification page",
+      "body": {
+        "bonafide": "This is to certify that {name}, {relation, select, female {daughter} male {son} other {ward}} of {guardians}, admission no. {admissionNo}, is a bonafide student of this school, studying in class {classSection} in the academic year {academicYear}. {relation, select, female {Her} male {His} other {The student’s}} date of birth as per school records is {dob}. This certificate is issued for {purpose}.",
+        "character": "This is to certify that {name}, {relation, select, female {daughter} male {son} other {ward}} of {guardians}, admission no. {admissionNo}, has been a student of this school, last in class {classSection} in the academic year {academicYear}. To the best of our knowledge, {relation, select, female {her} male {his} other {the student’s}} conduct and character have been {conduct}. We wish {relation, select, female {her} male {him} other {the student}} success."
+      },
+      "pdf": {
+        "certificateNo": "Certificate no.",
+        "date": "Date",
+        "affiliationNo": "Affiliation no.",
+        "classTeacher": "Class teacher",
+        "principal": "Principal",
+        "verify": "Scan to check this certificate is genuine. It was issued by the school through Sanchalix."
+      },
+      "verify": {
+        "title": "Check a certificate",
+        "valid": "This certificate is genuine",
+        "school": "School",
+        "type": "Certificate",
+        "certificateNo": "Certificate no.",
+        "name": "Student",
+        "issuedOn": "Issued on",
+        "compare": "Compare these details with the paper. If any differ, contact the school.",
+        "invalid": "This certificate could not be confirmed",
+        "invalidBody": "The link is incomplete or the certificate does not exist. Contact the school that issued it.",
+        "tooMany": "Too many checks",
+        "tooManyBody": "Wait a minute, then try again."
+      },
+      "errors": {
+        "notFound": "This student or certificate no longer exists.",
+        "type": "Choose a kind of certificate.",
+        "purpose": "Write what the certificate is for, in 3 to 120 characters.",
+        "conduct": "Write the conduct, in 2 to 60 characters.",
+        "notCurrent": "A bonafide certificate is only for a current student. Issue a character certificate instead."
+      }
+    },
+    "idCards": {
+      "print": "Print ID cards",
+      "hint": "Cards for every current student of the section, eight to an A4 page, in roll order. Cut along the gaps.",
+      "section": "Section",
+      "choose": "Choose a section",
+      "noSections": "No sections this year",
+      "open": "Open cards",
+      "cancel": "Cancel",
+      "card": {
+        "title": "Student ID card",
+        "class": "Class",
+        "admissionNo": "Adm. no.",
+        "dob": "Born",
+        "bloodGroup": "Blood group",
+        "parent": "Parent",
+        "phone": "Phone",
+        "session": "Session"
+      }
+    },
     "students": {
       "title": "Students",
       "loading": "Loading students",
@@ -644,6 +744,8 @@
       },
       "profile": {
         "description": "{classSection} · Roll no. {rollNo}",
+        "idCard": "Print ID card",
+        "issueCertificate": "Issue certificate",
         "added": "{name} added. Admission number {admissionNo}.",
         "dismiss": "Dismiss message",
         "copyAdmissionNo": "Copy admission number {admissionNo}",
@@ -783,6 +885,7 @@
         "save": "Save changes"
       },
       "errors": {
+    "viewAsReadOnly": "You are viewing this school read-only, so nothing can be changed. Exit View as to make changes.",
         "firstName": "Enter the student's first name",
         "lastName": "Last name can be up to 60 characters",
         "dob": "Enter the student's date of birth",
@@ -3176,6 +3279,16 @@
     "searchPlaceholder": "Search by roll number or name"
   },
   "portal": {
+    "certificates": {
+      "title": "Certificates",
+      "certificateNo": "Certificate no.",
+      "type": "Certificate",
+      "issuedOn": "Issued on",
+      "types": {
+        "bonafide": "Bonafide certificate",
+        "character": "Character certificate"
+      }
+    },
     "child": "Child",
     "admissionNo": "Admission no. {admissionNo} · {classSection}",
     "notLinked": {
@@ -4717,6 +4830,33 @@
     }
   },
   "platform": {
+    "viewAs": {
+      "action": "View as",
+      "title": "View {school} as",
+      "hint": "You see the school as someone in that role, read-only. Nothing can be changed. The school can see that you looked, when and why.",
+      "role": "Role",
+      "reason": "Reason",
+      "reasonHint": "For example the support ticket, in at least 10 characters. It goes in the school’s audit log.",
+      "breakGlass": "Emergency access to personal data",
+      "breakGlassHint": "Also shows students, families and staff. Lasts 60 minutes instead of 30.",
+      "breakGlassWarning": "The school’s admins are told at once, with your name and reason. Use it only when the school has asked for help that needs it.",
+      "start": "Start viewing",
+      "startBreakGlass": "Start emergency access",
+      "cancel": "Cancel",
+      "banner": "Viewing {school} as {role}",
+      "bannerBreakGlass": "Emergency access to {school} as {role}",
+      "bannerBody": "Read-only. Personal data is hidden unless emergency access is on. This ends at {until}.",
+      "exit": "Exit View as",
+      "notice": {
+        "title": "Sanchalix support opened emergency access",
+        "body": "{name} can see personal data in your school for 60 minutes. Reason: {reason}"
+      },
+      "errors": {
+        "school": "This school can’t be viewed. It may be suspended.",
+        "role": "Choose a role.",
+        "reason": "Write a reason of 10 to 300 characters."
+      }
+    },
     "home": {
       "title": "Platform overview",
       "active": "Active schools",

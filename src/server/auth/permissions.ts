@@ -94,6 +94,7 @@ export type Permission =
   | 'platform.school.read'
   | 'platform.school.create'
   | 'platform.school.update'
+  | 'platform.school.viewAs'
   | 'platform.audit.read'
   | 'platform.blog.read'
   | 'platform.blog.manage'
@@ -111,7 +112,7 @@ const OWN_CHECKIN: readonly Permission[] = ['hr.checkin.create'];
 const OWN_PAYSLIPS: readonly Permission[] = ['hr.payslip.read'];
 
 const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
-  super_admin: ['platform.school.read', 'platform.school.create', 'platform.school.update', 'platform.audit.read', 'platform.blog.read', 'platform.blog.manage'],
+  super_admin: ['platform.school.read', 'platform.school.create', 'platform.school.update', 'platform.school.viewAs', 'platform.audit.read', 'platform.blog.read', 'platform.blog.manage'],
   school_admin: [
     ...EVERYONE,
     ...MESSAGES,

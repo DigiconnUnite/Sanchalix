@@ -4,8 +4,7 @@ import { Types } from 'mongoose';
 import { z } from 'zod';
 import { AppError } from '@/lib/appError';
 import { daysBefore, todayIn } from '@/lib/dates';
-import type { RequestContext } from '@/server/auth/context';
-import { can } from '@/server/auth/permissions';
+import { allowed, type RequestContext } from '@/server/auth/context';
 import { Enrollment } from '@/server/models/enrollment';
 import { Homework } from '@/server/models/homework';
 import { Notification } from '@/server/models/notification';
@@ -114,7 +113,7 @@ async function access(ctx: RequestContext, homeworkId: string) {
   const { schoolId } = ctx;
   const homework = Types.ObjectId.isValid(homeworkId) ? await Homework.findOne({ schoolId, _id: homeworkId }).lean() : null;
   if (!homework) throw new AppError('NOT_FOUND', `${E}.notFound`);
-  if (can(ctx.role, 'homework.assignment.read')) {
+  if (allowed(ctx, 'homework.assignment.read')) {
     const allowed = ctx.scope !== 'assigned' || Boolean(ctx.staffId?.equals(homework.teacherId));
     if (!allowed) throw new AppError('NOT_FOUND', `${E}.notFound`);
     return { homework, family: null };
@@ -173,7 +172,7 @@ export async function getHomeworkDetail(ctx: RequestContext, homeworkId: string,
         student,
         // Students hand in their own work; parents follow along.
         canSubmit:
-          can(ctx.role, 'homework.submission.create') && !closed && submission?.status !== 'evaluated',
+          allowed(ctx, 'homework.submission.create') && !closed && submission?.status !== 'evaluated',
         submission: submission ? viewOf(submission) : null,
       },
     };
@@ -217,7 +216,7 @@ export async function getHomeworkDetail(ctx: RequestContext, homeworkId: string,
     ...base,
     view: {
       kind: 'staff',
-      canEvaluate: can(ctx.role, 'homework.submission.update') && Boolean(ctx.staffId?.equals(homework.teacherId)),
+      canEvaluate: allowed(ctx, 'homework.submission.update') && Boolean(ctx.staffId?.equals(homework.teacherId)),
       roster,
     },
   };

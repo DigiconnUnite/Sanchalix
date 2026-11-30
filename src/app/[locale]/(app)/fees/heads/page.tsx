@@ -1,8 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 import { FeeHeadsTable } from '@/features/fees/FeeHeads';
-import { can } from '@/server/auth/permissions';
 import { listFeeHeads } from '@/server/modules/fees/queries';
 import { pageContext } from '../../pageContext';
+import { allowed } from '@/server/auth/context';
 
 export async function generateMetadata() {
   const t = await getTranslations('fees.heads');
@@ -19,7 +19,7 @@ export default async function FeeHeadsPage({
   return (
     <FeeHeadsTable
       heads={await listFeeHeads(ctx)}
-      canEdit={can(ctx.role, 'fees.structure.update')}
+      canEdit={allowed(ctx, 'fees.structure.update')}
       created={typeof created === 'string' ? created.slice(0, 60) : null}
     />
   );

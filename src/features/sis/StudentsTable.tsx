@@ -12,6 +12,7 @@ import { svg } from '@/components/icons';
 import { useRouter } from '@/i18n/navigation';
 import { formatPhone } from '@/lib/phone';
 import type { StudentRow, StudentStatus } from '@/server/modules/sis/schemas';
+import { IdCardsButton } from './Certificates';
 import { STATUS_TYPE } from './studentStatus';
 
 const STATUSES = Object.keys(STATUS_TYPE) as StudentStatus[];
@@ -29,9 +30,11 @@ type Data = {
 export function StudentsTable({
   status,
   canCreate,
+  sections,
   data,
 }: {
   canCreate: boolean;
+  sections: { id: string; name: string }[];
   status: StudentStatus;
   data: Data | null;
 }) {
@@ -68,17 +71,20 @@ export function StudentsTable({
       title={t('title')}
       counter={data ? `(${data.total > COUNT_CAP ? `${numbers.format(COUNT_CAP)}+` : numbers.format(data.total)})` : ''}
       actions={
-        canCreate && (
-          <SpaceBetween direction="horizontal" size="xs">
-            <ExportButton href="/api/v1/export/students" label={tExport('label.students')} />
-            <Button iconSvg={svg('import')} {...link('/students/import')}>
-              {t('import')}
-            </Button>
-            <Button variant="primary" {...link('/students/new')}>
-              {t('add')}
-            </Button>
-          </SpaceBetween>
-        )
+        <SpaceBetween direction="horizontal" size="xs">
+          {sections.length > 0 && <IdCardsButton sections={sections} />}
+          {canCreate && (
+            <>
+              <ExportButton href="/api/v1/export/students" label={tExport('label.students')} />
+              <Button iconSvg={svg('import')} {...link('/students/import')}>
+                {t('import')}
+              </Button>
+              <Button variant="primary" {...link('/students/new')}>
+                {t('add')}
+              </Button>
+            </>
+          )}
+        </SpaceBetween>
       }
       items={data?.rows ?? null}
       columns={columns}

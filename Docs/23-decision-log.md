@@ -440,3 +440,20 @@ Architecture and design decisions for Sanchalix, in a lightweight ADR format. A 
 - ❌ Rejected: **Expo** (the owner chose the CLI); **a PWA** (ADR-014, now superseded); **iOS in v1** (most families are on Android).
 
 **Amendment, 2026-11-27 (first build).** The bearer token is the same `sessions` record a cookie holds, read by `readSession` after the cookie, so existing routes (homework upload, file downloads, report-card PDFs) serve the app unchanged; mobile-only routes call the existing Server Actions where one exists. Libraries in `mobile/`: React Navigation (native stack and bottom tabs), React Native Paper, `react-native-svg` (Reicon glyphs generated from the web map, see [09-iconography.md](09-iconography.md)), `react-native-keychain` (the token in the Android Keystore), `react-native-image-picker` (camera and gallery, photos shrunk to 2000 px at 70% quality on the phone) and `react-native-blob-util` (downloads a file with the token and opens it in the phone's viewer, since a viewer can't send the header). Strings live in `mobile/src/strings.ts`, English only (ADR-018). **Amendment, 2026-11-27 (push and offline attendance).** Push goes through FCM from the server with the HTTP v1 API and a service-account JWT signed with Node's `crypto`, so the server needs no Firebase SDK; a hook on the `notifications` model pushes every notification as it is written, and the scheduled run sweeps up what quiet hours held back ([21-notifications-and-integrations.md](21-notifications-and-integrations.md#android-push-fcm-built-2026-11-27-adr-031)). The app uses React Native Firebase (messaging), applied in Gradle only when `android/app/google-services.json` exists, so the app builds and runs without push until the school's Firebase project is set up. Attendance taken offline is queued in AsyncStorage with its idempotency key and sent when the app returns online; the queue and cached sheets are cleared on sign-out. An npm override pins `@grpc/grpc-js` to a patched version for an advisory in the Firebase web SDK that React Native Firebase depends on (not used on Android).
+
+## ADR-032: View as and emergency access for platform support
+
+**Status.** Accepted on 2026-11-30.
+
+**Context.** Support needs to see what a school sees to answer "why does my screen show this?", without a password from the school and without being able to change anything. Rarely, a problem needs a child's or a staff member's record (Docs/02, Docs/16).
+
+**Decision.**
+- **View as** puts the chosen school and role (school admin, principal or accountant) on the super admin's own session for 30 minutes. Teachers, parents and students are tied to one person, so they are not offered.
+- **Read-only by construction:** one function, `allowed(ctx, permission)`, decides every check on pages, actions and routes. Under View as only `*.read` permissions pass.
+- **Personal data needs emergency access** (break-glass): the reads of students, admissions, documents, staff, payroll, users, invoices and payments pass only when break-glass was chosen. Break-glass lasts 60 minutes and notifies the school's admins at once.
+- Both need a reason (10+ characters) and are logged in the platform audit log and the school's own audit log, at start and at end.
+
+**Consequences.**
+- ✅ No shared passwords and no change to the school's users; nothing can be written while viewing.
+- ⚠️ Buttons for changes may still show; pressing one answers that View as is read-only. Hiding them screen by screen can follow.
+- ⚠️ Every permission check must use `allowed`, not `can(ctx.role, …)`; `can` stays for role-only questions (navigation of a role, who to notify).
